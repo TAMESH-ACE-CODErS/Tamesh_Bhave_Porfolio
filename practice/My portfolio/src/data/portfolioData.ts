@@ -1,0 +1,178 @@
+export const IDENTITY = {
+  firstName: 'TAMESH',
+  lastName: 'BHAVE',
+  displayName: 'TAMESH BHAVE',
+  age: 21,
+  degree: 'B.Tech CSE',
+  college: 'VIT-AP',
+  focus: 'Full-Stack & Applied AI Development',
+} as const;
+
+export const CONTACT = {
+  email: 'tameshbhave1@gmail.com',
+  emailSecondary: 'tameshbhave@gmail.com',
+  phone: '+91 7020536632',
+  whatsappUrl: 'https://wa.me/917020536632',
+  whatsappDisplay: '+91 7020536632',
+} as const;
+
+export interface Social {
+  id: string;
+  name: string;
+  handle: string;
+  url: string;
+  category: 'Social' | 'Developer' | 'Learning';
+  preview: string;
+}
+
+export const SOCIALS: Social[] = [
+  { id: 'github', name: 'GitHub', handle: '@TAMESH-ACE-CODErS', url: 'https://github.com/TAMESH-ACE-CODErS', category: 'Developer', preview: 'Live public repos, recent commits and contribution heatmap.' },
+  { id: 'linkedin', name: 'LinkedIn', handle: '/in/tamesh-bhave-6110bb321', url: 'https://www.linkedin.com/in/tamesh-bhave-6110bb321/', category: 'Social', preview: 'Professional network and selected work history.' },
+  { id: 'peerlist', name: 'Peerlist', handle: '@tameshbhave', url: 'https://peerlist.io/tameshbhave', category: 'Social', preview: 'Peer-reviewed developer community presence.' },
+  { id: 'producthunt', name: 'Product Hunt', handle: '@tamesh_bhave', url: 'https://www.producthunt.com/@tamesh_bhave', category: 'Social', preview: 'Launches and community feedback loops.' },
+  { id: 'youtube', name: 'YouTube', handle: '@tameshbhave', url: 'https://www.youtube.com/@tameshbhave', category: 'Social', preview: 'Build logs, dev logs and 3D process films.' },
+  { id: 'substack', name: 'Substack', handle: '@tameshbhave', url: 'https://substack.com/@tameshbhave', category: 'Social', preview: 'Essays on engineering, fitness and craft.' },
+  { id: 'devto', name: 'Dev.to', handle: '@tameshbhave1', url: 'https://dev.to/tameshbhave1', category: 'Social', preview: 'Technical write-ups and deep dives.' },
+  { id: 'hashnode', name: 'Hashnode', handle: '@tameshbhave', url: 'https://hashnode.com/@tameshbhave', category: 'Social', preview: 'Blogging and engineering notes.' },
+  { id: 'stackoverflow', name: 'Stack Overflow', handle: 'users/33184310/tamesh-bhave', url: 'https://stackoverflow.com/users/33184310/tamesh-bhave', category: 'Learning', preview: 'Q&A reputation and problem-solving history.' },
+  { id: 'instagram', name: 'Instagram', handle: '@tameshbhave01', url: 'https://www.instagram.com/tameshbhave01/', category: 'Social', preview: 'Studio sketches, gym days and travel.' },
+  { id: 'leetcode', name: 'LeetCode', handle: 'u/Tamesh-1', url: 'https://leetcode.com/u/Tamesh-1/', category: 'Learning', preview: '150+ DSA problems solved and contest rating.' },
+  { id: 'hackerrank', name: 'HackerRank', handle: 'tamesh_success_1', url: 'https://www.hackerrank.com/profile/tamesh_success_1', category: 'Learning', preview: 'Challenge performance and skill badges.' },
+  { id: 'codechef', name: 'CodeChef', handle: 'tameshbhave1', url: 'https://www.codechef.com/users/tameshbhave1', category: 'Learning', preview: 'Quizzes, leaderboards and job funnels.' },
+  { id: 'geeksforgeeks', name: 'GeeksforGeeks', handle: 'tameshacecodes', url: 'https://www.geeksforgeeks.org/profile/tameshacecodes', category: 'Learning', preview: 'Interview prep and competitive programming.' },
+];
+
+export interface Project {
+  id: string;
+  name: string;
+  url: string;
+  tagline: string;
+  description: string;
+  accent: string;
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'aurel',
+    name: 'Aurel — Ultra-Premium Cafe Demo',
+    url: 'https://aurel-pink.vercel.app/',
+    tagline: '3D model + immersive commerce',
+    description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.',
+    accent: '#e879a9',
+  },
+  {
+    id: 'sacred-circle',
+    name: 'Sacred Circle — Client Website',
+    url: 'https://sacred-circle-six.vercel.app/',
+    tagline: 'Client launch site',
+    description: 'Production client website delivered end to end.',
+    accent: '#8f7bd8',
+  },
+  {
+    id: 'pulsegym',
+    name: 'PulseGym — Fitness Demo Website',
+    url: 'https://gym-demo-lilac-psi.vercel.app/',
+    tagline: 'Fitness demo build',
+    description: 'High-energy fitness studio demo with booking-style UI.',
+    accent: '#5aa9e6',
+  },
+  {
+    id: 'shaanvi',
+    name: 'Shaanvi Aanand Tiwari — Custom Portfolio',
+    url: 'https://vercel.com/tas-projects-d88d4624/shaanvi-aanand-tiwari-portfolio',
+    tagline: 'Collaboration',
+    description: 'Custom creative portfolio collaboration.',
+    accent: '#f0a35e',
+  },
+  {
+    id: 'pratham',
+    name: 'Pratham Telang — Portfolio Collaboration',
+    url: 'https://prathamtelang-portfolio.vercel.app/',
+    tagline: 'Collaboration',
+    description: 'Technical collaboration on personal portfolio stack.',
+    accent: '#57b57d',
+  },
+];
+
+export interface TechItem {
+  label: string;
+  href: string;
+}
+
+export interface TechGroup {
+  group: string;
+  items: TechItem[];
+}
+
+export const TECH_GROUPS: TechGroup[] = [
+  {
+    group: 'Core & AI / CV',
+    items: [
+      { label: 'Python', href: 'https://www.python.org/' },
+      { label: 'OpenCV', href: 'https://opencv.org/' },
+      { label: 'NumPy', href: 'https://numpy.org/' },
+      { label: 'Pandas', href: 'https://pandas.pydata.org/' },
+      { label: 'Scikit-Learn', href: 'https://scikit-learn.org/' },
+      { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/' },
+      { label: 'Django', href: 'https://www.djangoproject.com/' },
+      { label: 'Flask', href: 'https://flask.palletsprojects.com/' },
+    ],
+  },
+  {
+    group: 'Web & Tooling',
+    items: [
+      { label: 'React / MERN', href: 'https://react.dev/' },
+      { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
+      { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+      { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/' },
+      { label: 'GitHub', href: 'https://github.com/' },
+      { label: 'VS Code', href: 'https://code.visualstudio.com/' },
+      { label: 'Vercel', href: 'https://vercel.com/' },
+    ],
+  },
+  {
+    group: 'Agentic Workflows',
+    items: [
+      { label: 'Claude CLI', href: 'https://claude.ai/' },
+      { label: 'OpenCode CLI', href: 'https://opencode.ai/' },
+      { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/' },
+      { label: 'Agent Skills Setup', href: 'https://agentskills.io/' },
+    ],
+  },
+];
+
+export const FUTURE_BADGES: string[] = ['Forward Deployed Engineering (FDE)', 'MLOps', 'DevOps'];
+
+export const ACHIEVEMENTS: string[] = [
+  'E-Summit IIT Bombay — Top 8 rank out of 100+ teams',
+  '150+ LeetCode DSA problems solved',
+  'Hackathons, Sales & Cold Calling outreach, Market Research, AEO / SEO / GEO optimization, Prompt Engineering',
+];
+
+export interface Book {
+  title: string;
+  author: string;
+  cover: string;
+  gradient: string;
+  takeaway: string;
+  status: 'Completed' | 'In Progress';
+}
+
+export const BOOKS: Book[] = [
+  { title: 'Deep Work', author: 'Cal Newport', cover: 'Deep Work', gradient: 'linear-gradient(135deg, #1a1a2e, #16213e)', takeaway: 'Focused blocks beat fragmented effort for deep engineering.', status: 'Completed' },
+  { title: 'Atomic Habits', author: 'James Clear', cover: 'Atomic Habits', gradient: 'linear-gradient(135deg, #0f2027, #2c5364)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed' },
+  { title: 'The Design of Everyday Things', author: 'Don Norman', cover: 'Design of Everyday Things', gradient: 'linear-gradient(135deg, #42275a, #734b6d)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed' },
+  { title: 'Meditations', author: 'Marcus Aurelius', cover: 'Meditations', gradient: 'linear-gradient(135deg, #232526, #414345)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress' },
+  { title: 'The Alchemist', author: 'Paulo Coelho', cover: 'The Alchemist', gradient: 'linear-gradient(135deg, #870000, #190a05)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress' },
+];
+
+export const NAME_MEANING = {
+  word: 'BHAVE',
+  root: 'Sanskrit — bhāvā · “to become, to possess, to architect”',
+  meaning: 'One who builds worlds, identities and ideas into being.',
+  origin: 'A name carrying philosophical depth and constructional intent.',
+};
+
+export const ADMIN_PIN = '2026';
+export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';
+export const RESUME_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.pdf';
