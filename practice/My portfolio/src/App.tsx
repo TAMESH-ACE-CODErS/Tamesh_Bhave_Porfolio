@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
-import ThemeToggle from './components/ui/ThemeToggle';
+import TopNav from './components/layout/TopNav';
 import { AmbientDock } from './components/layout/AmbientDock';
 import { Footer } from './components/layout/Footer';
 import Hero from './components/hero/Hero';
@@ -11,20 +11,14 @@ import Bookshelf from './features/bookshelf/Bookshelf';
 import SocialMatrix from './features/social/SocialMatrix';
 import ContactDesk from './features/social/ContactDesk';
 import QuotesWall from './features/social/QuotesWall';
+import BodyCompanion from './components/hero/BodyCompanion';
 import { JsonLd } from './seo/JsonLd';
 import { audioEngine } from './audio/AudioEngine';
 
 function Shell() {
   const { theme } = useTheme();
-  const [reelOpen, setReelOpen] = useState(false);
-
-  useEffect(() => {
-    setReelOpen(true);
-  }, []);
-
-  useEffect(() => {
-    if (theme) setReelOpen(true);
-  }, [theme]);
+  const [reelOpen, setReelOpen] = useState(true);
+  const [isBooting, setIsBooting] = useState(true);
 
   useEffect(() => {
     const unlock = () => {
@@ -38,8 +32,30 @@ function Shell() {
     };
   }, []);
 
+  useEffect(() => {
+    if (theme) setReelOpen(true);
+  }, [theme]);
+
+  const handleReelDone = () => {
+    setReelOpen(false);
+    setIsBooting(false);
+  };
+
+  const shellClass =
+    'min-h-screen bg-[var(--bg)] text-[var(--text)] font-body overflow-x-hidden transition-colors duration-500';
+
+  if (isBooting) {
+    return (
+      <div className={shellClass}>
+        <JsonLd />
+        <TopNav />
+        <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-body overflow-x-hidden transition-colors duration-500">
+    <div className={shellClass}>
       <JsonLd />
       <a
         href="#work"
@@ -47,7 +63,7 @@ function Shell() {
       >
         Skip to content
       </a>
-      <ThemeToggle />
+      <TopNav />
       <main id="main">
         <Hero />
         <WorkShowcase />
@@ -57,9 +73,10 @@ function Shell() {
         <ContactDesk />
         <QuotesWall />
       </main>
+      <BodyCompanion />
       <AmbientDock />
       <Footer />
-      <IntroReel theme={theme} open={reelOpen} onDone={() => setReelOpen(false)} />
+      <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
     </div>
   );
 }

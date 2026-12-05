@@ -52,93 +52,51 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  {
-    id: 'aurel',
-    name: 'Aurel — Ultra-Premium Cafe Demo',
-    url: 'https://aurel-pink.vercel.app/',
-    tagline: '3D model + immersive commerce',
-    description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.',
-    accent: '#e879a9',
-  },
-  {
-    id: 'sacred-circle',
-    name: 'Sacred Circle — Client Website',
-    url: 'https://sacred-circle-six.vercel.app/',
-    tagline: 'Client launch site',
-    description: 'Production client website delivered end to end.',
-    accent: '#8f7bd8',
-  },
-  {
-    id: 'pulsegym',
-    name: 'PulseGym — Fitness Demo Website',
-    url: 'https://gym-demo-lilac-psi.vercel.app/',
-    tagline: 'Fitness demo build',
-    description: 'High-energy fitness studio demo with booking-style UI.',
-    accent: '#5aa9e6',
-  },
-  {
-    id: 'shaanvi',
-    name: 'Shaanvi Aanand Tiwari — Custom Portfolio',
-    url: 'https://vercel.com/tas-projects-d88d4624/shaanvi-aanand-tiwari-portfolio',
-    tagline: 'Collaboration',
-    description: 'Custom creative portfolio collaboration.',
-    accent: '#f0a35e',
-  },
-  {
-    id: 'pratham',
-    name: 'Pratham Telang — Portfolio Collaboration',
-    url: 'https://prathamtelang-portfolio.vercel.app/',
-    tagline: 'Collaboration',
-    description: 'Technical collaboration on personal portfolio stack.',
-    accent: '#57b57d',
-  },
+  { id: 'aurel', name: 'Aurel — Ultra-Premium Cafe Demo', url: 'https://aurel-pink.vercel.app/', tagline: '3D model + immersive commerce', description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.', accent: '#e879a9' },
+  { id: 'sacred-circle', name: 'Sacred Circle — Client Website', url: 'https://sacred-circle-six.vercel.app/', tagline: 'Client launch site', description: 'Production client website delivered end to end.', accent: '#8f7bd8' },
+  { id: 'pulsegym', name: 'PulseGym — Fitness Demo Website', url: 'https://gym-demo-lilac-psi.vercel.app/', tagline: 'Fitness demo build', description: 'High-energy fitness studio demo with booking-style UI.', accent: '#5aa9e6' },
+  { id: 'shaanvi', name: 'Shaanvi Aanand Tiwari — Custom Portfolio', url: 'https://vercel.com/tas-projects-d88d4624/shaanvi-aanand-tiwari-portfolio', tagline: 'Collaboration', description: 'Custom creative portfolio collaboration.', accent: '#f0a35e' },
+  { id: 'pratham', name: 'Pratham Telang — Portfolio Collaboration', url: 'https://prathamtelang-portfolio.vercel.app/', tagline: 'Collaboration', description: 'Technical collaboration on personal portfolio stack.', accent: '#57b57d' },
 ];
 
-export interface TechItem {
-  label: string;
-  href: string;
-}
-
-export interface TechGroup {
-  group: string;
-  items: TechItem[];
-}
+export interface TechItem { label: string; href: string; }
+export interface TechGroup { group: string; items: TechItem[]; }
 
 export const TECH_GROUPS: TechGroup[] = [
-  {
-    group: 'Core & AI / CV',
-    items: [
-      { label: 'Python', href: 'https://www.python.org/' },
-      { label: 'OpenCV', href: 'https://opencv.org/' },
-      { label: 'NumPy', href: 'https://numpy.org/' },
-      { label: 'Pandas', href: 'https://pandas.pydata.org/' },
-      { label: 'Scikit-Learn', href: 'https://scikit-learn.org/' },
-      { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/' },
-      { label: 'Django', href: 'https://www.djangoproject.com/' },
-      { label: 'Flask', href: 'https://flask.palletsprojects.com/' },
-    ],
-  },
-  {
-    group: 'Web & Tooling',
-    items: [
-      { label: 'React / MERN', href: 'https://react.dev/' },
-      { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
-      { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
-      { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/' },
-      { label: 'GitHub', href: 'https://github.com/' },
-      { label: 'VS Code', href: 'https://code.visualstudio.com/' },
-      { label: 'Vercel', href: 'https://vercel.com/' },
-    ],
-  },
-  {
-    group: 'Agentic Workflows',
-    items: [
-      { label: 'Claude CLI', href: 'https://claude.ai/' },
-      { label: 'OpenCode CLI', href: 'https://opencode.ai/' },
-      { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/' },
-      { label: 'Agent Skills Setup', href: 'https://agentskills.io/' },
-    ],
-  },
+  { group: 'Core & AI / CV', items: [
+    { label: 'Python', href: 'https://www.python.org/' },
+    { label: 'OpenCV', href: 'https://opencv.org/' },
+    { label: 'NumPy', href: 'https://numpy.org/' },
+    { label: 'Pandas', href: 'https://pandas.pydata.org/' },
+    { label: 'Scikit-Learn', href: 'https://scikit-learn.org/' },
+    { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/' },
+    { label: 'Django', href: 'https://www.djangoproject.com/' },
+    { label: 'Flask (upcoming)', href: 'https://flask.palletsprojects.com/' },
+  ]},
+  { group: 'Web & Tooling', items: [
+    { label: 'React / MERN', href: 'https://react.dev/' },
+    { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
+    { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+    { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/' },
+    { label: 'Git/GitHub', href: 'https://github.com/' },
+    { label: 'VS Code', href: 'https://code.visualstudio.com/' },
+    { label: 'Vercel', href: 'https://vercel.com/' },
+    { label: 'Claude CLI', href: 'https://claude.ai/' },
+    { label: 'OpenCode CLI', href: 'https://opencode.ai/' },
+    { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/' },
+    { label: 'Agent Skills Setup', href: 'https://agentskills.io/' },
+    { label: 'LeetCode (150+ DSA)', href: 'https://leetcode.com/u/Tamesh-1/' },
+  ]},
+  { group: 'Non-Technical & Execution', items: [
+    { label: 'Sales & Cold Calling', href: '#contact' },
+    { label: 'Market Research', href: '#contact' },
+    { label: 'Communication & Public Speaking', href: '#contact' },
+    { label: 'Leadership & Team Execution', href: '#contact' },
+    { label: 'Problem Solving', href: '#contact' },
+    { label: 'Aptitude', href: '#contact' },
+    { label: 'Time & Planning Systems', href: '#contact' },
+    { label: 'AEO / SEO / GEO & Prompt Engineering', href: '#contact' },
+  ]},
 ];
 
 export const FUTURE_BADGES: string[] = ['Forward Deployed Engineering (FDE)', 'MLOps', 'DevOps'];
@@ -156,14 +114,16 @@ export interface Book {
   gradient: string;
   takeaway: string;
   status: 'Completed' | 'In Progress';
+  accent: string;
+  image?: string;
 }
 
 export const BOOKS: Book[] = [
-  { title: 'Deep Work', author: 'Cal Newport', cover: 'Deep Work', gradient: 'linear-gradient(135deg, #1a1a2e, #16213e)', takeaway: 'Focused blocks beat fragmented effort for deep engineering.', status: 'Completed' },
-  { title: 'Atomic Habits', author: 'James Clear', cover: 'Atomic Habits', gradient: 'linear-gradient(135deg, #0f2027, #2c5364)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed' },
-  { title: 'The Design of Everyday Things', author: 'Don Norman', cover: 'Design of Everyday Things', gradient: 'linear-gradient(135deg, #42275a, #734b6d)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed' },
-  { title: 'Meditations', author: 'Marcus Aurelius', cover: 'Meditations', gradient: 'linear-gradient(135deg, #232526, #414345)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress' },
-  { title: 'The Alchemist', author: 'Paulo Coelho', cover: 'The Alchemist', gradient: 'linear-gradient(135deg, #870000, #190a05)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress' },
+  { title: 'Deep Work', author: 'Cal Newport', cover: 'DW', accent: '#60a5fa', gradient: 'linear-gradient(160deg,#0b1220 0%,#1e3a5f 45%,#0b1020 100%)', takeaway: 'Focused blocks beat fragmented effort for deep engineering.', status: 'Completed' },
+  { title: 'Atomic Habits', author: 'James Clear', cover: 'AH', accent: '#f59e0b', gradient: 'linear-gradient(160deg,#fffaf0 0%,#fde68a 40%,#f59e0b 100%)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed' },
+  { title: 'The Design of Everyday Things', author: 'Don Norman', cover: 'DOET', accent: '#2563eb', gradient: 'linear-gradient(160deg,#1d4ed8 0%,#60a5fa 45%,#eff6ff 100%)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed' },
+  { title: 'Meditations', author: 'Marcus Aurelius', cover: 'M', accent: '#d97706', gradient: 'linear-gradient(160deg,#3f2a14 0%,#92400e 45%,#1c1917 100%)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress' },
+  { title: 'The Alchemist', author: 'Paulo Coelho', cover: 'A', accent: '#fb923c', gradient: 'linear-gradient(160deg,#7c2d12 0%,#ea580c 45%,#fef3c7 100%)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress' },
 ];
 
 export const NAME_MEANING = {

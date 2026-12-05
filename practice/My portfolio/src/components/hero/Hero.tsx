@@ -7,7 +7,7 @@ import { IDENTITY } from '../../data/portfolioData';
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden pt-24 pb-32">
+    <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-24 pb-32">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute -top-40 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full opacity-25 blur-[140px]"
