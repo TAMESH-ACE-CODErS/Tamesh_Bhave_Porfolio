@@ -4,21 +4,21 @@ interface ReelHandle {
   stop: () => void;
 }
 
+/**
+ * Zero-asset, zero-cost Web Audio score.
+ *
+ * The intro reel is exactly five seconds long, so every scheduled voice is
+ * bounded to that window. Playback is best-effort: browsers may block audio
+ * until the first gesture, in which case the reel still runs silently and the
+ * score starts on the next interaction if the reel is still on screen.
+ */
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private reel: ReelHandle | null = null;
-
-  constructor() {
-    if (typeof window !== 'undefined') {
-      try {
-        this.ctx = null;
-      } catch {
-        /* noop */
-      }
-    }
-  }
+  private pendingTheme: ReelTheme | null = null;
+  private unlockBound = false;
 
   ensure(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -29,7 +29,7 @@ class AudioEngine {
       if (!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.9;
+      this.master.gain.value = 0.85;
       this.master.connect(this.ctx.destination);
       const length = Math.floor(this.ctx.sampleRate * 2);
       const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
@@ -38,9 +38,26 @@ class AudioEngine {
       this.noiseBuffer = buffer;
     }
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => undefined);
     }
     return this.ctx;
+  }
+
+  private bindUnlock(): void {
+    if (this.unlockBound || typeof window === 'undefined') return;
+    this.unlockBound = true;
+    const resume = () => {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      void ctx.resume().catch(() => undefined);
+      if (this.pendingTheme) {
+        const theme = this.pendingTheme;
+        this.pendingTheme = null;
+        this.playReel(theme);
+      }
+    };
+    window.addEventListener('pointerdown', resume, { once: true });
+    window.addEventListener('keydown', resume, { once: true });
   }
 
   private stopReelSources(): void {
@@ -57,40 +74,45 @@ class AudioEngine {
   playReel(theme: ReelTheme): void {
     const ctx = this.ensure();
     if (!ctx || !this.master || !this.noiseBuffer) return;
+
+    // Autoplay gate: never schedule into a frozen context, otherwise every
+    // voice would fire at once when the context resumes, doubling the score.
+    if (ctx.state === 'suspended') {
+      this.pendingTheme = theme;
+      this.bindUnlock();
+      return;
+    }
+
     this.stopReelSources();
     const now = ctx.currentTime;
     const sources: AudioScheduledSourceNode[] = [];
+    const master = this.master;
 
-    const noise = ctx.createBufferSource();
+    const track = <T extends AudioScheduledSourceNode>(node: T): T => {
+      sources.push(node);
+      return node;
+    };
+
+    const noise = track(ctx.createBufferSource());
     noise.buffer = this.noiseBuffer;
     noise.loop = true;
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.value = theme === 'dark' ? 320 : 1600;
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = theme === 'dark' ? 0.04 : 0.028;
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(this.master);
-    noise.start(now);
-    sources.push(noise);
 
     if (theme === 'dark') {
-      this.scheduleCyberpunkReel(ctx, now, sources);
+      this.scheduleOnyxScore(ctx, now, noise, master, track);
     } else {
-      this.scheduleConquerorReel(ctx, now, sources);
+      this.scheduleIvoryScore(ctx, now, noise, master, track);
     }
 
     this.reel = {
       stop: () => {
-        sources.forEach((s) => {
+        sources.forEach((source) => {
           try {
-            s.stop();
+            source.stop();
           } catch {
             /* noop */
           }
           try {
-            s.disconnect();
+            source.disconnect();
           } catch {
             /* noop */
           }
@@ -99,146 +121,192 @@ class AudioEngine {
     };
   }
 
-  private scheduleCyberpunkReel(ctx: AudioContext, now: number, sources: AudioScheduledSourceNode[]): void {
-    // Deep sub-bass drop: 85Hz -> 45Hz sweep with punch.
-    const bass = ctx.createOscillator();
-    bass.type = 'sine';
-    bass.frequency.setValueAtTime(86, now);
-    bass.frequency.exponentialRampToValueAtTime(44, now + 1.4);
-    const bassGain = ctx.createGain();
-    bassGain.gain.setValueAtTime(0.0001, now);
-    bassGain.gain.exponentialRampToValueAtTime(0.3, now + 0.12);
-    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
-    bass.connect(bassGain);
-    bassGain.connect(this.master!);
-    bass.start(now);
-    bass.stop(now + 3.6);
-    sources.push(bass);
+  /** Onyx / silver reel: sub impact, metronome ticks, riser, resolving chord. */
+  private scheduleOnyxScore(
+    ctx: AudioContext,
+    now: number,
+    noise: AudioBufferSourceNode,
+    master: GainNode,
+    track: <T extends AudioScheduledSourceNode>(node: T) => T,
+  ): void {
+    // Low, breathing noise bed.
+    const bedFilter = ctx.createBiquadFilter();
+    bedFilter.type = 'lowpass';
+    bedFilter.frequency.value = 260;
+    const bedGain = ctx.createGain();
+    bedGain.gain.setValueAtTime(0.0001, now);
+    bedGain.gain.exponentialRampToValueAtTime(0.05, now + 0.2);
+    bedGain.gain.exponentialRampToValueAtTime(0.018, now + 4.4);
+    bedGain.gain.exponentialRampToValueAtTime(0.0001, now + 5);
+    noise.connect(bedFilter);
+    bedFilter.connect(bedGain);
+    bedGain.connect(master);
+    noise.start(now);
+    noise.stop(now + 5.1);
 
-    // Metallic cybernetic pulse: short square burst through bandpass + noise transient.
-    const pulse = ctx.createOscillator();
-    pulse.type = 'square';
-    pulse.frequency.setValueAtTime(172, now + 1.1);
-    pulse.frequency.exponentialRampToValueAtTime(120, now + 1.45);
-    const pulseGain = ctx.createGain();
-    pulseGain.gain.setValueAtTime(0.0001, now + 1.1);
-    pulseGain.gain.exponentialRampToValueAtTime(0.22, now + 1.12);
-    pulseGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
-    pulse.connect(pulseGain);
-    pulseGain.connect(this.master!);
-    pulse.start(now + 1.1);
-    pulse.stop(now + 1.6);
-    sources.push(pulse);
+    // Opening impact: 0.0s.
+    const impact = track(ctx.createOscillator());
+    impact.type = 'sine';
+    impact.frequency.setValueAtTime(92, now);
+    impact.frequency.exponentialRampToValueAtTime(38, now + 0.9);
+    const impactGain = ctx.createGain();
+    impactGain.gain.setValueAtTime(0.0001, now);
+    impactGain.gain.exponentialRampToValueAtTime(0.32, now + 0.06);
+    impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+    impact.connect(impactGain);
+    impactGain.connect(master);
+    impact.start(now);
+    impact.stop(now + 1.5);
 
-    const transient = ctx.createBufferSource();
-    transient.buffer = this.noiseBuffer;
-    const transientFilter = ctx.createBiquadFilter();
-    transientFilter.type = 'bandpass';
-    transientFilter.frequency.value = 2400;
-    transientFilter.Q.value = 9;
-    const transientGain = ctx.createGain();
-    transientGain.gain.setValueAtTime(0.0001, now + 2.2);
-    transientGain.gain.exponentialRampToValueAtTime(0.32, now + 2.24);
-    transientGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.7);
-    transient.connect(transientFilter);
-    transientFilter.connect(transientGain);
-    transientGain.connect(this.master!);
-    transient.start(now + 2.2);
-    sources.push(transient);
+    // Silver module ticks at each beat (1s, 2s, 3s, 4s).
+    const tickFreqs = [1480, 1760, 2093, 2637];
+    tickFreqs.forEach((freq, i) => {
+      const at = now + 0.85 + i;
+      const tick = track(ctx.createOscillator());
+      tick.type = 'triangle';
+      tick.frequency.setValueAtTime(freq, at);
+      const tickGain = ctx.createGain();
+      tickGain.gain.setValueAtTime(0.0001, at);
+      tickGain.gain.exponentialRampToValueAtTime(0.07, at + 0.01);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      tick.connect(tickGain);
+      tickGain.connect(master);
+      tick.start(at);
+      tick.stop(at + 0.2);
+    });
 
-    // Resonant filter sweep: noise through resonant lowpass sweeping upward.
-    const sweep = ctx.createBufferSource();
-    sweep.buffer = this.noiseBuffer;
-    sweep.loop = true;
-    const sweepFilter = ctx.createBiquadFilter();
-    sweepFilter.type = 'lowpass';
-    sweepFilter.Q.value = 14;
-    sweepFilter.frequency.setValueAtTime(420, now + 3.2);
-    sweepFilter.frequency.exponentialRampToValueAtTime(4200, now + 5.4);
-    const sweepGain = ctx.createGain();
-    sweepGain.gain.setValueAtTime(0.0001, now + 3.2);
-    sweepGain.gain.exponentialRampToValueAtTime(0.16, now + 3.4);
-    sweepGain.gain.exponentialRampToValueAtTime(0.0001, now + 6.2);
-    sweep.connect(sweepFilter);
-    sweepFilter.connect(sweepGain);
-    sweepGain.connect(this.master!);
-    sweep.start(now + 3.2);
-    sources.push(sweep);
+    // Riser into the apex lockup.
+    const riser = track(ctx.createBufferSource());
+    riser.buffer = this.noiseBuffer;
+    riser.loop = true;
+    const riserFilter = ctx.createBiquadFilter();
+    riserFilter.type = 'bandpass';
+    riserFilter.Q.value = 8;
+    riserFilter.frequency.setValueAtTime(420, now + 2.9);
+    riserFilter.frequency.exponentialRampToValueAtTime(5200, now + 4.7);
+    const riserGain = ctx.createGain();
+    riserGain.gain.setValueAtTime(0.0001, now + 2.9);
+    riserGain.gain.exponentialRampToValueAtTime(0.13, now + 4.5);
+    riserGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.85);
+    riser.connect(riserFilter);
+    riserFilter.connect(riserGain);
+    riserGain.connect(master);
+    riser.start(now + 2.9);
+    riser.stop(now + 4.9);
 
-    // Kinetic data blips: rapid ascending telemetry ticks.
-    [440, 554, 659, 880, 1174].forEach((f, i) => {
-      const t = now + 0.5 + i * 0.32;
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = f;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.08, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-      osc.connect(g);
-      g.connect(this.master!);
-      osc.start(t);
-      osc.stop(t + 0.3);
-      sources.push(osc);
+    // Final onyx chord with a slow release.
+    [110, 164.81, 220, 329.63].forEach((freq, i) => {
+      const at = now + 3.95;
+      const voice = track(ctx.createOscillator());
+      voice.type = i % 2 === 0 ? 'sine' : 'triangle';
+      voice.frequency.value = freq;
+      voice.detune.value = (i - 1.5) * 5;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.075, at + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.35);
+      voice.connect(gain);
+      gain.connect(master);
+      voice.start(at);
+      voice.stop(now + 5.4);
+    });
+
+    // Telemetry blips at the beginning of each narrative beat.
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const at = now + 1.0 + i;
+      const blip = track(ctx.createOscillator());
+      blip.type = 'sine';
+      blip.frequency.value = freq;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.05, at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+      blip.connect(gain);
+      gain.connect(master);
+      blip.start(at);
+      blip.stop(at + 0.3);
     });
   }
 
-  private scheduleConquerorReel(ctx: AudioContext, now: number, sources: AudioScheduledSourceNode[]): void {
-    // Soaring brass-style fanfare: staggered major hits.
-    const fanfareNotes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    fanfareNotes.forEach((f, i) => {
-      const t = now + 0.6 + i * 0.42;
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = f;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  /** Ivory reel: airy pad, silver plucks and a resolving major chord. */
+  private scheduleIvoryScore(
+    ctx: AudioContext,
+    now: number,
+    noise: AudioBufferSourceNode,
+    master: GainNode,
+    track: <T extends AudioScheduledSourceNode>(node: T) => T,
+  ): void {
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = 'highpass';
+    airFilter.frequency.value = 900;
+    const airGain = ctx.createGain();
+    airGain.gain.setValueAtTime(0.0001, now);
+    airGain.gain.exponentialRampToValueAtTime(0.022, now + 0.4);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.9);
+    noise.connect(airFilter);
+    airFilter.connect(airGain);
+    airGain.connect(master);
+    noise.start(now);
+    noise.stop(now + 5);
+
+    // Warm pad, already present at t = 0 so the reel never starts silent.
+    [130.81, 196.0, 261.63].forEach((freq, i) => {
+      const pad = track(ctx.createOscillator());
+      pad.type = 'triangle';
+      pad.frequency.value = freq;
+      pad.detune.value = (i - 1) * 4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+      pad.connect(gain);
+      gain.connect(master);
+      pad.start(now);
+      pad.stop(now + 5.3);
+    });
+
+    // Silver plucks on each narrative beat.
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const at = now + 0.8 + i;
+      const pluck = track(ctx.createOscillator());
+      pluck.type = 'sine';
+      pluck.frequency.setValueAtTime(freq, at);
+      pluck.frequency.exponentialRampToValueAtTime(freq * 0.985, at + 0.5);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.09, at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.55);
+      pluck.connect(gain);
+      gain.connect(master);
+      pluck.start(at);
+      pluck.stop(at + 0.6);
+    });
+
+    // Triumphant resolve at the apex.
+    [261.63, 329.63, 392.0, 523.25].forEach((freq, i) => {
+      const at = now + 3.9;
+      const voice = track(ctx.createOscillator());
+      voice.type = 'sawtooth';
+      voice.frequency.value = freq;
+      voice.detune.value = (i - 1.5) * 3;
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 2400;
-      osc.connect(lp);
-      lp.connect(g);
-      g.connect(this.master!);
-      osc.start(t);
-      osc.stop(t + 0.6);
-      sources.push(osc);
+      lp.frequency.setValueAtTime(900, at);
+      lp.frequency.exponentialRampToValueAtTime(3200, at + 0.5);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.06, at + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.4);
+      voice.connect(lp);
+      lp.connect(gain);
+      gain.connect(master);
+      voice.start(at);
+      voice.stop(now + 5.5);
     });
-
-    // Harmonic chord swell: root position triad swelling into a triumphant peak.
-    [130.81, 196.0, 261.63].forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.value = f;
-      osc.detune.value = (i - 1) * 6;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, now + 2.2);
-      g.gain.exponentialRampToValueAtTime(0.14, now + 3.4);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 6.5);
-      osc.connect(g);
-      g.connect(this.master!);
-      osc.start(now + 2.2);
-      osc.stop(now + 6.6);
-      sources.push(osc);
-    });
-
-    // Triumphant low-end drop on the final hit.
-    const drop = ctx.createOscillator();
-    drop.type = 'sine';
-    drop.frequency.setValueAtTime(98, now + 5.2);
-    const dropGain = ctx.createGain();
-    dropGain.gain.setValueAtTime(0.0001, now + 5.2);
-    dropGain.gain.exponentialRampToValueAtTime(0.32, now + 5.5);
-    dropGain.gain.exponentialRampToValueAtTime(0.0001, now + 7.6);
-    drop.connect(dropGain);
-    dropGain.connect(this.master!);
-    drop.start(now + 5.2);
-    drop.stop(now + 7.7);
-    sources.push(drop);
   }
 
   stopReel(): void {
+    this.pendingTheme = null;
     this.stopReelSources();
   }
 

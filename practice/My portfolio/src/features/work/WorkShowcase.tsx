@@ -38,7 +38,7 @@ export default function WorkShowcase() {
   const [resumeOpen, setResumeOpen] = useState(false);
 
   return (
-    <section id="work" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-24">
+    <section id="work" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-28">
       <div className="flex items-end justify-between gap-6 mb-14">
         <div>
           <p className="text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>
@@ -74,11 +74,29 @@ export default function WorkShowcase() {
       </div>
 
       <div className="mt-16">
-        <h3 className="font-display text-3xl mb-6">Technical & Non-Technical Skills</h3>
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {TECH_GROUPS.map((g) => (
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <h3 className="font-display text-3xl">Technical & Non-Technical Skills</h3>
+          <p className="font-telemetry text-[9px] uppercase tracking-[0.24em]" style={{ color: 'var(--muted)' }}>
+            Structured by capability · no duplicate chips
+          </p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {TECH_GROUPS.map((g, groupIndex) => (
             <div key={g.group} className="rounded-3xl border p-6" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-              <p className="text-xs uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--accent)' }}>{g.group}</p>
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
+                    0{groupIndex + 1} — Capability
+                  </p>
+                  <p className="mt-1 font-display text-xl" style={{ color: 'var(--text)' }}>{g.group}</p>
+                </div>
+                <span
+                  className="rounded-full border px-2 py-1 font-telemetry text-[9px] uppercase tracking-[0.16em]"
+                  style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+                >
+                  {g.items.length} skills
+                </span>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {g.items.map((item) => (
                   <a
@@ -86,7 +104,7 @@ export default function WorkShowcase() {
                     href={item.href}
                     target={item.href.startsWith('http') ? '_blank' : undefined}
                     rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="px-3 py-1.5 rounded-full border text-[11px]"
+                    className="rounded-full border px-3 py-1.5 text-[11px] transition-colors hover:border-[var(--accent)]"
                     style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}
                   >
                     {item.label}
@@ -96,10 +114,10 @@ export default function WorkShowcase() {
             </div>
           ))}
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <span className="text-[10px] uppercase tracking-[0.2em] mr-2 self-center" style={{ color: 'var(--muted)' }}>Roadmap</span>
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="mr-2 font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>Roadmap</span>
           {FUTURE_BADGES.map((b) => (
-            <span key={b} className="px-3 py-1.5 rounded-full border text-[11px]" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: 'var(--accent-soft)' }}>
+            <span key={b} className="rounded-full border px-3 py-1.5 text-[11px]" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: 'var(--accent-soft)' }}>
               {b}
             </span>
           ))}

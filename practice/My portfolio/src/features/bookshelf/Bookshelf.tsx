@@ -1,57 +1,198 @@
-import { BOOKS } from '../../data/portfolioData';
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { BOOKS, type Book } from '../../data/portfolioData';
+import { coverCandidates } from './bookCovers';
 
-function BookCover({ title, author, cover, gradient, accent, image }: { title: string; author: string; cover: string; gradient: string; accent: string; image?: string }) {
+function BookCover({ book }: { book: Book }) {
+  const candidates = useMemo(() => coverCandidates(book), [book]);
+  const [index, setIndex] = useState(0);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const src = candidates[index];
+  const loaded = !!src && loadedSrc === src;
+
+  const nextCandidate = () => {
+    setLoadedSrc(null);
+    setIndex((i) => (i + 1 < candidates.length ? i + 1 : candidates.length));
+  };
+
   return (
-    <div className="relative h-56 rounded-2xl border overflow-hidden" style={{ background: gradient, borderColor: 'var(--border)' }}>
-      {image ? (
-        <img src={image} alt={`${title} cover`} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-      ) : (
-        <>
-          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 45%, rgba(0,0,0,0.25) 100%)' }} />
-          <div className="absolute left-4 top-4 bottom-4 w-[3px] rounded-full" style={{ background: accent, opacity: 0.9 }} />
-          <div className="absolute right-4 top-4 h-14 w-14 rounded-full border flex items-center justify-center font-display text-sm" style={{ borderColor: 'rgba(255,255,255,0.35)', color: 'rgba(255,255,255,0.9)', background: 'rgba(0,0,0,0.12)' }}>
-            {cover}
+    <div className="relative mx-auto w-full max-w-[200px] [perspective:1400px]">
+      <motion.div
+        className="relative aspect-[2/3] w-full overflow-hidden rounded-[5px] rounded-r-2xl border shadow-[0_18px_40px_-18px_rgba(0,0,0,0.65)]"
+        style={{
+          background: book.gradient,
+          borderColor: 'var(--border)',
+          transformStyle: 'preserve-3d',
+        }}
+        whileHover={{ rotateY: -9, rotateX: 2, x: 2 }}
+        transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+      >
+        {/* Real cover image, when one is available. */}
+        {src && (
+          <img
+            key={src}
+            src={src}
+            alt={`${book.title} — cover`}
+            loading="lazy"
+            draggable={false}
+            onLoad={() => setLoadedSrc(src)}
+            onError={nextCandidate}
+            // Hide the browser's broken-image glyph while candidates are
+            // being probed; the typographic cover is already underneath.
+            style={{ visibility: loaded ? 'visible' : 'hidden' }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+
+        {/* Typographic composition — the default when no cover file exists. */}
+        {!loaded && (
+          <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 pl-7">
+            <div className="flex items-start justify-between gap-2 pr-16">
+              <span className="font-telemetry text-[7px] uppercase tracking-[0.28em] text-white/60">
+                Dark Apex Library
+              </span>
+            </div>
+
+            <div>
+              <span
+                className="inline-grid h-11 w-11 place-items-center rounded-full border font-editorial text-sm text-white/90"
+                style={{ borderColor: `${book.accent}aa`, background: 'rgba(0,0,0,0.28)' }}
+              >
+                {book.cover}
+              </span>
+              <h4
+                className="mt-4 font-editorial text-[clamp(1.05rem,2.2vw,1.5rem)] leading-[1.02] text-white"
+                style={{ textShadow: '0 2px 18px rgba(0,0,0,0.45)' }}
+              >
+                {book.title}
+              </h4>
+              <p className="mt-2 font-telemetry text-[7px] uppercase tracking-[0.24em] text-white/75">
+                {book.author}
+              </p>
+              <span className="mt-3 block h-[2px] w-10" style={{ background: book.accent }} />
+            </div>
+
+            <span className="font-telemetry text-[7px] uppercase tracking-[0.26em] text-white/55">
+              DARK APEX · 2026
+            </span>
           </div>
-          <div className="absolute inset-0 flex flex-col justify-end p-5 pl-10">
-            <p className="font-display text-2xl leading-tight" style={{ color: '#f8fafc', textShadow: '0 2px 18px rgba(0,0,0,0.35)' }}>
-              {title}
-            </p>
-            <p className="mt-2 text-[10px] uppercase tracking-[0.25em]" style={{ color: 'rgba(248,250,252,0.82)' }}>
-              {author}
-            </p>
-          </div>
-        </>
-      )}
+        )}
+
+        {/* Readability scrim. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 30%, transparent 52%, rgba(0,0,0,0.62) 100%)',
+          }}
+        />
+
+        {/* Spine + hinge. */}
+        <div
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-3"
+          style={{
+            background: `linear-gradient(90deg, rgba(0,0,0,0.6) 0%, ${book.accent}66 55%, rgba(255,255,255,0.16) 100%)`,
+          }}
+        />
+        <div aria-hidden className="absolute inset-y-0 left-3 w-px bg-white/20" />
+
+        {/* Foil frame. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-3 left-6 rounded-[2px] border"
+          style={{ borderColor: `${book.accent}66` }}
+        />
+
+        {/* Paper grain. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.10] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(115deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 3px)',
+          }}
+        />
+
+        {/* Status stamp. */}
+        <span
+          className="absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-telemetry text-[7px] uppercase tracking-[0.18em] backdrop-blur-sm"
+          style={{
+            borderColor: book.status === 'Completed' ? `${book.accent}cc` : 'rgba(255,255,255,0.28)',
+            background: 'rgba(0,0,0,0.34)',
+            color: 'rgba(255,255,255,0.88)',
+          }}
+        >
+          <span aria-hidden>{book.status === 'Completed' ? '●' : '◐'}</span>
+          {book.status === 'Completed' ? 'Read' : 'Reading'}
+        </span>
+      </motion.div>
     </div>
   );
 }
 
 export default function Bookshelf() {
   return (
-    <section id="mindset" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-24">
-      <p className="text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>
-        03 — The Architect’s Mindset & Bookshelf
-      </p>
-      <h2 className="font-display text-5xl mb-14">Reading Ledger</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {BOOKS.map((b) => (
-          <article key={b.title} className="rounded-3xl border p-5" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-            <BookCover title={b.title} author={b.author} cover={b.cover} gradient={b.gradient} accent={b.accent} image={b.image} />
-            <h3 className="mt-5 font-display text-2xl" style={{ color: 'var(--accent)' }}>{b.title}</h3>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>by {b.author}</p>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>{b.takeaway}</p>
-            <span
-              className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.2em] border"
-              style={{
-                background: b.status === 'Completed' ? 'var(--accent-soft)' : 'transparent',
-                color: b.status === 'Completed' ? 'var(--accent)' : 'var(--muted)',
-                borderColor: b.status === 'Completed' ? 'var(--accent)' : 'var(--border)',
-              }}
+    <section id="mindset" className="mx-auto max-w-7xl scroll-mt-28 px-6 py-28">
+      <div className="mb-14 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-3 font-telemetry text-xs uppercase tracking-[0.35em]" style={{ color: 'var(--accent)' }}>
+            03 — The Architect’s Mindset & Bookshelf
+          </p>
+          <h2 className="font-display text-5xl">Reading Ledger</h2>
+        </div>
+        <p className="max-w-sm font-telemetry text-[10px] uppercase leading-relaxed tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+          Drop a real cover into <span style={{ color: 'var(--text)' }}>src/images/books/&lt;slug&gt;.jpg</span> — the typographic edition steps aside automatically.
+        </p>
+      </div>
+
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {BOOKS.map((book, i) => (
+          <motion.article
+            key={book.slug}
+            className="rounded-3xl border p-5"
+            style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45, delay: i * 0.05 }}
+          >
+            <BookCover book={book} />
+
+            <div className="mt-5 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl leading-tight" style={{ color: 'var(--accent)' }}>
+                  {book.title}
+                </h3>
+                <p className="mt-0.5 font-telemetry text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>
+                  {book.author}
+                </p>
+              </div>
+              <span
+                className="shrink-0 rounded-full border px-2.5 py-1 font-telemetry text-[9px] uppercase tracking-[0.16em]"
+                style={{
+                  background: book.status === 'Completed' ? 'var(--accent-soft)' : 'transparent',
+                  color: book.status === 'Completed' ? 'var(--accent)' : 'var(--muted)',
+                  borderColor: book.status === 'Completed' ? 'var(--accent)' : 'var(--border)',
+                }}
+              >
+                {book.status}
+              </span>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>
+              {book.takeaway}
+            </p>
+
+            <div
+              className="mt-4 flex items-center justify-between border-t pt-3 font-telemetry text-[9px] uppercase tracking-[0.2em]"
+              style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
             >
-              <span aria-hidden="true">{b.status === 'Completed' ? '●' : '◐'}</span>
-              {b.status}
-            </span>
-          </article>
+              <span>Takeaway</span>
+              <span>Ledger {String(i + 1).padStart(2, '0')} / {String(BOOKS.length).padStart(2, '0')}</span>
+            </div>
+          </motion.article>
         ))}
       </div>
     </section>

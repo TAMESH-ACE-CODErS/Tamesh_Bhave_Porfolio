@@ -12,6 +12,7 @@ import SocialMatrix from './features/social/SocialMatrix';
 import ContactDesk from './features/social/ContactDesk';
 import QuotesWall from './features/social/QuotesWall';
 import BodyCompanion from './components/hero/BodyCompanion';
+import { HeroStageProvider } from './components/hero/HeroStageContext';
 import { JsonLd } from './seo/JsonLd';
 import { audioEngine } from './audio/AudioEngine';
 
@@ -32,10 +33,6 @@ function Shell() {
     };
   }, []);
 
-  useEffect(() => {
-    if (theme) setReelOpen(true);
-  }, [theme]);
-
   const handleReelDone = () => {
     setReelOpen(false);
     setIsBooting(false);
@@ -45,10 +42,11 @@ function Shell() {
     'min-h-screen bg-[var(--bg)] text-[var(--text)] font-body overflow-x-hidden transition-colors duration-500';
 
   if (isBooting) {
+    // Boot gate: only the reel is mounted so no chrome, portraits or ambient
+    // layers can bleed through the overlay while it is playing.
     return (
       <div className={shellClass}>
         <JsonLd />
-        <TopNav />
         <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
       </div>
     );
@@ -84,7 +82,9 @@ function Shell() {
 export default function App() {
   return (
     <ThemeProvider>
-      <Shell />
+      <HeroStageProvider>
+        <Shell />
+      </HeroStageProvider>
     </ThemeProvider>
   );
 }

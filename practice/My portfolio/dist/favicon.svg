@@ -1,6 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0a12" />
-  <circle cx="32" cy="32" r="20.5" fill="none" stroke="#c8a15a" stroke-opacity="0.55" stroke-width="1.6" />
-  <circle cx="26" cy="32" r="12" fill="#c8a15a" />
-  <circle cx="29.6" cy="27.4" r="10" fill="#0a0a12" />
+  <defs>
+    <linearGradient id="apex-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6c98c" />
+      <stop offset="55%" stop-color="#c8a15a" />
+      <stop offset="100%" stop-color="#96702f" />
+    </linearGradient>
+    <linearGradient id="apex-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f2ec" />
+      <stop offset="100%" stop-color="#b9b5aa" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="#08080d" />
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#c9c6bd" stroke-opacity="0.22" />
+
+  <!-- Apex monogram: silver shell, gold facet, onyx crossbar. -->
+  <path d="M32 10 51.5 52H12.5Z" fill="#0f0f16" stroke="url(#apex-silver)" stroke-width="2" stroke-linejoin="round" />
+  <path d="M32 20 44.5 46H19.5Z" fill="url(#apex-gold)" />
+  <path d="M21.5 40.5H42.5" stroke="#08080d" stroke-width="3.6" />
+  <path d="M12.5 52H51.5" stroke="#c8a15a" stroke-width="1.4" stroke-linecap="round" />
+  <circle cx="32" cy="9.4" r="2.2" fill="#f4f2ec" />
 </svg>

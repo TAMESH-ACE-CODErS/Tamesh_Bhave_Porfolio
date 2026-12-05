@@ -30,7 +30,7 @@ export default function ContactDesk() {
   };
 
   return (
-    <section id="contact" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-24">
+    <section id="contact" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-28">
       <p className="text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>
         Contact Desk — Excel & Sheets Sync
       </p>

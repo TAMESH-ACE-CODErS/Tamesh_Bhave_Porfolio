@@ -46,7 +46,7 @@ export default function NameMorpher() {
   }, []);
 
   return (
-    <h1 className="font-display text-5xl md:text-8xl font-bold tracking-wide leading-none">
+    <h1 className="font-display font-bold leading-[0.95] tracking-tight text-[clamp(2.5rem,4.8vw,4.8rem)]">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={key}

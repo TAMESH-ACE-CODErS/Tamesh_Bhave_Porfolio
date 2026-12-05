@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme } from '../theme/ThemeContext';
+import { cloneScene } from './cloneScene';
 
 export const LENS_PX = 115;
 
@@ -40,8 +41,10 @@ function normalizeToFace(root: THREE.Object3D, bbox: THREE.Box3) {
 }
 
 function FaceRig() {
-  const textured = useGLTF('/models/face-textured.glb').scene;
-  const raw = useGLTF('/models/face-raw.glb').scene;
+  const texturedGltf = useGLTF('/models/face-textured.glb');
+  const rawGltf = useGLTF('/models/face-raw.glb');
+  const textured = useMemo(() => cloneScene(texturedGltf.scene), [texturedGltf.scene]);
+  const raw = useMemo(() => cloneScene(rawGltf.scene), [rawGltf.scene]);
   const groupRef = useRef<THREE.Group>(null);
   const rawGroupRef = useRef<THREE.Group>(null);
   const [hover, setHover] = useState<{ point: THREE.Vector3; radius: number } | null>(null);
@@ -162,10 +165,15 @@ function FaceRig() {
   );
 }
 
-export function FaceCameraStage() {
+export function FaceCameraStage({ active = true }: { active?: boolean }) {
   return (
     <FaceErrorBoundary>
-      <Canvas camera={{ position: [0, 0.15, 3.4], fov: 40 }} gl={{ antialias: true }} dpr={[1, 2]}>
+      <Canvas
+        camera={{ position: [0, 0.15, 3.4], fov: 40 }}
+        gl={{ antialias: true }}
+        dpr={[1, 2]}
+        frameloop={active ? 'always' : 'never'}
+      >
         <Suspense fallback={null}>
           <FaceRig />
           <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={Math.PI / 2.6} maxPolarAngle={Math.PI / 1.8} />

@@ -3,16 +3,17 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme } from '../theme/ThemeContext';
+import { cloneScene } from './cloneScene';
 
 export type BodyAction = 'idle' | 'wave' | 'salute';
 
 function BodyRig({ action = 'idle' }: { action?: BodyAction }) {
   const gltf = useGLTF('/models/body-textured.glb');
-  const scene = gltf.scene;
+  const scene = useMemo(() => cloneScene(gltf.scene), [gltf.scene]);
   const groupRef = useRef<THREE.Group>(null);
+  const basePos = useRef(new THREE.Vector3());
   const rot = useRef(0);
-  const targetRot = useRef(0);
-  const lastY = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
+  const targetRot = useRef(typeof window !== 'undefined' ? window.scrollY * 0.0045 : 0);
   const { theme } = useTheme();
   const isLight = theme === 'light';
 
@@ -32,20 +33,17 @@ function BodyRig({ action = 'idle' }: { action?: BodyAction }) {
     const scale = 2.3 / Math.max(size.x, size.y, size.z, 1e-6);
     g.scale.setScalar(scale);
     g.position.copy(center).multiplyScalar(-scale);
+    basePos.current.copy(g.position);
   }, [bbox]);
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - lastY.current;
-      lastY.current = y;
-      // Scroll down => clockwise, scroll up => counter-clockwise.
-      targetRot.current += dy * 0.0045;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (y + window.innerHeight > document.documentElement.scrollHeight - 80 && dy > 35) {
-        window.scrollTo({ top: max, behavior: 'smooth' });
-      }
+      // Absolute scroll depth => scroll down rotates clockwise, scroll up
+      // rotates counter-clockwise, and the pose survives remounts.
+      targetRot.current = window.scrollY * 0.0045;
     };
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -55,11 +53,12 @@ function BodyRig({ action = 'idle' }: { action?: BodyAction }) {
     if (!g) return;
     rot.current += (targetRot.current - rot.current) * 0.08;
     g.rotation.y = rot.current;
+
     const t = state.clock.elapsedTime;
     // Idle breathing; hooks for future actions.
     const wave = action === 'wave' ? Math.sin(t * 5) * 0.08 : 0;
     const salute = action === 'salute' ? Math.min(1, t * 0.5) * 0.15 : 0;
-    g.position.y = Math.sin(t * 1.1) * 0.04 + wave;
+    g.position.y = basePos.current.y + Math.sin(t * 1.1) * 0.03 + wave;
     g.rotation.z = salute;
   });
 
@@ -76,12 +75,22 @@ function BodyRig({ action = 'idle' }: { action?: BodyAction }) {
   );
 }
 
-export function BodyCameraStage({ action = 'idle', compact = false }: { action?: BodyAction; compact?: boolean }) {
+export function BodyCameraStage({
+  action = 'idle',
+  compact = false,
+  active = true,
+}: {
+  action?: BodyAction;
+  compact?: boolean;
+  /** Pause the render loop while the canvas is offscreen. */
+  active?: boolean;
+}) {
   return (
     <Canvas
       camera={{ position: [0, 0.2, compact ? 2.1 : 1.7], fov: 40 }}
       gl={{ antialias: true }}
       dpr={[1, 2]}
+      frameloop={active ? 'always' : 'never'}
       style={{ touchAction: 'none' }}
     >
       <Suspense fallback={null}>
