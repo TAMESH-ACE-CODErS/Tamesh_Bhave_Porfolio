@@ -167,11 +167,29 @@ export const BOOKS: Book[] = [
 ];
 
 export const NAME_MEANING = {
-  word: 'BHAVE',
-  root: 'Sanskrit — bhāvā · “to become, to possess, to architect”',
-  meaning: 'One who builds worlds, identities and ideas into being.',
-  origin: 'A name carrying philosophical depth and constructional intent.',
-};
+  primary: 'TAMESH',
+  former: 'TAMEESH',
+  formerDevanagari: 'तमीश',
+  meaning: 'Lord of Darkness — God of Night — poetically, The Moon.',
+  rootWord: 'Tama (तम)',
+  rootMeaning: 'Darkness / Night',
+  suffix: '-esh (ईश)',
+  suffixMeaning: 'Lord / Ruler',
+  totalMeaning: 'Lord of Darkness (and poetically, The Moon, which rules the night sky).',
+  surname: 'BHAVE',
+  surnameOrigin: 'Marathi surname derived from the Sanskrit word bhāva / bhava (भाव)',
+  surnameMeaning: 'Emotion, feeling, state of being, or existence.',
+  petName: 'SAMADHNYA / SAMADHANAYA',
+  petBase: 'Samādhāna (समाधान)',
+  petBaseMeaning: 'For peace of mind, for resolution / solution, or toward deep focus and contentment.',
+  petSuffix: '-āya (आय)',
+  petSuffixMeaning: 'Sanskrit dative case — "for" or "unto".',
+  petLiteralMeaning: 'For contentment, for a solution, or for inner stillness.',
+  petRelated: [
+    'Samadhan (समाधान — satisfaction, contentment, or solution)',
+    'Samadhaya (समाधाय — Sanskrit indeclinable form meaning "having focused the mind" or "being intent upon")',
+  ],
+} as const;
 
 export const ADMIN_PIN = '2026';
 export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';

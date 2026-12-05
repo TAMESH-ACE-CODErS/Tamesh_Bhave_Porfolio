@@ -17,6 +17,9 @@ const RANDOM_SCRIPTS = [
   { id: 'korean', label: 'Korean', text: '타메시 바베' },
 ];
 
+// Canonical arc: Greek → Hindi → English → Marathi → English → Sanskrit → Random → Hindi → repeat
+const CYCLE = [...MORPH_SEQUENCE, ...RANDOM_SCRIPTS, MORPH_SEQUENCE[1]];
+
 export default function NameMorpher() {
   const [display, setDisplay] = useState(MORPH_SEQUENCE[0].text);
   const [key, setKey] = useState(0);
@@ -24,22 +27,18 @@ export default function NameMorpher() {
   useEffect(() => {
     let cancelled = false;
     let timeout = 0;
+    let i = 0;
 
-    const run = () => {
-      const pool = MORPH_SEQUENCE.slice(1);
-      let next;
-      if (Math.random() < 0.3) {
-        next = RANDOM_SCRIPTS[Math.floor(Math.random() * RANDOM_SCRIPTS.length)];
-      } else {
-        next = pool[Math.floor(Math.random() * pool.length)];
-      }
+    const step = () => {
+      const entry = CYCLE[i % CYCLE.length];
       if (cancelled) return;
       setKey((k) => k + 1);
-      setDisplay(next.text);
-      timeout = window.setTimeout(run, 1800 + Math.random() * 1200);
+      setDisplay(entry.text);
+      i += 1;
+      timeout = window.setTimeout(step, 1800 + Math.random() * 1200);
     };
 
-    timeout = window.setTimeout(run, 2600);
+    timeout = window.setTimeout(step, 2600);
     return () => {
       cancelled = true;
       window.clearTimeout(timeout);

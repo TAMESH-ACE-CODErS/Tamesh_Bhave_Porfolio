@@ -13,19 +13,23 @@
   --accent-soft: rgba(200, 161, 90, 0.14);
   --card: #0e0e15;
   --nav-bg: rgba(5, 5, 7, 0.72);
+  --beam: rgba(200, 161, 90, 0.55);
+  --overlay: rgba(5, 5, 7, 0.72);
 }
 
 [data-theme='light'] {
-  --bg: #f8fafc;
+  --bg: #f8f7f4;
   --bg-elev: #ffffff;
   --surface: rgba(15, 23, 42, 0.03);
-  --border: rgba(15, 23, 42, 0.1);
-  --text: #101418;
-  --muted: #5b6470;
-  --accent: #9a7427;
-  --accent-soft: rgba(154, 116, 39, 0.12);
+  --border: rgba(15, 23, 42, 0.12);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.12);
   --card: #ffffff;
-  --nav-bg: rgba(248, 250, 252, 0.75);
+  --nav-bg: rgba(248, 247, 244, 0.78);
+  --beam: rgba(180, 83, 9, 0.35);
+  --overlay: rgba(15, 23, 42, 0.45);
 }
 
 @layer base {
@@ -45,6 +49,30 @@
   }
 }
 
+@layer base {
+  [data-theme='light'] input,
+  [data-theme='light'] textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+  }
+}
+
+@layer base {
+  [data-theme='light'] input::placeholder,
+  [data-theme='light'] textarea::placeholder {
+    color: #94a3b8;
+  }
+}
+
+@layer base {
+  [data-theme='light'] select,
+  [data-theme='light'] option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -59,6 +87,12 @@
 }
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+@layer utilities {
+  .tech-glow {
+    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px color-mix(in srgb, currentColor 45%, transparent));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

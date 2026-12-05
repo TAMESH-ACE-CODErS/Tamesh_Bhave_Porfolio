@@ -23,7 +23,7 @@ export default function Hero() {
             className="font-display text-xl tracking-[0.35em] mb-6"
             style={{ color: 'var(--accent)' }}
           >
-            THE DARK ARCHITECT
+            DARK APEX
           </motion.p>
           <NameMorpher />
           <div className="mt-8 flex items-center gap-4">

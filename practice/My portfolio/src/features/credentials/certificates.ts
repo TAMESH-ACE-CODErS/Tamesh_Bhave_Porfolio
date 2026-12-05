@@ -5,7 +5,7 @@ export interface Certificate {
   scriptDate: string;
 }
 
-const modules = import.meta.glob('/src/assets/certificates/*.{png,jpg,jpeg,webp,gif}', {
+const modules = import.meta.glob('/src/images/certificate , acknoledgement , offer , etc letters/*.{png,jpg,jpeg,webp,gif}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -14,6 +14,6 @@ const modules = import.meta.glob('/src/assets/certificates/*.{png,jpg,jpeg,webp,
 export const CERTIFICATES: Certificate[] = Object.entries(modules).map(([path, src], i) => ({
   id: path,
   src,
-  title: `Certificate ${i + 1}`,
+  title: path.split('/').pop()?.replace(/\.[^.]+$/, '') ?? `Certificate ${i + 1}`,
   scriptDate: i % 2 === 0 ? 'March 2025' : 'August 2026',
 }));

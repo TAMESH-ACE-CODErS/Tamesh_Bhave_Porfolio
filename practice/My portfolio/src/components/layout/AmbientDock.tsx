@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SOCIALS, type Social } from '../../data/portfolioData';
-import { audioEngine } from '../../audio/AudioEngine';
+import SocialTelemetry from './SocialTelemetry';
 
 const ICONS: Record<string, string> = {
   github: 'GH',
@@ -21,37 +21,45 @@ const ICONS: Record<string, string> = {
 };
 
 export function AmbientDock() {
-  const [active, setActive] = useState<Social | null>(null);
-  const [muted, setMuted] = useState(audioEngine.isMuted);
+  const [hovered, setHovered] = useState<Social | null>(null);
+  const [tapped, setTapped] = useState<Social | null>(null);
+  const active = hovered ?? tapped;
 
-  const close = () => setActive(null);
+  const close = () => {
+    setHovered(null);
+    setTapped(null);
+  };
 
-  const open = (s: Social) => {
-    setActive(null);
+  const openExternal = (s: Social) => {
+    setHovered(null);
+    setTapped(null);
     window.open(s.url, '_blank', 'noopener,noreferrer');
   };
 
-  const toggleMute = () => {
-    const next = !muted;
-    audioEngine.setMuted(next);
-    setMuted(next);
+  const onTap = (s: Social) => {
+    if (tapped?.id === s.id) {
+      openExternal(s);
+      return;
+    }
+    setTapped(s);
   };
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60]">
       <div
-        className="flex items-center gap-1.5 rounded-full border p-2 backdrop-blur-xl"
+        className="flex items-center gap-1.5 rounded-full border p-2 backdrop-blur-xl max-w-[92vw] overflow-x-auto"
         style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
       >
-        {SOCIALS.slice(0, 7).map((s) => (
+        {SOCIALS.map((s) => (
           <button
             key={s.id}
             type="button"
             aria-label={s.name}
-            onClick={() => open(s)}
-            onMouseEnter={() => setActive(s)}
+            aria-pressed={active?.id === s.id}
+            onClick={() => onTap(s)}
+            onMouseEnter={() => setHovered(s)}
             onMouseLeave={close}
-            className="h-10 w-10 rounded-full text-xs font-semibold transition-transform hover:scale-110"
+            className="h-10 w-10 shrink-0 rounded-full text-xs font-semibold transition-transform hover:scale-110"
             style={{
               background: active?.id === s.id ? 'var(--accent-soft)' : 'transparent',
               color: 'var(--text)',
@@ -61,38 +69,33 @@ export function AmbientDock() {
             {ICONS[s.id] ?? s.id.slice(0, 2).toUpperCase()}
           </button>
         ))}
-        <button
-          type="button"
-          aria-label="Toggle audio"
-          onClick={toggleMute}
-          className="h-10 w-10 rounded-full text-xs flex items-center justify-center"
-          style={{ background: 'transparent', color: muted ? 'var(--muted)' : 'var(--accent)', border: '1px solid transparent' }}
-        >
-          {muted ? '♪' : '🔊'}
-        </button>
       </div>
       <AnimatePresence>
         {active && (
           <motion.div
-            className="absolute bottom-16 left-1/2 -translate-x-1/2 w-64 rounded-2xl border p-4 z-[61]"
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 w-72 rounded-3xl border p-5 z-[61]"
             style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
             initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            onMouseLeave={close}
           >
             <p className="font-display text-2xl" style={{ color: 'var(--accent)' }}>
+              {active.name}
+            </p>
+            <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
               {active.handle}
             </p>
-            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-              {active.preview}
-            </p>
+            <div className="mt-3">
+              <SocialTelemetry social={active} />
+            </div>
             <button
               type="button"
-              onClick={() => open(active)}
-              className="mt-3 text-xs underline"
-              style={{ color: 'var(--text)' }}
+              onClick={() => openExternal(active)}
+              className="mt-4 w-full px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] border transition-transform hover:scale-105"
+              style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
             >
-              Open {active.name}
+              Open {active.name} ↗
             </button>
           </motion.div>
         )}

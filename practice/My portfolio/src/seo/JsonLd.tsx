@@ -13,7 +13,7 @@ export function JsonLd() {
     const software = {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'The Dark Architect',
+      name: 'DARK APEX',
       applicationCategory: 'WebApplication',
       operatingSystem: 'Web',
     };

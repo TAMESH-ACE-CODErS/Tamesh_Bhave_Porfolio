@@ -27,19 +27,23 @@ function Shell() {
   }, [theme]);
 
   useEffect(() => {
-    const onFirst = () => {
+    const unlock = () => {
       audioEngine.ensure();
     };
-    window.addEventListener('pointerdown', onFirst, { once: true });
-    return () => window.removeEventListener('pointerdown', onFirst);
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#050507] text-[#ECEAE6] font-body overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-body overflow-x-hidden transition-colors duration-500">
       <JsonLd />
       <a
         href="#work"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:m-4 focus:px-4 focus:py-2 focus:rounded-lg focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:m-4 focus:px-4 focus:py-2 focus:rounded-lg focus:text-[var(--bg)]"
       >
         Skip to content
       </a>

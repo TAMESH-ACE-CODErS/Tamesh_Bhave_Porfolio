@@ -43,7 +43,7 @@ export const GITHUB_FALLBACK = {
     { sha: 'a1b2c3d', message: 'feat: deploy daylight blueprint reel', date: '2026-11-28', repo: 'portfolio' },
   ],
   repos: [
-    { name: 'portfolio', description: 'The Dark Architect — immersive 3D interactive portfolio', language: 'TypeScript', stars: 0 },
+    { name: 'portfolio', description: 'DARK APEX — immersive 3D interactive portfolio', language: 'TypeScript', stars: 0 },
     { name: 'aurel', description: 'Ultra-premium cafe demo with 3D model', language: 'TypeScript', stars: 0 },
   ],
 };
