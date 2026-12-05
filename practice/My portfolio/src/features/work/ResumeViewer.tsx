@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Modal from '../ui/Modal';
+import Modal from '../../components/ui/Modal';
 import { RESUME_PUBLIC_PATH } from '../../data/portfolioData';
 
 export default function ResumeViewer({ open, onClose }: { open: boolean; onClose: () => void }) {

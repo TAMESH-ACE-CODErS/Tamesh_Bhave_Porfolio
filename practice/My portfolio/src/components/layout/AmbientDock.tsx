@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SOCIALS, type Social } from '../../data/portfolioData';
+import { audioEngine } from '../../audio/AudioEngine';
 
 const ICONS: Record<string, string> = {
   github: 'GH',
@@ -21,12 +22,19 @@ const ICONS: Record<string, string> = {
 
 export function AmbientDock() {
   const [active, setActive] = useState<Social | null>(null);
+  const [muted, setMuted] = useState(audioEngine.isMuted);
 
   const close = () => setActive(null);
 
   const open = (s: Social) => {
     setActive(null);
     window.open(s.url, '_blank', 'noopener,noreferrer');
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    audioEngine.setMuted(next);
+    setMuted(next);
   };
 
   return (
@@ -53,6 +61,15 @@ export function AmbientDock() {
             {ICONS[s.id] ?? s.id.slice(0, 2).toUpperCase()}
           </button>
         ))}
+        <button
+          type="button"
+          aria-label="Toggle audio"
+          onClick={toggleMute}
+          className="h-10 w-10 rounded-full text-xs flex items-center justify-center"
+          style={{ background: 'transparent', color: muted ? 'var(--muted)' : 'var(--accent)', border: '1px solid transparent' }}
+        >
+          {muted ? '♪' : '🔊'}
+        </button>
       </div>
       <AnimatePresence>
         {active && (

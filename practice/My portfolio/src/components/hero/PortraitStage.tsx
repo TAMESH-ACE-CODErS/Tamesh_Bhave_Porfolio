@@ -15,6 +15,7 @@ type Stage = 'flip' | 'face' | 'body' | 'inspect';
 export default function PortraitStage() {
   const [stage, setStage] = useState<Stage>('flip');
   const [index, setIndex] = useState(0);
+  const [tab, setTab] = useState<'photos' | 'face' | 'body'>('face');
 
   useEffect(() => {
     const t = window.setInterval(() => setIndex((i) => (i + 1) % PORTRAIT_IMAGES.length), 2500);
@@ -129,35 +130,35 @@ export default function PortraitStage() {
         </button>
       </div>
       <div className="grid grid-cols-3 gap-2 mb-4">
-        {(['photos', 'face', 'body'] as const).map((tab) => (
+        {(['photos', 'face', 'body'] as const).map((tabKey) => (
           <button
-            key={tab}
+            key={tabKey}
             type="button"
-            onClick={() => setStage(tab)}
+            onClick={() => setTab(tabKey)}
             className="px-3 py-2 rounded-xl border text-xs uppercase tracking-widest"
             style={{
-              background: stage === tab ? 'var(--accent-soft)' : 'transparent',
-              borderColor: stage === tab ? 'var(--accent)' : 'var(--border)',
+              background: tab === tabKey ? 'var(--accent-soft)' : 'transparent',
+              borderColor: tab === tabKey ? 'var(--accent)' : 'var(--border)',
               color: 'var(--text)',
             }}
           >
-            {tab === 'photos' ? 'Photos' : tab === 'face' ? 'Face 3D' : 'Body 3D'}
+            {tabKey === 'photos' ? 'Photos' : tabKey === 'face' ? 'Face 3D' : 'Body 3D'}
           </button>
         ))}
       </div>
-      {stage === 'photos' && (
+      {tab === 'photos' && (
         <div className="grid grid-cols-3 gap-3">
           {PORTRAIT_IMAGES.map((src, i) => (
             <img key={src} src={src} alt={`Tamesh Bhave — photo ${i + 1}`} className="w-full h-40 object-cover rounded-xl" />
           ))}
         </div>
       )}
-      {stage === 'face' && (
+      {tab === 'face' && (
         <div className="h-[420px] rounded-2xl border" style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)' }}>
           <FaceCameraStage />
         </div>
       )}
-      {stage === 'body' && (
+      {tab === 'body' && (
         <div className="h-[420px] rounded-2xl border" style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)' }}>
           <BodyCameraStage />
         </div>

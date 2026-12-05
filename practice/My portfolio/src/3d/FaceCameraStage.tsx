@@ -1,9 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 export const LENS_RADIUS = 0.0575;
+
+class FaceErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo): void {
+    /* graceful fallback engaged */
+  }
+
+  render(): ReactNode {
+    if (this.state.failed) {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <p className="text-xs uppercase tracking-[0.2em] px-6 text-center" style={{ color: 'var(--muted)' }}>
+            3D engine unavailable — fallback view engaged
+          </p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function FaceRig() {
   const gltf = useGLTF('/models/face-textured.glb');
@@ -31,7 +56,7 @@ function FaceRig() {
     const camera = state.camera;
     state.raycaster.setFromCamera(state.pointer, camera);
     const hits = state.raycaster.intersectObject(scene, true);
-    const hit = hits.find((h) => h.object.material instanceof THREE.MeshStandardMaterial) ?? null;
+    const hit = hits.find((h) => (h.object as THREE.Mesh).material instanceof THREE.MeshStandardMaterial) ?? null;
     const point = hit ? hit.point.clone() : null;
     const current = hoverRef.current;
     if (point && (!current || point.distanceTo(current) > 0.0008)) {
@@ -48,7 +73,7 @@ function FaceRig() {
       <ambientLight intensity={0.5} />
       <directionalLight position={[4, 4, 4]} intensity={1.4} />
       <primitive object={scene} />
-      {rawGltf.loaded && <primitive object={rawGltf.scene} />}
+      {rawGltf && <primitive object={rawGltf.scene} />}
       {hover && (
         <mesh position={hover} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[LENS_RADIUS, 64]} />
@@ -67,8 +92,10 @@ function FaceRig() {
 
 export function FaceCameraStage() {
   return (
-    <Canvas camera={{ position: [0, 0, 1], fov: 40 }} gl={{ antialias: true }} dpr={[1, 2]}>
-      <FaceRig />
-    </Canvas>
+    <FaceErrorBoundary>
+      <Canvas camera={{ position: [0, 0, 1], fov: 40 }} gl={{ antialias: true }} dpr={[1, 2]}>
+        <FaceRig />
+      </Canvas>
+    </FaceErrorBoundary>
   );
 }

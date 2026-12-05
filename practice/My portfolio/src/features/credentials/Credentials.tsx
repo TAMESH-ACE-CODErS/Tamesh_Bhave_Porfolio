@@ -15,6 +15,14 @@ export default function Credentials() {
         02 — Credentials & Client Proof
       </p>
       <h2 className="font-display text-5xl mb-14">The Ledger</h2>
+      {CERTIFICATES.length === 0 ? (
+        <div className="rounded-3xl border p-10 text-center" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+          <p className="font-display text-3xl" style={{ color: 'var(--accent)' }}>Credentials vault awaiting archival</p>
+          <p className="mt-3 text-sm" style={{ color: 'var(--muted)' }}>
+            Drop certificate imagery into <code>src/assets/certificates/</code> to populate this loop.
+          </p>
+        </div>
+      ) : (
       <div className="animate-marquee flex w-max gap-8">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex gap-8">
@@ -34,6 +42,7 @@ export default function Credentials() {
           </div>
         ))}
       </div>
+      )}
       <Modal open={!!selectedCert} onClose={() => setSelected(null)}>
         {selectedCert && (
           <div>
