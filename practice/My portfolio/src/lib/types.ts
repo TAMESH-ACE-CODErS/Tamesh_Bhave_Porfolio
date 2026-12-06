@@ -14,3 +14,5 @@ export interface Quote {
   quote: string;
   createdAt: string;
 }
+
+export type AppRoute = 'home' | 'sanctuary' | 'admin';

@@ -1,6 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
+import { IDENTITY_NAME } from '../../data/identity';
+
+const FONTS = [
+  '"Italiana", "Times New Roman", serif',
+  '"Space Grotesk", Calibri, sans-serif',
+  '"Great Vibes", "Dancing Script", cursive',
+  '"Dancing Script", "Great Vibes", cursive',
+] as const;
 
 /**
  * Two distinct theme-transition reels.
@@ -11,11 +19,17 @@ import { useTheme } from '../../theme/ThemeContext';
  */
 export function ThemeReel() {
   const { transition, clearTransition } = useTheme();
+  const [fontIdx, setFontIdx] = useState(0);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setFontIdx((i) => (i + 1) % FONTS.length), 1800);
+    return () => window.clearInterval(t);
+  }, []);
 
   useEffect(() => {
     if (!transition) return;
-    // Match the audio: dark sub-bass sustains 3.4s, chimes ~2.4s.
-    const ms = transition.to === 'dark' ? 3400 : 1800;
+    // Extended, meaningful reels: Dark ~7s (sub-bass holds >= 3s), Light ~6.5s.
+    const ms = transition.to === 'dark' ? 7000 : 6500;
     const timer = window.setTimeout(() => clearTransition(transition.id), ms);
     return () => window.clearTimeout(timer);
   }, [transition, clearTransition]);
@@ -94,7 +108,7 @@ export function ThemeReel() {
             </p>
             <p
               className="font-display text-2xl leading-none sm:text-3xl"
-              style={{ color: isDarkTarget ? '#eceae6' : '#111117' }}
+              style={{ color: isDarkTarget ? '#eceae6' : '#111117', fontFamily: FONTS[fontIdx] }}
             >
               {isDarkTarget ? 'DARK APEX' : 'CONQUEROR · IVORY'}
             </p>
@@ -102,7 +116,13 @@ export function ThemeReel() {
               className="font-telemetry text-[8px] uppercase tracking-[0.34em]"
               style={{ color: isDarkTarget ? 'rgba(201,198,189,0.7)' : 'rgba(17,17,23,0.55)' }}
             >
-              {isDarkTarget ? 'Sustained sub-bass · 3.4s' : 'Chime cascade · 2.4s'}
+              {isDarkTarget ? 'Deep sub-bass · sustained 3.4s' : 'Chime cascade · 2.4s'}
+            </p>
+            <p
+              className="font-display text-xl leading-none"
+              style={{ color: isDarkTarget ? '#c8a15a' : '#6d28d9', fontFamily: FONTS[(fontIdx + 1) % FONTS.length] }}
+            >
+              Samadhnya · {IDENTITY_NAME.petLatinShort}
             </p>
           </div>
 

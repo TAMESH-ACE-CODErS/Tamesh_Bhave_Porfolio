@@ -94,8 +94,8 @@ export default function HeroModelStage() {
                 </div>
               </div>
             )}
-            {mode === 'face' && <FaceCameraStage active={visible} controls={false} enableZoom={false} />}
-            {mode === 'body' && <BodyCameraStage active={visible} controls={false} enableZoom={false} />}
+            {mode === 'face' && <FaceCameraStage active={visible} controls={true} enableZoom={true} />}
+            {mode === 'body' && <BodyCameraStage active={visible} controls={true} enableZoom={true} />}
           </motion.div>
         </AnimatePresence>
 

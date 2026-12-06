@@ -27,28 +27,28 @@
 }
 
 [data-theme='light'] {
-  /* CONQUEROR: editorial ivory paper, obsidian ink, ROYAL PURPLE accents. */
-  --bg: #faf9f6;
-  --bg-elev: #ffffff;
-  --surface: rgba(17, 17, 23, 0.03);
-  --border: rgba(17, 17, 23, 0.12);
-  --text: #111117;
-  --muted: #555562;
-  --accent: #6d28d9;
-  --accent-soft: rgba(109, 40, 217, 0.09);
+  /* AQUA-GREEN / CRISP WHITE: deep aqua-teal accents, gallery white surfaces. */
+  --bg: #ffffff;
+  --bg-elev: #f4fbf9;
+  --surface: rgba(15, 118, 110, 0.05);
+  --border: rgba(11, 37, 35, 0.12);
+  --text: #0b2523;
+  --muted: #3f5a54;
+  --accent: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.09);
   --card: #ffffff;
-  --nav-bg: rgba(250, 249, 246, 0.82);
-  --beam: rgba(109, 40, 217, 0.16);
-  --overlay: rgba(17, 17, 23, 0.38);
-  --silver: #6b7280;
-  --silver-dim: rgba(17, 17, 23, 0.16);
-  --onyx: #efece5;
-  --ink: #111117;
-  --metal: #6b7280;
-  --cobalt: #7c3aed;
-  --badge-bg: linear-gradient(145deg, #ffffff 0%, #f1ede4 100%);
-  --shadow: 0 18px 44px rgba(17, 17, 23, 0.08);
-  --shine: rgba(109, 40, 217, 0.18);
+  --nav-bg: rgba(255, 255, 255, 0.82);
+  --beam: rgba(13, 148, 136, 0.16);
+  --overlay: rgba(11, 37, 35, 0.38);
+  --silver: #0d9488;
+  --silver-dim: rgba(11, 37, 35, 0.16);
+  --onyx: #eef7f5;
+  --ink: #0b2523;
+  --metal: #0d9488;
+  --cobalt: #115e59;
+  --badge-bg: linear-gradient(145deg, #ffffff 0%, #e6f4f1 100%);
+  --shadow: 0 18px 44px rgba(11, 37, 35, 0.08);
+  --shine: rgba(13, 148, 136, 0.18);
 }
 
 @layer base {
@@ -62,7 +62,7 @@
   }
   [data-theme='light'] body {
     /* Faint ledger grid — craft, not noise. */
-    background-image: radial-gradient(rgba(17, 17, 23, 0.045) 0.5px, transparent 0.5px);
+    background-image: radial-gradient(rgba(11, 37, 35, 0.05) 0.5px, transparent 0.5px);
     background-size: 18px 18px;
     background-attachment: fixed;
   }

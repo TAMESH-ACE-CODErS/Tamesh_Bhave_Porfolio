@@ -61,10 +61,10 @@ export default function NameMorpher() {
             >
               {entry.text}
             </h1>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-2 font-telemetry text-[10px] uppercase tracking-[0.24em]" style={{ color: 'var(--muted)' }}>
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-2 font-telemetry text-xs font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--text)' }}>
               <span style={{ color: 'var(--accent)', ...scriptStyle }}>{entry.pet}</span>
               <span aria-hidden style={{ color: 'var(--silver-dim)' }}>•</span>
-              <span>Samadhnya</span>
+              <span style={{ color: 'var(--ink)' }}>Samadhnya</span>
             </p>
           </motion.div>
         </AnimatePresence>

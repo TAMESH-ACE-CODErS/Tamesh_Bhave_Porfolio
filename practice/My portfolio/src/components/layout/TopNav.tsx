@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
+import CosmicToggle from '../ui/CosmicToggle';
+import type { AppRoute } from '../../lib/types';
 
 const LINKS = [
   { id: 'hero', href: '#hero', label: 'Apex', code: '00' },
@@ -12,7 +14,7 @@ const LINKS = [
 
 const SECTION_IDS = LINKS.map((link) => link.id);
 
-export default function TopNav() {
+export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) => void } = {}) {
   const { theme, toggleTheme } = useTheme();
   const { active, progress } = useScrollSpy(SECTION_IDS);
   const activeLink = LINKS.find((link) => link.id === active) ?? LINKS[0];
@@ -28,12 +30,25 @@ export default function TopNav() {
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <a href="#hero" className="flex shrink-0 items-center gap-2.5" aria-label="DARK APEX — back to top">
-          <span
-            className="grid h-6 w-6 place-items-center rounded-[7px] border font-editorial text-sm leading-none"
-            style={{ borderColor: 'var(--silver-dim)', color: 'var(--accent)' }}
-          >
-            A
-          </span>
+          <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
+            <defs>
+              <linearGradient id="nav-onyx" x1="0" y1="0" x2="0.85" y2="1">
+                <stop offset="0%" stopColor="#1a1a24" />
+                <stop offset="52%" stopColor="#08080d" />
+                <stop offset="100%" stopColor="#14141c" />
+              </linearGradient>
+              <linearGradient id="nav-silver" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#f4f2ec" />
+                <stop offset="45%" stopColor="#c9c6bd" />
+                <stop offset="100%" stopColor="#8f8c84" />
+              </linearGradient>
+            </defs>
+            <g transform="rotate(45 32 32)">
+              <rect x="15.2" y="15.2" width="33.6" height="33.6" rx="1.2" fill="url(#nav-onyx)" stroke="url(#nav-silver)" strokeWidth="2.4" />
+              <rect x="20.4" y="20.4" width="23.2" height="23.2" rx="0.6" fill="none" stroke="#c9c6bd" strokeOpacity="0.32" strokeWidth="0.9" />
+              <path d="M32 24.5 39.5 39.5 h-15Z" fill="#050507" stroke="#c9c6bd" strokeOpacity="0.55" strokeWidth="0.9" strokeLinejoin="round" />
+            </g>
+          </svg>
           <span className="font-display text-[11px] tracking-[0.3em]" style={{ color: 'var(--text)' }}>
             DARK APEX
           </span>
@@ -63,6 +78,14 @@ export default function TopNav() {
               </a>
             );
           })}
+          <button
+            type="button"
+            onClick={() => onNavigate?.('sanctuary')}
+            className="shrink-0 rounded-full border px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]"
+            style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+          >
+            Sanctuary
+          </button>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2.5">
@@ -75,23 +98,7 @@ export default function TopNav() {
               {activeLink.code} — {activeLink.label} · {percent}%
             </span>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to ivory light theme' : 'Switch to DARK APEX theme'}
-            title={theme === 'dark' ? 'Light theme · chimes' : 'Dark theme · sub-bass'}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm transition-transform hover:scale-105 active:scale-95"
-            style={{ background: 'var(--card)', borderColor: 'var(--border)', color: 'var(--accent)' }}
-          >
-            <motion.span
-              key={theme}
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              transition={{ duration: 0.35 }}
-            >
-              {theme === 'dark' ? '☀' : '☾'}
-            </motion.span>
-          </button>
+          <CosmicToggle onToggle={toggleTheme} theme={theme} />
         </div>
       </div>
 

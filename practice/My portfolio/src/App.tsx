@@ -3,10 +3,12 @@ import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
 import { ThemeReel } from './components/reels/ThemeReel';
 import TopNav from './components/layout/TopNav';
+import QuoteTicker from './components/layout/QuoteTicker';
+import Sanctuary from './components/sanctuary/Sanctuary';
+import AdminPanel from './features/admin/AdminPanel';
 import { Footer } from './components/layout/Footer';
 import SocialDock from './components/layout/SocialDock';
 import Hero from './components/hero/Hero';
-import HeroCompanion from './components/hero/HeroCompanion';
 import WorkShowcase from './features/work/WorkShowcase';
 import Credentials from './features/credentials/Credentials';
 import Bookshelf from './features/bookshelf/Bookshelf';
@@ -16,11 +18,38 @@ import QuotesWall from './features/social/QuotesWall';
 import { HeroStageProvider } from './components/hero/HeroStageContext';
 import { JsonLd } from './seo/JsonLd';
 import { audioEngine } from './audio/AudioEngine';
+import type { AppRoute } from './lib/types';
+
+type Route = AppRoute;
+
+function readRoute(): Route {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  if (path === '/sanctuary') return 'sanctuary';
+  if (path === '/admin') return 'admin';
+  return 'home';
+}
 
 function Shell() {
   const { theme } = useTheme();
   const [reelOpen, setReelOpen] = useState(true);
   const [isBooting, setIsBooting] = useState(true);
+  const [route, setRoute] = useState<Route>(() => readRoute());
+
+  useEffect(() => {
+    const onNav = () => setRoute(readRoute());
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    return () => {
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+    };
+  }, []);
+
+  const navigate = (next: Route) => {
+    const path = next === 'home' ? '/' : `/${next}`;
+    if (window.location.pathname !== path) window.history.pushState({}, '', path);
+    setRoute(next);
+  };
 
   useEffect(() => {
     const unlock = () => {
@@ -62,19 +91,27 @@ function Shell() {
       >
         Skip to content
       </a>
-      <TopNav />
-      <main id="main">
-        <Hero />
-        <WorkShowcase />
-        <Credentials />
-        <Bookshelf />
-        <SocialMatrix />
-        <ContactDesk />
-        <QuotesWall />
-      </main>
-      <Footer />
-      <SocialDock />
-      <HeroCompanion />
+      <TopNav onNavigate={navigate} />
+      {route === 'sanctuary' ? (
+        <Sanctuary />
+      ) : route === 'admin' ? (
+        <AdminPanel onExit={() => navigate('home')} />
+      ) : (
+        <>
+          <QuoteTicker />
+          <main id="main">
+            <Hero />
+            <WorkShowcase />
+            <Credentials />
+            <Bookshelf />
+            <SocialMatrix />
+            <ContactDesk />
+            <QuotesWall />
+          </main>
+          <Footer />
+          <SocialDock />
+        </>
+      )}
       <ThemeReel />
       <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
     </div>

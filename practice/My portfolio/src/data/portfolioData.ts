@@ -107,6 +107,8 @@ export const ACHIEVEMENTS: string[] = [
   'Hackathons, Sales & Cold Calling outreach, Market Research, AEO / SEO / GEO optimization, Prompt Engineering',
 ];
 
+export type BookCategory = 'self-development' | 'comic-story';
+
 export interface Book {
   title: string;
   author: string;
@@ -117,14 +119,17 @@ export interface Book {
   status: 'Completed' | 'In Progress';
   accent: string;
   image?: string;
+  category: BookCategory;
+  taught?: string;
+  significance?: string;
 }
 
 export const BOOKS: Book[] = [
-  { title: 'Deep Work', author: 'Cal Newport', slug: 'deep-work', cover: 'DW', accent: '#60a5fa', gradient: 'linear-gradient(160deg,#0b1220 0%,#1e3a5f 45%,#0b1020 100%)', takeaway: 'Focused blocks beat fragmented effort for deep engineering.', status: 'Completed' },
-  { title: 'Atomic Habits', author: 'James Clear', slug: 'atomic-habits', cover: 'AH', accent: '#f59e0b', gradient: 'linear-gradient(160deg,#fffaf0 0%,#fde68a 40%,#f59e0b 100%)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed' },
-  { title: 'The Design of Everyday Things', author: 'Don Norman', slug: 'the-design-of-everyday-things', cover: 'DOET', accent: '#2563eb', gradient: 'linear-gradient(160deg,#1d4ed8 0%,#60a5fa 45%,#eff6ff 100%)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed' },
-  { title: 'Meditations', author: 'Marcus Aurelius', slug: 'meditations', cover: 'M', accent: '#d97706', gradient: 'linear-gradient(160deg,#3f2a14 0%,#92400e 45%,#1c1917 100%)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress' },
-  { title: 'The Alchemist', author: 'Paulo Coelho', slug: 'the-alchemist', cover: 'A', accent: '#fb923c', gradient: 'linear-gradient(160deg,#7c2d12 0%,#ea580c 45%,#fef3c7 100%)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress' },
+  { title: 'Deep Work', author: 'Cal Newport', slug: 'deep-work', cover: 'DW', accent: '#60a5fa', gradient: 'linear-gradient(160deg,#0b1220 0%,#1e3a5f 45%,#0b1020 100%)', takeaway: 'Focused blocks beat fragmented effort for deep engineering.', status: 'Completed', category: 'self-development' },
+  { title: 'Atomic Habits', author: 'James Clear', slug: 'atomic-habits', cover: 'AH', accent: '#f59e0b', gradient: 'linear-gradient(160deg,#fffaf0 0%,#fde68a 40%,#f59e0b 100%)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed', category: 'self-development' },
+  { title: 'The Design of Everyday Things', author: 'Don Norman', slug: 'the-design-of-everyday-things', cover: 'DOET', accent: '#2563eb', gradient: 'linear-gradient(160deg,#1d4ed8 0%,#60a5fa 45%,#eff6ff 100%)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed', category: 'self-development' },
+  { title: 'Meditations', author: 'Marcus Aurelius', slug: 'meditations', cover: 'M', accent: '#d97706', gradient: 'linear-gradient(160deg,#3f2a14 0%,#92400e 45%,#1c1917 100%)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress', category: 'self-development' },
+  { title: 'The Alchemist', author: 'Paulo Coelho', slug: 'the-alchemist', cover: 'A', accent: '#fb923c', gradient: 'linear-gradient(160deg,#7c2d12 0%,#ea580c 45%,#fef3c7 100%)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress', category: 'self-development' },
 ];
 
 export const NAME_MEANING = {

@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTheme } from '../../theme/ThemeContext';
 import { useHeroStage } from './HeroStageContext';
 import { PORTRAITS } from '../../data/heroAssets';
@@ -22,9 +22,13 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
   const { theme } = useTheme();
   const { toggleMode, mode } = useHeroStage();
   const origin = useRef<{ x: number; y: number } | null>(null);
+  const [hovered, setHovered] = useState(false);
   const isDark = theme === 'dark';
   // The first frame is pinned: no auto-swapping portraits, ever.
   const portrait = PORTRAITS[0];
+  // Hover flips the pinned frame cleanly to the second (AI) photo + info overlay.
+  const asset = hovered ? PORTRAITS[1] : portrait;
+  const candidates = hovered ? asset.cutout : portrait.cutout;
 
   const nextAction =
     mode === 'photo' ? 'show the 3D face' : mode === 'face' ? 'show the 3D body' : 'return to the photo';
@@ -50,7 +54,13 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`group relative ${className}`}>
+    <div
+      className={`group relative ${className}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
       <div
         role="button"
         tabIndex={0}
@@ -64,7 +74,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
       >
         {/* Fixed first frame — original background, never swapped automatically. */}
         <SmartImage
-          candidates={portrait.support}
+          candidates={candidates}
           alt="Tamesh Bhave"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.035]"
           fallback={

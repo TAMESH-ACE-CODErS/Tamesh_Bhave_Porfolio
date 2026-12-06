@@ -35,8 +35,7 @@ export default function Hero() {
 
           {/* 02 — Name, Samadhnya and identity metrics */}
           <motion.div
-            className="order-2 min-w-0 border-t pt-6 xl:pt-7"
-            style={{ borderColor: 'var(--border)' }}
+            className="order-2 min-w-0 pt-6 xl:pt-7"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12, ease: 'easeOut' }}
@@ -53,14 +52,14 @@ export default function Hero() {
               </span>
             </div>
 
-            <p className="mt-6 max-w-xl text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            <p className="mt-6 max-w-xl text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
               {IDENTITY.focus} — Best-in-Class Craft • Relentless Execution • High-Velocity Delivery.
               <span className="mt-1 block" style={{ fontFamily: '"Noto Sans Devanagari", sans-serif', color: 'var(--accent)' }}>
                 {IDENTITY_NAME.petDevanagari}
               </span>
             </p>
 
-            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1.5 border-t pt-5 sm:grid-cols-2" style={{ borderColor: 'var(--border)' }} aria-label="Summary">
+            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1.5 pt-5 sm:grid-cols-2" aria-label="Summary">
               {SUMMARY.map((line, i) => (
                 <li key={line} className="group flex items-baseline gap-2 text-xs" style={{ color: 'var(--text)' }}>
                   <span className="font-telemetry text-[9px] transition-transform duration-300 group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }}>0{i + 1}</span>

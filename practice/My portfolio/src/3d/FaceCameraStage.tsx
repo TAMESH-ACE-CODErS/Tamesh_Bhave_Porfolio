@@ -135,8 +135,12 @@ function FaceRig({ theme }: { theme: Theme }) {
       rawGroupRef.current.scale.copy(g.scale);
     }
 
+    const showingRaw = hoverRef.current !== null;
+    if (groupRef.current) groupRef.current.visible = !showingRaw;
+    if (rawGroupRef.current) rawGroupRef.current.visible = showingRaw;
+
     state.raycaster.setFromCamera(state.pointer, camera);
-    const hits = state.raycaster.intersectObject(textured, true);
+    const hits = state.raycaster.intersectObject(showingRaw ? raw : textured, true);
     const hit = hits[0] ?? null;
     const point = hit ? hit.point.clone() : null;
     const current = hoverRef.current;

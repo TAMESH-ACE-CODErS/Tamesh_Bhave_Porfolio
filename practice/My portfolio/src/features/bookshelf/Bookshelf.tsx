@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BOOKS, type Book } from '../../data/portfolioData';
+import { type Book, type BookCategory } from '../../data/portfolioData';
 import { coverCandidates } from './bookCovers';
+import { parseBooksLedger, ledgerToBooks } from './bookLedger';
+import booksRaw from '../../assets/books i have read.txt?raw';
 
 function BookCover({ book }: { book: Book }) {
   const candidates = useMemo(() => coverCandidates(book), [book]);
@@ -133,6 +135,8 @@ function BookCover({ book }: { book: Book }) {
 }
 
 export default function Bookshelf() {
+  const ledgerBooks = useMemo(() => ledgerToBooks(parseBooksLedger(booksRaw)), []);
+
   return (
     <section id="mindset" className="mx-auto max-w-7xl scroll-mt-28 px-6 py-28">
       <div className="mb-14 flex flex-wrap items-end justify-between gap-4">
@@ -147,54 +151,80 @@ export default function Bookshelf() {
         </p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {BOOKS.map((book, i) => (
-          <motion.article
-            key={book.slug}
-            className="border-t py-5"
-            style={{ borderColor: 'var(--border)' }}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.45, delay: i * 0.05 }}
-          >
-            <BookCover book={book} />
-
-            <div className="mt-5 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-display text-2xl leading-tight" style={{ color: 'var(--accent)' }}>
-                  {book.title}
-                </h3>
-                <p className="mt-0.5 font-telemetry text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>
-                  {book.author}
-                </p>
-              </div>
-              <span
-                className="shrink-0 rounded-full border px-2.5 py-1 font-telemetry text-[9px] uppercase tracking-[0.16em]"
-                style={{
-                  background: book.status === 'Completed' ? 'var(--accent-soft)' : 'transparent',
-                  color: book.status === 'Completed' ? 'var(--accent)' : 'var(--muted)',
-                  borderColor: book.status === 'Completed' ? 'var(--accent)' : 'var(--border)',
-                }}
-              >
-                {book.status}
-              </span>
+      {(['self-development', 'comic-story'] as BookCategory[]).map((category) => {
+        const books = ledgerBooks.filter((b) => b.category === category);
+        const label = category === 'self-development' ? 'Self-Development / Self-Guide / Learning' : 'Comic / Story Book / Just for Fun';
+        return (
+          <div key={category} className="mb-16 last:mb-0">
+            <div className="mb-8 flex items-baseline justify-between gap-4 border-t pt-6" style={{ borderColor: 'var(--border)' }}>
+              <h3 className="font-display text-3xl" style={{ color: 'var(--accent)' }}>{label}</h3>
+              <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>{books.length} entr{books.length === 1 ? 'y' : 'ies'}</p>
             </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {books.map((book, i) => (
+                <motion.article
+                  key={book.slug}
+                  className="border-t py-5"
+                  style={{ borderColor: 'var(--border)' }}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.45, delay: i * 0.05 }}
+                >
+                  <BookCover book={book} />
 
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>
-              {book.takeaway}
-            </p>
+                  <div className="mt-5 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-2xl leading-tight" style={{ color: 'var(--accent)' }}>
+                        {book.title}
+                      </h3>
+                      <p className="mt-0.5 font-telemetry text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>
+                        {book.author}
+                      </p>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-full border px-2.5 py-1 font-telemetry text-[9px] uppercase tracking-[0.16em]"
+                      style={{
+                        background: book.status === 'Completed' ? 'var(--accent-soft)' : 'transparent',
+                        color: book.status === 'Completed' ? 'var(--accent)' : 'var(--muted)',
+                        borderColor: book.status === 'Completed' ? 'var(--accent)' : 'var(--border)',
+                      }}
+                    >
+                      {book.status}
+                    </span>
+                  </div>
 
-            <div
-              className="mt-4 flex items-center justify-between border-t pt-3 font-telemetry text-[9px] uppercase tracking-[0.2em]"
-              style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-            >
-              <span>Takeaway</span>
-              <span>Ledger {String(i + 1).padStart(2, '0')} / {String(BOOKS.length).padStart(2, '0')}</span>
+                  <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>
+                    {book.taught}
+                  </p>
+
+                  {book.significance ? (
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+                      {book.significance}
+                    </p>
+                  ) : null}
+
+                  <div
+                    className="mt-4 flex items-center justify-between border-t pt-3 font-telemetry text-[9px] uppercase tracking-[0.2em]"
+                    style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+                  >
+                    <span>Takeaway</span>
+                    <span>Ledger {String(i + 1).padStart(2, '0')} / {String(ledgerBooks.length).padStart(2, '0')}</span>
+                  </div>
+
+                  <a
+                    href="#contact"
+                    className="mt-4 inline-block font-telemetry text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-[var(--accent)]"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    Recommend a book · discuss takeaways ↓
+                  </a>
+                </motion.article>
+              ))}
             </div>
-          </motion.article>
-        ))}
-      </div>
+          </div>
+        );
+      })}
     </section>
   );
 }

@@ -1,12 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { ADMIN_PIN } from '../../data/portfolioData';
 import { STORAGE_KEYS, readJSON, writeJSON } from '../../lib/storage';
 import type { Quote } from '../../lib/types';
 
 export default function QuotesWall() {
   const [quotes, setQuotes] = useState<Quote[]>(() => readJSON<Quote[]>(STORAGE_KEYS.quotes, []));
-  const [authed, setAuthed] = useState(false);
-  const [pin, setPin] = useState('');
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
 
@@ -21,13 +18,6 @@ export default function QuotesWall() {
     setText('');
   };
 
-  const removeQuote = (id: string) => {
-    if (!authed) return;
-    const next = quotes.filter((q) => q.id !== id);
-    setQuotes(next);
-    writeJSON(STORAGE_KEYS.quotes, next);
-  };
-
   return (
     <section id="wall" className="max-w-7xl mx-auto px-6 pb-32 scroll-mt-24">
       <div className="border-t py-8" style={{ borderColor: 'var(--border)' }}>
@@ -39,24 +29,6 @@ export default function QuotesWall() {
             Post
           </button>
         </form>
-        <div className="flex gap-3 items-center mb-8">
-          <input
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="Admin PIN"
-            type="password"
-            className="w-40 rounded-xl border px-4 py-3 text-sm"
-            style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)', color: 'var(--text)' }}
-          />
-          <button
-            type="button"
-            onClick={() => setAuthed(pin === ADMIN_PIN)}
-            className="px-5 py-3 rounded-full text-xs uppercase tracking-[0.2em] border"
-            style={{ borderColor: authed ? 'var(--accent)' : 'var(--border)', color: 'var(--text)' }}
-          >
-            {authed ? 'Unlocked' : 'Verify PIN'}
-          </button>
-        </div>
         <ul className="space-y-3">
           {quotes.length === 0 && <li className="text-sm" style={{ color: 'var(--muted)' }}>No quotes yet — be the first.</li>}
           {quotes.map((q) => (
@@ -65,11 +37,6 @@ export default function QuotesWall() {
                 <p className="text-sm" style={{ color: 'var(--text)' }}>“{q.quote}”</p>
                 <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>— {q.author}</p>
               </div>
-              {authed && (
-                <button type="button" onClick={() => removeQuote(q.id)} className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>
-                  Delete
-                </button>
-              )}
             </li>
           ))}
         </ul>
