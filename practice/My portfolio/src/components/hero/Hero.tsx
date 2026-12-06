@@ -72,7 +72,7 @@ export default function Hero() {
 
           {/* 03 — Dedicated 3D space */}
           <motion.div
-            className="order-3 w-full min-w-0 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-24 xl:self-start"
+            className="order-3 w-full min-w-0 lg:col-span-2 lg:sticky lg:top-24 lg:self-start xl:col-span-1"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.24, ease: 'easeOut' }}
