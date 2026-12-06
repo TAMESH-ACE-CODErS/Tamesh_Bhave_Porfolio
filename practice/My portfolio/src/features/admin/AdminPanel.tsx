@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getSheetsConfig, postToSheets, setSheetsConfig, useSheetsDatabase } from '../../hooks/useSheetsDatabase';
 import type { Quote } from '../../lib/types';
 import { readJSON, STORAGE_KEYS, writeJSON } from '../../lib/storage';

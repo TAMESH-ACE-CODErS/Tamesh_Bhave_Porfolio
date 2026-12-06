@@ -1,4 +1,4 @@
-﻿import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { STORAGE_KEYS } from '../lib/storage';
 import { audioEngine } from '../audio/AudioEngine';
 import { useThemeTransition, type ThemeTransition } from './useThemeTransition';

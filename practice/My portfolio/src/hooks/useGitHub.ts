@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GITHUB_FALLBACK, type FallbackGitHubUser } from '../lib/fallbacks';
 
 export interface GitHubEvent {

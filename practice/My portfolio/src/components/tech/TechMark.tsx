@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   siClaude,
   siCss3,
@@ -32,7 +32,6 @@ import {
 
 const SIMPLE: Record<string, SimpleIcon> = {
   python: siPython,
-  ponytail: siPython,
   opencv: siOpencv,
   numpy: siNumpy,
   pandas: siPandas,
@@ -94,10 +93,27 @@ const CUSTOM: Record<string, ReactNode> = {
   ),
   playwright: (
     <g>
-      <circle cx="12" cy="12" r="10" fill="#1D2D1F" />
-      <path d="M7 8.2c2.1-.9 4.2-.9 6.3 0 2.1-.9 4.2-.9 6.3 0l-1.1 7.6c-1.7.8-3.5.8-5.2 0-1.7.8-3.5.8-5.2 0L7 8.2Z" fill="#2EAD33" opacity="0.9" />
-      <path d="M9 10.2c1.4-.6 2.8-.6 4.2 0 1.4-.6 2.8-.6 4.2 0" stroke="#D8F5D8" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-      <path d="M10 12.3c.8.9 1.7 1.3 2.7 1.3s1.9-.4 2.7-1.3" stroke="#D8F5D8" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      {/* Dual theater masks - Playwright brand mark */}
+      <path d="M8.6 3.4c1.5-.5 3.1-.4 4.7.1l-.7 8.1c-1.3.6-2.7.8-4.1.6L8.6 3.4Z" fill="#2EAD33" />
+      <path d="M15.3 3.5c1.6-.5 3.2-.4 4.7.2l.1 8.4c-1.4.5-2.8.6-4.2.3l-.6-8.9Z" fill="#D8F5D8" />
+      <circle cx="10.6" cy="6.6" r="1" fill="#0B1512" />
+      <circle cx="17.4" cy="6.7" r="1" fill="#14532D" />
+      <path d="M9.8 9.6c.7.5 1.5.7 2.3.6M16.4 9.7c.7.4 1.5.5 2.3.4" stroke="#0B1512" strokeOpacity="0.75" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <path d="M7.6 13.2c2.9 1.4 5.9 1.6 8.9.5l-.4 4.4c-2.7 1.1-5.5 1.1-8.1-.1l-.4-4.8Z" fill="#1D2D1F" />
+      <path d="M9.4 15.9c1.7.7 3.4.7 5.1-.1" stroke="#2EAD33" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+    </g>
+  ),
+  ponytail: (
+    <g>
+      {/* Ponytail emblem: hair-knot + sleek swept strand, gold on deep teal */}
+      <circle cx="12" cy="12" r="10.5" fill="#0F2B29" />
+      <circle cx="12" cy="12" r="10.5" fill="none" stroke="#C8A15A" strokeOpacity="0.5" strokeWidth="0.8" />
+      <path d="M9.2 5.2c-1.9 3.2-2.4 6.8-1.3 10.6.5 1.7 1.4 3.1 2.8 4.1" fill="none" stroke="#0F766E" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M10.4 4.6c-1.2 3.4-1.2 7.1.1 10.7.6 1.6 1.5 3 2.8 4" fill="none" stroke="#2DD4BF" strokeWidth="2" strokeLinecap="round" />
+      <path d="M9.8 4.9c2.2-1.2 4.8-1 6.7.7 1.9 1.7 2.6 4.3 1.8 6.7-.5 1.5-1.5 2.7-2.9 3.4" fill="none" stroke="#C8A15A" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="10.2" cy="5.2" r="2.1" fill="#C8A15A" />
+      <circle cx="10.2" cy="5.2" r="1" fill="#0F2B29" />
+      <path d="M12.3 6.4c1.8.3 3.2 1.4 3.9 3" fill="none" stroke="#EAD9A8" strokeWidth="1.2" strokeLinecap="round" />
     </g>
   ),
   webaudio: (
@@ -126,7 +142,18 @@ function isVeryDark(hex: string): boolean {
   return luminance < 0.3;
 }
 
+/** Custom vector marks that take precedence over simple-icons fallbacks. */
+export const CUSTOM_TECH: Record<string, ReactNode> = CUSTOM;
+
 export function TechMark({ id, size = 26 }: { id: string; size?: number }) {
+  const custom = CUSTOM[id];
+  if (custom) {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={id} focusable="false" style={{ flexShrink: 0 }}>
+        {custom}
+      </svg>
+    );
+  }
   const icon = SIMPLE[id];
 
   if (icon) {

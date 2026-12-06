@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
 import { ThemeReel } from './components/reels/ThemeReel';

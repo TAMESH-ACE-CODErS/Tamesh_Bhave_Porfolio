@@ -1,4 +1,4 @@
-﻿import { useGitHub } from '../../hooks/useGitHub';
+import { useGitHub } from '../../hooks/useGitHub';
 import GitHubHeatmap from '../../components/github/GitHubHeatmap';
 
 export default function GitHubPanel() {

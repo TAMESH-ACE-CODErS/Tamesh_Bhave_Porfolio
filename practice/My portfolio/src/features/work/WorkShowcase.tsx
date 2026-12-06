@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FUTURE_BADGES, PROJECTS, TECH_GROUPS, type Project, type TechItem } from '../../data/portfolioData';
 import TechStackDock from './TechStackDock';
@@ -30,7 +30,7 @@ function ProjectCard({ project }: { project: Project }) {
         {project.description}
       </p>
       <span className="mt-2 text-xs tracking-widest uppercase transition-transform duration-300 group-hover:translate-x-1" style={{ color: 'var(--accent)' }}>
-        Visit live site &#8599;
+        Visit live site ↗
       </span>
     </motion.a>
   );
@@ -232,4 +232,4 @@ export default function WorkShowcase() {
       </Modal>
     </section>
   );
-}
+}?

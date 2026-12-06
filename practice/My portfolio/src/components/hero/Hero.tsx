@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import NameMorpher from './NameMorpher';
 import MeaningBadge from './MeaningBadge';
 import PhotoStage from './PhotoStage';
@@ -88,4 +88,4 @@ export default function Hero() {
       <HeroModelStage />
     </section>
   );
-}
+}?

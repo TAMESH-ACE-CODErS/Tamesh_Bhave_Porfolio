@@ -1,4 +1,4 @@
-﻿// Hero portrait manifest - deterministic pipeline for src/images.
+// Hero portrait manifest - deterministic pipeline for src/images.
 // Loads portraits from /src/images and /public/images/portraits via Vite.
 // NOTE: avoid block comments containing glob stars to prevent esbuild comment termination.
 

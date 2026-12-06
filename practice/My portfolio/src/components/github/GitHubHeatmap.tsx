@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useGitHub } from '../../hooks/useGitHub';
 import { useTheme } from '../../theme/ThemeContext';
 

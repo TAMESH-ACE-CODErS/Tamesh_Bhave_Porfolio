@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioEngine } from '../audio/AudioEngine';
 import type { Theme } from '../theme/ThemeContext';
 

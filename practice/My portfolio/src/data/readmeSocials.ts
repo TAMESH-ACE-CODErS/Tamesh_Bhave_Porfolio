@@ -1,4 +1,4 @@
-﻿import type { Social } from '../data/portfolioData';
+import type { Social } from '../data/portfolioData';
 import { SOCIALS as DEFAULT_SOCIALS } from '../data/portfolioData';
 
 const README_MODULES = {

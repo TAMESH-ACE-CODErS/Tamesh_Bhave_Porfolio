@@ -1,11 +1,11 @@
-﻿import { motion, type TargetAndTransition } from 'framer-motion';
-import { useMemo, useRef, type PointerEvent as ReactPointerEvent, useState } from 'react';
+import { useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { readJSON, STORAGE_KEYS } from '../../lib/storage';
 import type { Quote } from '../../lib/types';
 import { useSheetTab } from '../../hooks/useSheetsDatabase';
+import { cleanText } from '../../lib/cleanText';
 
-const AUTO_MS = 60;
-const LOOP = [0, '-50%'];
+const SPEED_PX_PER_SEC = 42;
+const RESUME_AFTER_MS = 900;
 
 const FALLBACK_QUOTES: Quote[] = [
   { id: 'seed-1', author: 'Tamesh Bhave', quote: 'Craft compounds quietly, then all at once.', createdAt: new Date().toISOString() },
@@ -17,11 +17,11 @@ function useQuotes(): Quote[] {
   const { rows } = useSheetTab('Quotes_Ticker');
   return useMemo(() => {
     const fromSheet: Quote[] = (rows || [])
-      .filter((q) => q.quote && q.approved !== false)
+      .filter((q) => cleanText(q.quote) && q.approved !== false)
       .map((q, i) => ({
         id: q.id || `sheet-q-${i}`,
-        author: q.author || 'Anonymous',
-        quote: q.quote,
+        author: cleanText(q.author) || 'Anonymous',
+        quote: cleanText(q.quote),
         createdAt: q.createdAt || new Date().toISOString(),
         approved: q.approved !== false,
         featured: q.featured,
@@ -33,106 +33,128 @@ function useQuotes(): Quote[] {
   }, [rows]);
 }
 
+function DiamondSep() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0">
+      <rect x="2.2" y="2.2" width="5.6" height="5.6" rx="0.5" transform="rotate(45 5 5)" fill="var(--accent)" />
+      <rect x="3.6" y="3.6" width="2.8" height="2.8" rx="0.25" transform="rotate(45 5 5)" fill="var(--bg)" opacity="0.55" />
+    </svg>
+  );
+}
+
+function QuoteItem({ q }: { q: Quote }) {
+  return (
+    <span className="inline-flex items-center gap-3 text-[11px] sm:text-xs">
+      <DiamondSep />
+      <span className="font-body italic" style={{ color: 'var(--text)' }}>
+        &ldquo;{q.quote}&rdquo;
+      </span>
+      <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+        {q.author}
+      </span>
+    </span>
+  );
+}
+
 /**
- * Static laser quote ticker — sits directly beneath the top navigation.
- * Quotes stream left -> right in an infinite loop (seamless duplicated track).
- * Pointer drag/swipe overrides the stream manually; release resumes the loop.
+ * Continuous laser quote ticker (never permanently pauses).
+ * GPU transform marquee + drag/swipe scrub; resumes automatically.
  */
 export default function QuoteTicker() {
   const quotes = useQuotes();
-  const [dragX, setDragX] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const posRef = useRef(0);
+  const draggingRef = useRef(false);
+  const pausedRef = useRef(false);
+  const lastXRef = useRef(0);
+  const lastTRef = useRef<number | null>(null);
+  const resumeTimer = useRef<number | null>(null);
 
-  const width = () => trackRef.current?.getBoundingClientRect().width ?? 0;
-  const normalize = (value: number) => {
-    const w = width();
-    if (!w) return 0;
-    const loop = w / 2;
-    return ((value % loop) + loop) % loop;
+  const setX = (v: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      while (v <= -half) v += half;
+      while (v > 0) v -= half;
+    }
+    posRef.current = v;
+    el.style.transform = `translate3d(${v}px,0,0)`;
   };
 
-  const finishDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const node = trackRef.current;
-    if (!node) { setDragX(null); return; }
-    const rect = node.getBoundingClientRect();
-    const base = rect.left - (node.parentElement?.getBoundingClientRect().left ?? 0);
-    const current = base + e.clientX - (dragStart.current?.x ?? e.clientX);
-    dragStart.current = null;
-    setDragX(normalize(current));
+  useEffect(() => {
+    let raf = 0;
+    const step = (t: number) => {
+      const last = lastTRef.current ?? t;
+      const dt = Math.min(48, t - last);
+      lastTRef.current = t;
+      if (!draggingRef.current && !pausedRef.current) {
+        setX(posRef.current - (SPEED_PX_PER_SEC * dt) / 1000);
+      }
+      raf = window.requestAnimationFrame(step);
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const scheduleResume = () => {
+    if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => { pausedRef.current = false; }, RESUME_AFTER_MS);
   };
 
-  const dragStart = useRef<{ x: number } | null>(null);
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const node = trackRef.current;
-    if (!node) return;
-    dragStart.current = { x: e.clientX };
-    const rect = node.getBoundingClientRect();
-    const base = rect.left - (node.parentElement?.getBoundingClientRect().left ?? 0);
-    setDragX(normalize(base));
+    draggingRef.current = true;
+    pausedRef.current = true;
+    lastXRef.current = e.clientX;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragX === null || !dragStart.current) return;
-    setDragX((prev) => normalize((prev ?? 0) + e.movementX));
+    if (!draggingRef.current) return;
+    const dx = e.clientX - lastXRef.current;
+    lastXRef.current = e.clientX;
+    setX(posRef.current + dx);
+  };
+  const onPointerUp = () => {
+    draggingRef.current = false;
+    scheduleResume();
   };
 
   return (
     <div
-      className="relative z-20 w-full overflow-hidden border-y backdrop-blur-md"
+      className="relative z-20 w-full overflow-hidden border-y"
       style={{
         borderColor: 'var(--border)',
-        background: 'color-mix(in srgb, var(--bg-elev) 88%, transparent)',
+        background: 'color-mix(in srgb, var(--bg-elev) 94%, transparent)',
       }}
       aria-label="Quote ticker"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <span
-          className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.35em] sm:inline"
-          style={{ color: 'var(--accent)' }}
-        >
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <span className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.35em] sm:inline" style={{ color: 'var(--accent)' }}>
           SIGNAL FEED
         </span>
 
         <div className="min-w-0 flex-1 overflow-hidden py-2" style={{ touchAction: 'pan-y' }}>
-          <motion.div
+          <div
             ref={trackRef}
-            className="flex w-max cursor-grab items-center gap-8 whitespace-nowrap pr-8 active:cursor-grabbing"
-            animate={dragX === null ? { x: LOOP } : { x: dragX }}
-            transition={dragX === null ? { duration: AUTO_MS, ease: 'linear', repeat: Infinity } : { duration: 0 }}
+            className="flex w-max cursor-grab select-none items-center whitespace-nowrap active:cursor-grabbing"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={() => { dragStart.current = null; setDragX(null); }}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onPointerLeave={onPointerUp}
             style={{ willChange: 'transform' }}
           >
-            {[...quotes, ...quotes].map((q, i) => (
-              <span
-                key={`${q.id}-${i}`}
-                className="inline-flex items-center gap-3 text-[11px] sm:text-xs"
-              >
-                <span
-                  aria-hidden
-                  className="inline-block h-1 w-1 rounded-full"
-                  style={{ background: 'var(--accent)', boxShadow: '0 0 10px var(--glow)' }}
-                />
-                <span className="font-body italic" style={{ color: 'var(--text)' }}>
-                  “{q.quote}”
-                </span>
-                <span
-                  className="font-telemetry text-[9px] uppercase tracking-[0.2em]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  �?" {q.author}
-                </span>
-              </span>
+            {[0, 1].map((set) => (
+              <div key={set} className="flex items-center gap-8 pr-8" aria-hidden={set === 1}>
+                {quotes.map((q, i) => (
+                  <QuoteItem key={`${q.id}-${set}-${i}`} q={q} />
+                ))}
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
 
-        <span
-          className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.3em] md:inline"
-          style={{ color: 'var(--muted)' }}
-        >
+        <span className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.3em] md:inline" style={{ color: 'var(--muted)' }}>
           DRAG / LIVE
         </span>
       </div>

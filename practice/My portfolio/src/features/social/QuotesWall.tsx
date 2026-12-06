@@ -1,4 +1,4 @@
-﻿import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { STORAGE_KEYS, readJSON, writeJSON } from '../../lib/storage';
 import type { Quote } from '../../lib/types';
 import { postToSheets, useSheetTab } from '../../hooks/useSheetsDatabase';

@@ -1,4 +1,4 @@
-﻿export const IDENTITY = {
+export const IDENTITY = {
   firstName: 'TAMESH',
   lastName: 'BHAVE',
   displayName: 'TAMESH BHAVE',
@@ -98,7 +98,7 @@ export const TECH_GROUPS: TechGroup[] = [
     { label: 'Framer Motion', href: 'https://www.framer.com/motion/', icon: 'framermotion', description: 'Animation library for React interfaces and transitions.', usage: 'Production use case: Framer Motion for cinematic reels, hover reveals, and polished micro-interactions.', proof: 'Used across portfolio transitions, marquees, modals, and interactive UI.' },
     { label: 'Web Audio API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API', icon: 'webaudio', description: 'Browser-native audio synthesis and control.', usage: 'Production use case: Web Audio to craft gesture-safe transition sound design (deep bass/chimes).', proof: 'Used in intro/theme reel audio engine behavior.' },
     { label: 'Docker', href: 'https://www.docker.com/', icon: 'docker', description: 'Container platform for consistent environments and deployment workflows.', usage: 'Production use case: Docker-minded workflows to keep builds reproducible and ready for real deployment.', proof: 'Applied as a modern delivery/deployment practice in engineering workflow.' },
-    { label: 'Ponytail (Pythonic tooling)', href: 'https://docs.python.org/3/', icon: 'python', description: 'Modern Pythonic data/dev tooling approach for clean Python systems and pragmatic workflows.', usage: 'Execution standard: Pythonic tooling patterns to structure data/models and keep Python code maintainable.', proof: 'Used as part of practical Python architecture and tooling decisions.' },
+    { label: 'Ponytail (Pythonic tooling)', href: 'https://docs.python.org/3/', icon: 'ponytail', description: 'Modern Pythonic data/dev tooling approach for clean Python systems and pragmatic workflows.', usage: 'Execution standard: Pythonic tooling patterns to structure data/models and keep Python code maintainable.', proof: 'Used as part of practical Python architecture and tooling decisions.' },
     { label: 'Postman / REST APIs', href: 'https://www.postman.com/', icon: 'postman', description: 'API platform for designing, testing, and documenting REST workflows.', usage: 'Production use case: Postman and REST API workflows to test endpoints, debug integrations, and validate backend behavior.', proof: 'Used in API testing/debugging across backend and product builds.' },
     { label: 'Linux / Bash', href: 'https://www.gnu.org/software/bash/', icon: 'bash', description: 'Command-line environment and shell scripting for developer productivity.', usage: 'Production use case: Linux/Bash commands for local dev workflows, automation, and system-level control.', proof: 'Applied in daily development, tooling, and environment workflows.' },
     { label: 'Git / GitHub Actions', href: 'https://github.com/features/actions', icon: 'githubactions', description: 'Version control plus CI automation workflows.', usage: 'Production use case: Git/GitHub for shipping and GitHub Actions concepts for automated checks and delivery pipelines.', proof: 'Public GitHub workflow and CI-minded delivery practice.' },
@@ -131,6 +131,8 @@ export const ACHIEVEMENTS: string[] = [
 export type BookCategory = 'self-development' | 'comic-story';
 
 export interface Book {
+  /** Ledger sequence such as "1.4" or "2.1", when known. */
+  seq?: string;
   title: string;
   author: string;
   slug: string;

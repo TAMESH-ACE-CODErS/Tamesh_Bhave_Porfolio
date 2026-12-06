@@ -1,4 +1,4 @@
-﻿import { motion, type TargetAndTransition } from 'framer-motion';
+import { motion, type TargetAndTransition } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
 type Phase = 'idle' | 'supernova' | 'blackhole' | 'expansion';

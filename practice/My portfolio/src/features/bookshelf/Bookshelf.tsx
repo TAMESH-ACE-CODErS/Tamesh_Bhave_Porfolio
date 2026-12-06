@@ -1,10 +1,10 @@
-﻿import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { motion } from 'framer-motion';
-import { type Book, type BookCategory } from '../../data/portfolioData';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { BOOKS, type Book, type BookCategory } from '../../data/portfolioData';
 import { coverCandidates } from './bookCovers';
 import { parseBooksLedger, ledgerToBooks } from './bookLedger';
 import Modal from '../../components/ui/Modal';
 import { useSheetTab } from '../../hooks/useSheetsDatabase';
+import { cleanText } from '../../lib/cleanText';
 
 const README_MODULES = {
   ...import.meta.glob('/readme/**/*.{txt,md}', { eager: true, query: '?raw', import: 'default' }),
@@ -27,41 +27,13 @@ function pickReadmeText(match: RegExp): string {
   return typeof value === 'string' ? value : '';
 }
 
-function getBooksFallbackText(): string { return pickReadmeText(/books[_\-\s]*list\.(txt|md)$/i); }
-function getLedgerFallbackText(): string { return pickReadmeText(/books?\s*reading\s*data\.(txt|md)$/i); }
+/** The ledger file is "books i have read.txt" - match any books/reading file. */
+function getBooksLedgerText(): string {
+  return pickReadmeText(/books?.*(read|list|ledger|reading).*\.(txt|md)$/i);
+}
 
 function slugify(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'book';
-}
-
-function parseBooksText(raw: string): Book[] {
-  const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  return blocks.map((block, i) => {
-    const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const title = lines[0]?.replace(/^[-*]\s*/, '') || `Untitled ${i + 1}`;
-    let author = 'Unknown';
-    let takeaway = '';
-    let significance = '';
-    let status: Book['status'] = 'Completed';
-    let category: BookCategory = 'self-development';
-    for (const line of lines.slice(1)) {
-      const [keyRaw, ...rest] = line.split(':');
-      if (!rest.length) continue;
-      const key = keyRaw.trim().toLowerCase();
-      const value = rest.join(':').trim();
-      if (key === 'author' || key === 'writer') author = value;
-      if (key === 'takeaway' || key === 'notes') takeaway = value;
-      if (key === 'significance' || key === 'why') significance = value;
-      if (key === 'status' && /progress/i.test(value)) status = 'In Progress';
-      if (key === 'category' && /comic|manga|story/i.test(value)) category = 'comic-story';
-      if (key === 'category' && /self|development|non[-\s]?fiction/i.test(value)) category = 'self-development';
-    }
-    const accent = i % 2 === 0 ? '#d6b36a' : '#c89b5c';
-    return {
-      title, author, slug: slugify(title), cover: title.slice(0, 4).toUpperCase(), gradient: `linear-gradient(160deg, #121217 0%, ${accent}33 45%, #0a0a0c 100%)`,
-      takeaway: takeaway || 'Logged in the reading ledger.', status, accent, category, taught: takeaway || undefined, significance,
-    };
-  });
 }
 
 function BookCover({ book, alt }: { book: Book; alt: string }) {
@@ -94,53 +66,47 @@ function BookCover({ book, alt }: { book: Book; alt: string }) {
   );
 }
 
-const MARQUEE_MS = 38000; // brisk drift (faster than before)
+function BookCard({ book, index, onOpen }: { book: Book; index: number; onOpen: (book: Book) => void }) {
+  return (
+    <button
+      type="button"
+      className="group w-[185px] shrink-0 text-left sm:w-[220px] md:w-[260px]"
+      onClick={() => onOpen(book)}
+    >
+      <div className="relative border p-3 transition-[transform,box-shadow,border-color] duration-500 group-hover:-translate-y-1" style={{ borderColor: 'var(--border)', background: 'linear-gradient(180deg, color-mix(in srgb, var(--bg-elev) 88%, transparent), var(--bg))', boxShadow: '0 20px 48px -34px rgba(0,0,0,0.65)' }}>
+        <div className="pointer-events-none absolute -top-2 left-7 h-4 w-14 border-x border-t" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }} aria-hidden />
+        <div className="relative mb-4 overflow-hidden" style={{ perspective: '900px' }}>
+          <div className="origin-left transition-transform duration-500 ease-out group-hover:[transform:rotateY(-16deg)_rotateX(2deg)_translateZ(0)]" style={{ transformStyle: 'preserve-3d', boxShadow: '0 18px 35px -20px rgba(0,0,0,0.85)' }}>
+            <BookCover book={book} alt={`${book.title} by ${book.author} cover`} />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[10%]" style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.28), rgba(0,0,0,0.18) 45%, transparent)', mixBlendMode: 'soft-light' }} />
+          </div>
+          <div className="pointer-events-none absolute right-3 top-3 border px-2 py-1 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ borderColor: 'color-mix(in srgb, var(--accent) 40%, var(--border))', background: 'rgba(10,10,10,0.58)', color: 'var(--accent)' }}>
+            {book.seq ?? (index < 9 ? `0${index + 1}` : index + 1)}
+          </div>
+        </div>
 
-export default function Bookshelf() {
-  const [active, setActive] = useState<Book | null>(null);
-  const [filter, setFilter] = useState<'all' | BookCategory>('all');
-  const { rows: sheetRows } = useSheetTab('Books_Library');
+        <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
+          {book.category === 'comic-story' ? 'Comic / Storytelling' : 'Self-Development'}
+        </p>
+        <h3 className="mt-2 line-clamp-2 font-display text-[1.5rem] leading-[0.95] tracking-tight sm:text-[1.7rem]" style={{ color: 'var(--text)' }}>{book.title}</h3>
+        <p className="mt-2 truncate font-telemetry text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>{book.author}</p>
+        <p className="mt-4 line-clamp-3 text-[12px] leading-relaxed" style={{ color: 'var(--muted)' }}>{book.takeaway}</p>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+          <span className="font-telemetry text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>{book.status}</span>
+          <span className="font-telemetry text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--accent)' }}>{book.readerUrl ? 'Read / Open' : 'View details'}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
 
-  const localBooks = useMemo(() => {
-    const ledgerParsed = parseBooksLedger(getLedgerFallbackText());
-    const ledgerBooks = ledgerToBooks(ledgerParsed);
-    if (ledgerBooks.length) return ledgerBooks;
-    const parsed = parseBooksText(getBooksFallbackText());
-    return parsed.length ? parsed : [];
-  }, []);
+const MARQUEE_MS = 38000; // brisk drift
 
-  const books = useMemo(() => {
-    const fromSheet: Book[] = (sheetRows || []).map((r, i) => {
-      const title = r.title || `Untitled ${i + 1}`;
-      const category: BookCategory = /comic|manga|story/i.test(String(r.category || '')) ? 'comic-story' : 'self-development';
-      const status: Book['status'] = /progress/i.test(String(r.status || '')) ? 'In Progress' : 'Completed';
-      const accent = i % 2 === 0 ? '#d6b36a' : '#7dd3c7';
-      return {
-        title,
-        author: r.author || 'Unknown',
-        slug: slugify(title),
-        cover: title.slice(0, 4).toUpperCase(),
-        gradient: `linear-gradient(160deg, #121217 0%, ${accent}33 45%, #0a0a0c 100%)`,
-        takeaway: r.takeaway || 'Logged in the reading ledger.',
-        status,
-        accent,
-        image: r.coverUrl || undefined,
-        category,
-        taught: r.takeaway || undefined,
-        significance: r.significance || undefined,
-        readerUrl: r.readerUrl || undefined,
-      };
-    }).filter((b) => b.title);
-    // Merge: sheet first (live), then local entries not present in sheet (by title)
-    const seen = new Set(fromSheet.map((b) => b.title.toLowerCase().trim()));
-    const merged = [...fromSheet, ...localBooks.filter((b) => !seen.has(b.title.toLowerCase().trim()))];
-    return merged.length ? merged : localBooks;
-  }, [sheetRows, localBooks]);
-
-  const visibleBooks = useMemo(() => (filter === 'all' ? books : books.filter((b) => b.category === filter)), [books, filter]);
-  const loop = useMemo(() => (visibleBooks.length ? [...visibleBooks, ...visibleBooks] : []), [visibleBooks]);
-
-  // RAF marquee (GPU transform) with drag/wheel/hover pause
+/**
+ * Seamless RAF marquee. GPU transform only (no React re-renders per frame).
+ * Drag / wheel / hover pause, then resumes automatically.
+ */
+function BookMarquee({ books, direction, onOpen, label }: { books: Book[]; direction: 1 | -1; onOpen: (book: Book) => void; label: string }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const posRef = useRef(0);
   const draggingRef = useRef(false);
@@ -149,11 +115,13 @@ export default function Bookshelf() {
   const lastXRef = useRef(0);
   const lastTRef = useRef<number | null>(null);
 
+  const loop = useMemo(() => (books.length ? [...books, ...books] : []), [books]);
+
   const setX = (v: number) => {
-    const el = trackRef.current; if (!el) return;
+    const el = trackRef.current;
+    if (!el) return;
     const half = el.scrollWidth / 2;
     if (half > 0) {
-      // wrap
       while (v <= -half) v += half;
       while (v > 0) v -= half;
     }
@@ -170,17 +138,19 @@ export default function Bookshelf() {
       const el = trackRef.current;
       if (el && !draggingRef.current && !hoverRef.current) {
         const half = el.scrollWidth / 2;
-        const speed = half > 0 ? half / MARQUEE_MS : 0.03; // px/ms
-        setX(posRef.current - speed * dt);
+        const speed = half > 0 ? half / MARQUEE_MS : 0.03;
+        setX(posRef.current - direction * speed * dt);
       }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [visibleBooks.length, filter]);
+  }, [direction, loop.length]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    draggingRef.current = true; movedRef.current = 0; lastXRef.current = e.clientX;
+    draggingRef.current = true;
+    movedRef.current = 0;
+    lastXRef.current = e.clientX;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -198,65 +168,112 @@ export default function Bookshelf() {
     setX(posRef.current - delta);
   };
 
-  const openBook = (book: Book) => {
-    if (movedRef.current > 8) return; // suppress click after drag
-    setActive(book);
+  const open = (book: Book) => {
+    if (movedRef.current > 8) { movedRef.current = 0; return; }
+    onOpen(book);
   };
 
   return (
-    <section id="books" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-28 overflow-x-clip">
-      <p className="font-telemetry text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>05 — Reading Ledger</p>
-      <div className="flex items-end justify-between gap-8 mb-4">
-        <h2 className="font-display text-5xl md:text-6xl leading-tight">The Bookshelf.</h2>
-        <p className="hidden max-w-sm text-sm leading-relaxed md:block" style={{ color: 'var(--muted)' }}>
+    <div
+      className="relative overflow-hidden"
+      aria-label={label}
+      onMouseEnter={() => { hoverRef.current = true; }}
+      onMouseLeave={() => { hoverRef.current = false; draggingRef.current = false; }}
+      onWheel={onWheel}
+    >
+      <div
+        ref={trackRef}
+        className="flex w-max gap-5 pr-5 sm:gap-7 sm:pr-7"
+        style={{ willChange: 'transform', touchAction: 'pan-y' }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {loop.map((book, i) => (
+          <BookCard key={`${book.slug}-${i}`} book={book} index={i % Math.max(books.length, 1)} onOpen={open} />
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-10" style={{ background: 'linear-gradient(90deg, var(--bg), transparent)' }} />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-10" style={{ background: 'linear-gradient(270deg, var(--bg), transparent)' }} />
+    </div>
+  );
+}
+
+export default function Bookshelf() {
+  const [active, setActive] = useState<Book | null>(null);
+  const [filter, setFilter] = useState<'all' | BookCategory>('all');
+  const { rows: sheetRows } = useSheetTab('Books_Library');
+
+  const localBooks = useMemo(() => {
+    const text = getBooksLedgerText();
+    const ledgerBooks = ledgerToBooks(parseBooksLedger(text));
+    if (ledgerBooks.length) return ledgerBooks;
+    return BOOKS;
+  }, []);
+
+  const books = useMemo(() => {
+    const fromSheet: Book[] = (sheetRows || []).map((r, i) => {
+      const title = cleanText(r.title) || `Untitled ${i + 1}`;
+      const category: BookCategory = /comic|manga|story/i.test(String(r.category || '')) ? 'comic-story' : 'self-development';
+      const status: Book['status'] = /progress/i.test(String(r.status || '')) ? 'In Progress' : 'Completed';
+      const accent = i % 2 === 0 ? '#d6b36a' : '#7dd3c7';
+      return {
+        title,
+        author: cleanText(r.author) || 'Unknown',
+        slug: slugify(title),
+        cover: title.slice(0, 4).toUpperCase(),
+        gradient: `linear-gradient(160deg, #121217 0%, ${accent}33 45%, #0a0a0c 100%)`,
+        takeaway: cleanText(r.takeaway) || 'Logged in the reading ledger.',
+        status,
+        accent,
+        image: r.coverUrl || undefined,
+        category,
+        taught: cleanText(r.takeaway) || undefined,
+        significance: cleanText(r.significance) || undefined,
+        readerUrl: r.readerUrl || undefined,
+      };
+    }).filter((b) => b.title);
+    // Merge: sheet first (live), then local entries not present in sheet (by title)
+    const seen = new Set(fromSheet.map((b) => b.title.toLowerCase().trim()));
+    const merged = [...fromSheet, ...localBooks.filter((b) => !seen.has(b.title.toLowerCase().trim()))];
+    return merged.length ? merged : BOOKS;
+  }, [sheetRows, localBooks]);
+
+  const visibleBooks = useMemo(() => (filter === 'all' ? books : books.filter((b) => b.category === filter)), [books, filter]);
+
+  const selfDev = useMemo(() => books.filter((b) => b.category === 'self-development'), [books]);
+  const comics = useMemo(() => books.filter((b) => b.category === 'comic-story'), [books]);
+  const dual = filter === 'all' && selfDev.length > 0 && comics.length > 0;
+
+  return (
+    <section id="books" className="mx-auto max-w-7xl scroll-mt-28 overflow-x-clip px-4 py-20 sm:px-6 sm:py-28">
+      <p className="mb-3 font-telemetry text-xs uppercase tracking-[0.35em]" style={{ color: 'var(--accent)' }}>05 — Reading Ledger</p>
+      <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-8">
+        <h2 className="font-display text-4xl leading-tight sm:text-5xl md:text-6xl">The Bookshelf.</h2>
+        <p className="max-w-sm text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
           Auto-synced from the local reading ledger and Google Sheets. Tap a book to read details or open the reader.
         </p>
       </div>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3">
+      <div className="no-scrollbar mb-8 flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:gap-3">
         {(['all', 'self-development', 'comic-story'] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setFilter(k)} className="rounded-full border px-4 py-2 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors" style={{ borderColor: filter === k ? 'var(--accent)' : 'var(--border)', color: filter === k ? 'var(--text)' : 'var(--muted)', background: filter === k ? 'var(--bg-elev)' : 'transparent' }}>
+          <button key={k} type="button" onClick={() => setFilter(k)} className="shrink-0 rounded-full border px-3 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.18em] transition-colors sm:px-4 sm:py-2 sm:text-[10px]" style={{ borderColor: filter === k ? 'var(--accent)' : 'var(--border)', color: filter === k ? 'var(--text)' : 'var(--muted)', background: filter === k ? 'var(--bg-elev)' : 'transparent' }}>
             {k === 'all' ? 'All' : k === 'self-development' ? 'Self-Development' : 'Comics & Storytelling'}
           </button>
         ))}
-        <span className="ml-auto font-telemetry text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>{visibleBooks.length} books · drifting</span>
+        <span className="ml-auto hidden shrink-0 font-telemetry text-[10px] uppercase tracking-[0.2em] sm:inline" style={{ color: 'var(--muted)' }}>{visibleBooks.length} books · drifting</span>
       </div>
 
-      <div className="relative overflow-hidden" onMouseEnter={() => { hoverRef.current = true; }} onMouseLeave={() => { hoverRef.current = false; draggingRef.current = false; }} onWheel={onWheel}>
-        <div ref={trackRef} className="flex w-max gap-7 pr-7" style={{ willChange: 'transform', touchAction: 'pan-y' }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-          {loop.map((book, i) => {
-            const seq = (i % visibleBooks.length) + 1;
-            return (
-              <motion.button key={`${book.slug}-${i}`} type="button" className="group w-[220px] shrink-0 text-left sm:w-[240px] md:w-[260px]" onClick={() => openBook(book)} whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 220, damping: 22 }}>
-                <div className="relative border p-3 transition-[transform,box-shadow,border-color] duration-500 group-hover:-translate-y-1" style={{ borderColor: 'var(--border)', background: 'linear-gradient(180deg, color-mix(in srgb, var(--bg-elev) 88%, transparent), var(--bg))', boxShadow: '0 20px 48px -34px rgba(0,0,0,0.65)' }}>
-                  <div className="pointer-events-none absolute -top-2 left-7 h-4 w-14 border-x border-t" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }} aria-hidden />
-                  <div className="relative mb-4 overflow-hidden" style={{ perspective: '900px' }}>
-                    <div className="origin-left transition-transform duration-500 ease-out group-hover:[transform:rotateY(-16deg)_rotateX(2deg)_translateZ(0)]" style={{ transformStyle: 'preserve-3d', boxShadow: '0 18px 35px -20px rgba(0,0,0,0.85)' }}>
-                      <BookCover book={book} alt={`${book.title} by ${book.author} cover`} />
-                      <div className="pointer-events-none absolute inset-y-0 left-0 w-[10%]" style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.28), rgba(0,0,0,0.18) 45%, transparent)', mixBlendMode: 'soft-light' }} />
-                    </div>
-                    <div className="pointer-events-none absolute right-3 top-3 border px-2 py-1 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ borderColor: 'color-mix(in srgb, var(--accent) 40%, var(--border))', background: 'rgba(10,10,10,0.58)', color: 'var(--accent)' }}>
-                      {seq < 10 ? `0${seq}` : seq}
-                    </div>
-                  </div>
-
-                  <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
-                    {book.category === 'comic-story' ? 'Comic / Storytelling' : 'Self-Development'}
-                  </p>
-                  <h3 className="mt-2 font-display text-[1.7rem] leading-[0.95] tracking-tight" style={{ color: 'var(--text)' }}>{book.title}</h3>
-                  <p className="mt-2 font-telemetry text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>{book.author}</p>
-                  <p className="mt-4 line-clamp-3 text-[12px] leading-relaxed" style={{ color: 'var(--muted)' }}>{book.takeaway}</p>
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
-                    <span className="font-telemetry text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>{book.status}</span>
-                    <span className="font-telemetry text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--accent)' }}>{book.readerUrl ? 'Read / Open' : 'View details'}</span>
-                  </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-10" style={{ background: 'linear-gradient(90deg, var(--bg), transparent)' }} />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-10" style={{ background: 'linear-gradient(270deg, var(--bg), transparent)' }} />
+      <div className="space-y-6">
+        {dual ? (
+          <>
+            <BookMarquee books={selfDev} direction={1} onOpen={setActive} label="Self-development books carousel" />
+            <BookMarquee books={comics} direction={-1} onOpen={setActive} label="Comics and storytelling books carousel" />
+          </>
+        ) : (
+          <BookMarquee books={visibleBooks.length ? visibleBooks : books} direction={1} onOpen={setActive} label="Books carousel" />
+        )}
       </div>
 
       <Modal open={!!active} onClose={() => setActive(null)} title={active?.title ?? 'Book'} wide>
@@ -271,7 +288,7 @@ export default function Bookshelf() {
               <p className="font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: 'var(--accent)' }}>
                 {active.category === 'comic-story' ? 'Comic / Manga / Storytelling' : 'Self-Development'}
               </p>
-              <h3 className="mt-3 font-display text-4xl leading-[0.95] md:text-5xl" style={{ color: 'var(--text)' }}>{active.title}</h3>
+              <h3 className="mt-3 font-display text-3xl leading-[0.95] sm:text-4xl md:text-5xl" style={{ color: 'var(--text)' }}>{active.title}</h3>
               <p className="mt-3 font-telemetry text-[11px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>{active.author} · {active.status}</p>
               <div className="mt-8 space-y-6">
                 <div>

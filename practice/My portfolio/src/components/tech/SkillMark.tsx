@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TechMark } from './TechMark';
+import { TechMark, CUSTOM_TECH } from './TechMark';
 import { siLeetcode } from 'simple-icons';
 
 const EXTRA_TECH: Record<string, { path: string; color: string; title: string }> = {
@@ -37,8 +37,8 @@ export function SkillMark({ id, size = 18 }: { id: string; size?: number }) {
       </span>
     );
   }
-  // Try tech mark (simple-icons/custom) first.
-  const techIds = new Set(['python','opencv','numpy','pandas','sklearn','fastapi','django','flask','react','html5','css3','javascript','typescript','mongodb','postgresql','tailwind','git','github','vscode','vercel','claude','opencode','mcp','agentskills']);
+  if (id in CUSTOM_TECH) return <TechMark id={id} size={size} />;
+  const techIds = new Set(['python','ponytail','opencv','numpy','pandas','sklearn','fastapi','django','flask','react','html5','css3','javascript','typescript','mongodb','postgresql','tailwind','git','github','githubactions','vscode','vercel','claude','opencode','mcp','agentskills','docker','linux','bash','postman','playwright','threejs','framermotion','webaudio']);
   if (techIds.has(id)) return <TechMark id={id} size={size} />;
   const extra = EXTRA_TECH[id];
   if (extra) {
@@ -52,7 +52,7 @@ export function SkillMark({ id, size = 18 }: { id: string; size?: number }) {
   const color = NON_TECH_COLORS[id] ?? 'var(--accent)';
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false" style={{ color, flexShrink: 0 }}>
-      {glyph ?? <circle cx="12" cy="12" r="6" fill="currentColor" />}
+      {glyph ?? <g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></g>}
     </svg>
   );
 }

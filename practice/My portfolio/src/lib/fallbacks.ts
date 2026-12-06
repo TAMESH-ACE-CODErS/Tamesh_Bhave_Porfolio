@@ -1,4 +1,4 @@
-﻿export interface FallbackGitHubUser {
+export interface FallbackGitHubUser {
   login: string;
   name: string;
   publicRepos: number;

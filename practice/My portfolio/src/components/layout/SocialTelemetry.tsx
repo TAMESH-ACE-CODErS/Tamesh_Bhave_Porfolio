@@ -1,4 +1,4 @@
-﻿import { useGitHub } from '../../hooks/useGitHub';
+import { useGitHub } from '../../hooks/useGitHub';
 import type { Social } from '../../data/portfolioData';
 import GitHubHeatmap from '../github/GitHubHeatmap';
 

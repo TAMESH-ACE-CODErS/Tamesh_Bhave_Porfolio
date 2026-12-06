@@ -1,4 +1,4 @@
-﻿# Tamesh Bhave Portfolio
+# Tamesh Bhave Portfolio
 
 Vite + React + TypeScript portfolio.
 

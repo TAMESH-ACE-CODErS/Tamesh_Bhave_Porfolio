@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '../../audio/AudioEngine';
 import type { Theme } from '../../theme/ThemeContext';

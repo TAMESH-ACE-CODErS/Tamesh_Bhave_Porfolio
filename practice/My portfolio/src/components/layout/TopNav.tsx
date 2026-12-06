@@ -1,4 +1,5 @@
-﻿import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import CosmicToggle from '../ui/CosmicToggle';
@@ -19,15 +20,17 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
   const { active, progress } = useScrollSpy(SECTION_IDS);
   const activeLink = LINKS.find((link) => link.id === active) ?? LINKS[0];
   const percent = Math.round(progress * 100);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const goToSection = (hash: string) => (e: React.MouseEvent) => {
     e.preventDefault();
+    setMobileOpen(false);
     onNavigate?.('home', hash);
   };
 
   return (
     <motion.header
-      className="fixed inset-x-0 top-0 z-[70] border-b backdrop-blur-xl"
+      className="fixed inset-x-0 top-0 z-[70] border-b"
       style={{ background: 'var(--nav-bg)', borderColor: 'var(--border)' }}
       initial={{ y: -56, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
@@ -105,42 +108,56 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
             </span>
           </div>
           <CosmicToggle onToggle={toggleTheme} theme={theme} disabled={isTransitioning} />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="grid h-8 w-8 place-items-center rounded-full border md:hidden"
+            style={{ borderColor: mobileOpen ? 'var(--accent)' : 'var(--border)', color: 'var(--text)', background: mobileOpen ? 'var(--accent-soft)' : 'transparent' }}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {mobileOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
         </div>
       </div>
 
-      <nav
-        className="flex gap-1 overflow-x-auto border-t px-4 py-2 md:hidden"
-        style={{ borderColor: 'var(--border)' }}
-        aria-label="Primary mobile"
-      >
-        {LINKS.map((link) => {
-          const isActive = route === 'home' && activeLink.id === link.id;
-          return (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={goToSection(link.href)}
-              aria-current={isActive ? 'true' : undefined}
-              className="shrink-0 rounded-full border px-3 py-1 font-telemetry text-[9px] uppercase tracking-[0.18em]"
-              style={{
-                color: isActive ? 'var(--text)' : 'var(--muted)',
-                background: isActive ? 'var(--accent-soft)' : 'transparent',
-                borderColor: isActive ? 'var(--accent)' : 'var(--border)',
-              }}
+      {mobileOpen && (
+        <nav id="mobile-nav" className="border-t px-4 py-3 md:hidden" style={{ borderColor: 'var(--border)', background: 'var(--nav-bg)' }} aria-label="Primary mobile">
+          <div className="grid grid-cols-2 gap-2">
+            {LINKS.map((link) => {
+              const isActive = route === 'home' && activeLink.id === link.id;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={goToSection(link.href)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className="flex items-center gap-2 rounded-full border px-3 py-2 font-telemetry text-[10px] uppercase tracking-[0.16em]"
+                  style={{
+                    color: isActive ? 'var(--text)' : 'var(--muted)',
+                    background: isActive ? 'var(--accent-soft)' : 'transparent',
+                    borderColor: isActive ? 'var(--accent)' : 'var(--border)',
+                  }}
+                >
+                  <span className="opacity-60">{link.code}</span>
+                  {link.label}
+                </a>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => { setMobileOpen(false); onNavigate?.('sanctuary'); }}
+              className="col-span-2 rounded-full border px-3 py-2 font-telemetry text-[10px] uppercase tracking-[0.16em]"
+              style={{ color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)' }}
             >
-              {link.label}
-            </a>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => onNavigate?.('sanctuary')}
-          className="shrink-0 rounded-full border px-3 py-1 font-telemetry text-[9px] uppercase tracking-[0.18em]"
-          style={{ color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)' }}
-        >
-          Sanctuary
-        </button>
-      </nav>
+              Sanctuary
+            </button>
+          </div>
+        </nav>
+      )}
 
       <div className="relative h-[2px] w-full" style={{ background: 'var(--border)' }} aria-hidden>
         <motion.div
@@ -153,3 +170,4 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
     </motion.header>
   );
 }
+

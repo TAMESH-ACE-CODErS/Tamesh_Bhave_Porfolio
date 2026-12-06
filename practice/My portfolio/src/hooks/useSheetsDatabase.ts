@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SHEETS_API_URL, SHEETS_SPREADSHEET_ID } from '../data/portfolioData';
 import type { AdminConfigRow, BookRow, ProjectRow, QuoteRow, SanctuaryLogRow, SheetTab } from '../lib/types';
 

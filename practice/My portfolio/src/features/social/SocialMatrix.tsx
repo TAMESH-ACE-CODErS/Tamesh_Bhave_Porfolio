@@ -1,4 +1,4 @@
-﻿import { type Social } from '../../data/portfolioData';
+import { type Social } from '../../data/portfolioData';
 import { SOCIALS } from '../../data/readmeSocials';
 import { SocialMark } from '../../components/ui/SocialMark';
 
@@ -22,7 +22,7 @@ function SocialRow({ social }: { social: Social }) {
       href={social.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${social.name} â€” ${social.handle} â€” ${hostOf(social.url)}`}
+      aria-label={`${social.name} — ${social.handle} — ${hostOf(social.url)}`}
       className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-t py-4 transition-colors last:border-b hover:bg-[var(--surface)] sm:gap-5 sm:px-3"
       style={{ borderColor: 'var(--border)' }}
     >
@@ -35,11 +35,11 @@ function SocialRow({ social }: { social: Social }) {
           <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{social.category}</span>
         </span>
         <span className="mt-1 block truncate text-xs" style={{ color: 'var(--muted)' }}>
-          {social.handle} Â· {hostOf(social.url)}
+          {social.handle} · {hostOf(social.url)}
         </span>
         <span className="mt-1 hidden text-xs sm:block" style={{ color: 'var(--muted)' }}>{social.preview}</span>
       </span>
-      <span className="font-telemetry text-sm transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }} aria-hidden>â†—</span>
+      <span className="font-telemetry text-sm transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }} aria-hidden>↗</span>
     </a>
   );
 }
@@ -48,12 +48,12 @@ export default function SocialMatrix() {
   return (
     <section id="social" className="mx-auto max-w-7xl scroll-mt-28 px-6 py-28">
       <p className="mb-3 font-telemetry text-xs uppercase tracking-[0.35em]" style={{ color: 'var(--accent)' }}>
-        04 â€” Index of Platforms
+        04 — Index of Platforms
       </p>
       <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-display text-5xl">Connections</h2>
         <p className="max-w-sm text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-          Every entry names its platform outright â€” icon, platform, handle, and destination â€” before you click.
+          Every entry names its platform outright — icon, platform, handle, and destination — before you click.
         </p>
       </div>
 
@@ -63,7 +63,7 @@ export default function SocialMatrix() {
         return (
           <div key={group.label} className="mb-10 last:mb-0">
             <p className="mb-2 font-telemetry text-[10px] uppercase tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
-              {group.label} â€” {items.length}
+              {group.label} — {items.length}
             </p>
             <div>
               {items.map((social) => (
@@ -76,4 +76,3 @@ export default function SocialMatrix() {
     </section>
   );
 }
-

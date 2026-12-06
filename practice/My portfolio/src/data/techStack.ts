@@ -1,4 +1,4 @@
-﻿export interface TechItem {
+export interface TechItem {
   id: string;
   label: string;
   href: string;

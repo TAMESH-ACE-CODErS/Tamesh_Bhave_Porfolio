@@ -1,6 +1,8 @@
-﻿import type { Book, BookCategory } from '../../data/portfolioData';
+import type { Book, BookCategory } from '../../data/portfolioData';
 
 export interface LedgerBook {
+  /** Ledger sequence such as "1.4" or "2.1". */
+  seq: string;
   category: BookCategory;
   title: string;
   author: string;
@@ -15,7 +17,7 @@ const TAUGHT: Record<string, string> = {
   'Atomic Habits': 'Small repeatable systems compound into identity-level change.',
   'The Design of Everyday Things': 'Clarity of affordance is the core of good product design.',
   'Meditations': 'Practiced stoicism for resilience under delivery pressure.',
-  'The Alchemist': 'Personal legend work — listening before building.',
+  'The Alchemist': 'Personal legend work - listening before building.',
 };
 
 const SIGNIFICANCE: Record<string, string> = {
@@ -29,36 +31,66 @@ const SIGNIFICANCE: Record<string, string> = {
 const DEFAULT_TAUGHT = 'A disciplined read that sharpened a real engineering or craft habit.';
 const DEFAULT_SIG = 'Personal significance tracked through the reading ledger.';
 
+function splitTitleAuthor(body: string): { title: string; author: string } {
+  let text = body.replace(/^[-*]\s*/, '').trim();
+
+  // "Title - Author" (last spaced dash wins so subtitles stay in the title).
+  const dash = text.lastIndexOf(' - ');
+  if (dash > 0) {
+    return { title: text.slice(0, dash).trim(), author: text.slice(dash + 3).trim() };
+  }
+
+  // "Title by Author" / "Title By Author".
+  const by = text.toLowerCase().lastIndexOf(' by ');
+  if (by > 0) {
+    return { title: text.slice(0, by).trim(), author: text.slice(by + 4).trim() };
+  }
+
+  // "Title : Author" (only when the colon has spaces around it).
+  const colon = text.lastIndexOf(' : ');
+  if (colon > 0) {
+    return { title: text.slice(0, colon).trim(), author: text.slice(colon + 3).trim() };
+  }
+
+  // Clean trailing separators left by empty entries like "Nancy Drew series -".
+  text = text.replace(/[\s\-–:]+$/, '').trim();
+  return { title: text, author: '' };
+}
+
 export function parseBooksLedger(text: string): LedgerBook[] {
   const entries: LedgerBook[] = [];
+  const seen = new Set<string>();
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
-    const raw = lines[i] ?? '';
-    const line = raw.trim();
+    const line = (lines[i] ?? '').trim();
     const m = line.match(LINE_RE);
     if (!m) continue;
+    const seq = `${m[1]}.${m[2]}`;
     const category: BookCategory = m[1] === '1' ? 'self-development' : 'comic-story';
     const body = (m[3] ?? '').trim();
     if (!body) continue;
 
-    // Support "Title - Author" and "Title : Author"; also capture "Book by ..." on next line.
-    const split = body.split(/\s[-–:]\s|\s+by\s+/i);
-    const title = (split[0] ?? body).trim();
-    let author = split.slice(1).join(' - ').replace(/^Book by\s+/i, '').trim();
+    let { title, author } = splitTitleAuthor(body);
+    author = author.replace(/^book by\s+/i, '').trim();
 
+    // Author may be on the following line: "Book by Tom Venuto".
     if (!author) {
       const next = (lines[i + 1] ?? '').trim();
       if (next && !LINE_RE.test(next) && /^book by\s+/i.test(next)) {
         author = next.replace(/^book by\s+/i, '').trim();
         i += 1;
-      } else if (next && !LINE_RE.test(next) && !/^\d/.test(next) && next.length < 90 && /[A-Za-z]/.test(next)) {
-        // e.g. "Book by Tom Venuto" (no prefix match due case) handled above; otherwise ignore.
       }
     }
 
     if (!title) continue;
+    const key = title.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    if (!author) author = category === 'comic-story' ? 'Series / Magazine' : 'Unknown';
 
     entries.push({
+      seq,
       category,
       title,
       author,
@@ -77,6 +109,7 @@ export function ledgerToBooks(entries: LedgerBook[]): Book[] {
       .replace(/^-+|-+$/g, '');
     const accent = entry.category === 'comic-story' ? '#0d9488' : '#0f766e';
     return {
+      seq: entry.seq,
       id: `ledger-${slug}`,
       title: entry.title,
       author: entry.author,

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTheme } from '../../theme/ThemeContext';
 import { useHeroStage } from './HeroStageContext';
 import { HERO_PORTRAIT } from '../../data/heroAssets';
@@ -216,7 +216,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--muted)' }}>Hover · reveal · Tap image - {nextAction}</p>
+          <p className="mt-3 font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--muted)' }}>Hover · reveal · Tap image / {nextAction}</p>
         </div>
       </div>
 
@@ -234,4 +234,4 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
       </div>
     </div>
   );
-}
+}?

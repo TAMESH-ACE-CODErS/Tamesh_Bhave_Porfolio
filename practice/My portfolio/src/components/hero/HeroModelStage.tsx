@@ -1,9 +1,10 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaceCameraStage } from '../../3d/FaceCameraStage';
 import { BodyCameraStage } from '../../3d/BodyCameraStage';
 import { useHeroStage } from './HeroStageContext';
 import { useTheme } from '../../theme/ThemeContext';
+import { useInView } from '../../hooks/useInView';
 
 /**
  * Floating 3D stage only (no in-hero placeholder box).
@@ -14,6 +15,7 @@ export default function HeroModelStage() {
   const { mode, setMode } = useHeroStage();
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
+  const { ref: stageRef, inView } = useInView<HTMLDivElement>();
   const isDark = theme === 'dark';
   const isModel = mode === 'face' || mode === 'body';
 
@@ -23,23 +25,22 @@ export default function HeroModelStage() {
         {isModel && !open && (
           <motion.div
             key={mode}
-            className="pointer-events-auto fixed bottom-4 right-3 z-[60] sm:bottom-6 sm:right-6"
+            ref={stageRef}
+            className="pointer-events-auto fixed bottom-20 right-3 z-[60] h-[min(64vw,320px)] w-[min(56vw,260px)] sm:bottom-6 sm:right-6 sm:h-[min(46vw,430px)] sm:w-[min(38vw,340px)]"
             initial={{ opacity: 0, y: 24, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            style={{ width: 'min(38vw, 340px)', height: 'min(46vw, 430px)' }}
             aria-live="polite"
             aria-label={`3D model stage: ${mode}`}
           >
-            <div className="pointer-events-none absolute inset-x-[10%] bottom-[6%] h-[18%] rounded-full blur-2xl" style={{ background: isDark ? 'rgba(200,161,90,0.14)' : 'rgba(15,118,110,0.14)' }} />
-            <div className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'radial-gradient(circle at 50% 55%, rgba(200,161,90,0.06), transparent 68%)' : 'radial-gradient(circle at 50% 55%, rgba(15,118,110,0.06), transparent 68%)' }} />
+            <div className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'radial-gradient(circle at 50% 62%, rgba(200,161,90,0.10), transparent 68%)' : 'radial-gradient(circle at 50% 62%, rgba(15,118,110,0.10), transparent 68%)' }} />
             <div className="absolute inset-0">
-              {mode === 'face' && <FaceCameraStage active={true} controls={true} enableZoom={true} compact />}
-              {mode === 'body' && <BodyCameraStage active={true} controls={true} enableZoom={true} compact />}
+              {mode === 'face' && <FaceCameraStage active={inView} controls={true} enableZoom={true} compact />}
+              {mode === 'body' && <BodyCameraStage active={inView} controls={true} enableZoom={true} compact />}
             </div>
 
-            <div className="pointer-events-none absolute left-2 top-2 rounded-full border px-2 py-1 font-telemetry text-[8px] uppercase tracking-[0.18em] backdrop-blur-sm" style={{ borderColor: 'var(--border)', color: 'var(--muted)', background: 'var(--nav-bg)' }}>
+            <div className="pointer-events-none absolute left-2 top-2 rounded-full border px-2 py-1 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ borderColor: 'var(--border)', color: 'var(--muted)', background: 'var(--nav-bg)' }}>
               {mode === 'face' ? '3D Face · Scroll-Roll' : '3D Body · Scroll-Roll'}
             </div>
 
@@ -47,7 +48,7 @@ export default function HeroModelStage() {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="rounded-full border px-2.5 py-1 font-telemetry text-[8px] uppercase tracking-[0.16em] backdrop-blur-sm transition-all hover:-translate-y-0.5"
+                className="rounded-full border px-2.5 py-1 font-telemetry text-[8px] uppercase tracking-[0.16em] transition-all hover:-translate-y-0.5"
                 style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: 'var(--nav-bg)' }}
                 aria-label="Enlarge 3D model"
                 title="Enlarge 3D model"
@@ -66,7 +67,7 @@ export default function HeroModelStage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{ background: 'rgba(0,0,0,0.62)', backdropFilter: 'blur(10px)' }}
+            style={{ background: 'rgba(0,0,0,0.74)' }}
             onClick={() => setOpen(false)}
           >
             <motion.div
