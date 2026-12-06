@@ -73,10 +73,11 @@ export default function QuoteTicker() {
   const setX = (v: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const half = el.scrollWidth / 2;
-    if (half > 0) {
-      while (v <= -half) v += half;
-      while (v > 0) v -= half;
+    const first = el.firstElementChild as HTMLElement | null;
+    const width = first?.offsetWidth ?? 0;
+    if (width > 0) {
+      while (v <= -width) v += width;
+      while (v > 0) v -= width;
     }
     posRef.current = v;
     el.style.transform = `translate3d(${v}px,0,0)`;
@@ -144,8 +145,8 @@ export default function QuoteTicker() {
             onPointerLeave={onPointerUp}
             style={{ willChange: 'transform' }}
           >
-            {[0, 1].map((set) => (
-              <div key={set} className="flex items-center gap-8 pr-8" aria-hidden={set === 1}>
+            {[0, 1, 2].map((set) => (
+              <div key={set} className="flex items-center gap-8 pr-8" aria-hidden={set > 0}>
                 {quotes.map((q, i) => (
                   <QuoteItem key={`${q.id}-${set}-${i}`} q={q} />
                 ))}

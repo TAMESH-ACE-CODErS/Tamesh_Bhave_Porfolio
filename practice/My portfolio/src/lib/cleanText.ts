@@ -8,12 +8,12 @@
  * itself contain mojibake characters.
  */
 const REPLACEMENTS: Array<[RegExp, string]> = [
-  // "â€”" -> em dash, "â€“" -> en dash
+  // U+00E2 U+20AC U+201D -> em dash, U+00E2 U+20AC U+201C -> en dash
   [/\u00e2\u20ac\u201d/g, '\u2014'],
   [/\u00e2\u20ac\u201c/g, '\u2013'],
-  // "â†—" -> arrow up-right
+  // U+00E2 U+2020 U+2014 -> arrow up-right
   [/\u00e2\u2020\u2014/g, '\u2197'],
-  // "â€¢" -> bullet
+  // U+00E2 U+20AC U+00A2 -> bullet
   [/\u00e2\u20ac\u00a2/g, '\u2022'],
   // curly quotes
   [/\u00e2\u20ac\u02dc|\u00e2\u20ac\u2122/g, "'"],

@@ -109,7 +109,6 @@
   left: 0;
   width: 18%;
   background: linear-gradient(100deg, transparent 0%, var(--shine) 45%, rgba(255,255,255,0.5) 50%, var(--shine) 55%, transparent 100%);
-  filter: blur(4px);
   pointer-events: none;
   animation: social-shine 5.8s ease-in-out infinite;
 }

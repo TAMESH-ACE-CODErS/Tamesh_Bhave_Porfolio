@@ -196,7 +196,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
           {(['photo', 'face', 'body'] as const).map((stage) => {
             const active = mode === stage;
             return (
-              <span key={stage} className="rounded-full border px-2 py-0.5 font-telemetry text-[8px] uppercase tracking-[0.18em] backdrop-blur-sm transition-colors" style={{ borderColor: active ? 'var(--accent)' : 'var(--silver-dim)', background: active ? 'var(--accent)' : 'var(--nav-bg)', color: active ? 'var(--bg)' : 'var(--muted)' }}>
+              <span key={stage} className="rounded-full border px-2 py-0.5 font-telemetry text-[8px] uppercase tracking-[0.18em] transition-colors" style={{ borderColor: active ? 'var(--accent)' : 'var(--silver-dim)', background: active ? 'var(--accent)' : 'var(--nav-bg)', color: active ? 'var(--bg)' : 'var(--muted)' }}>
                 {stage}
               </span>
             );
@@ -234,4 +234,4 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
       </div>
     </div>
   );
-}?
+}

@@ -22,7 +22,7 @@ export default function SocialDock() {
             rel="noopener noreferrer"
             aria-label={`${social.name} — ${social.handle}`}
             title={`${social.name} · ${social.handle}`}
-            className="relative z-10 grid h-7 w-7 shrink-0 place-items-center border border-transparent transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:scale-110 focus-visible:border-[var(--accent)] focus-visible:bg-[var(--accent-soft)] focus-visible:outline-none sm:h-8 sm:w-8"
+            className="relative z-10 grid h-6 w-6 shrink-0 place-items-center border border-transparent transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:scale-110 focus-visible:border-[var(--accent)] focus-visible:bg-[var(--accent-soft)] focus-visible:outline-none sm:h-8 sm:w-8"
           >
             <SocialMark id={social.id} size={15} />
           </a>

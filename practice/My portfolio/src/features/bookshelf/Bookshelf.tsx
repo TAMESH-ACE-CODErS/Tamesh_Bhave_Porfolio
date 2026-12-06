@@ -115,15 +115,16 @@ function BookMarquee({ books, direction, onOpen, label }: { books: Book[]; direc
   const lastXRef = useRef(0);
   const lastTRef = useRef<number | null>(null);
 
-  const loop = useMemo(() => (books.length ? [...books, ...books] : []), [books]);
+  const loop = useMemo(() => (books.length ? books : []), [books]);
 
   const setX = (v: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const half = el.scrollWidth / 2;
-    if (half > 0) {
-      while (v <= -half) v += half;
-      while (v > 0) v -= half;
+    const first = el.firstElementChild as HTMLElement | null;
+    const width = first?.offsetWidth ?? 0;
+    if (width > 0) {
+      while (v <= -width) v += width;
+      while (v > 0) v -= width;
     }
     posRef.current = v;
     el.style.transform = `translate3d(${v}px,0,0)`;
@@ -137,8 +138,9 @@ function BookMarquee({ books, direction, onOpen, label }: { books: Book[]; direc
       lastTRef.current = t;
       const el = trackRef.current;
       if (el && !draggingRef.current && !hoverRef.current) {
-        const half = el.scrollWidth / 2;
-        const speed = half > 0 ? half / MARQUEE_MS : 0.03;
+        const first = el.firstElementChild as HTMLElement | null;
+        const width = first?.offsetWidth ?? 0;
+        const speed = width > 0 ? width / MARQUEE_MS : 0.03;
         setX(posRef.current - direction * speed * dt);
       }
       raf = requestAnimationFrame(step);
@@ -183,15 +185,19 @@ function BookMarquee({ books, direction, onOpen, label }: { books: Book[]; direc
     >
       <div
         ref={trackRef}
-        className="flex w-max gap-5 pr-5 sm:gap-7 sm:pr-7"
+        className="flex w-max"
         style={{ willChange: 'transform', touchAction: 'pan-y' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {loop.map((book, i) => (
-          <BookCard key={`${book.slug}-${i}`} book={book} index={i % Math.max(books.length, 1)} onOpen={open} />
+        {[0, 1, 2].map((set) => (
+          <div key={set} className="flex gap-5 pr-5 sm:gap-7 sm:pr-7" aria-hidden={set > 0}>
+            {loop.map((book, i) => (
+              <BookCard key={`${book.slug}-${set}-${i}`} book={book} index={i} onOpen={open} />
+            ))}
+          </div>
         ))}
       </div>
       <div className="pointer-events-none absolute inset-y-0 left-0 w-10" style={{ background: 'linear-gradient(90deg, var(--bg), transparent)' }} />

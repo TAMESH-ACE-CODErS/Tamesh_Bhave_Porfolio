@@ -181,8 +181,8 @@ export function ThemeReel() {
             </motion.p>
             <motion.p
               key={quote}
-              initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08 }}
               className="max-w-3xl font-display text-2xl leading-tight sm:text-4xl"
               style={{ color: text, textShadow: isDarkTarget ? `0 0 28px ${accent}33` : `0 0 24px ${accent}22` }}
@@ -226,7 +226,7 @@ export function ThemeReel() {
 
             <div className="mt-2 space-y-1">
               {lines.map((line, i) => (
-                <motion.p key={line} initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.12 + i * 0.1, duration: 0.35 }} className="font-telemetry text-[10px] uppercase tracking-[0.2em] sm:text-xs" style={{ color: isDarkTarget ? 'rgba(236,234,230,0.92)' : 'rgba(11,37,35,0.88)' }}>
+                <motion.p key={line} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.1, duration: 0.35 }} className="font-telemetry text-[10px] uppercase tracking-[0.2em] sm:text-xs" style={{ color: isDarkTarget ? 'rgba(236,234,230,0.92)' : 'rgba(11,37,35,0.88)' }}>
                   {line}
                 </motion.p>
               ))}

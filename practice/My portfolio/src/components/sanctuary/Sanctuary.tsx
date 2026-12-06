@@ -157,7 +157,7 @@ function ItemCard({ meta, kind }: { meta: ItemMeta; kind: 'interest' | 'tech' })
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-none absolute left-0 top-[calc(100%+10px)] z-30 w-[290px] border p-3 backdrop-blur-md"
+            className="pointer-events-none absolute left-0 top-[calc(100%+10px)] z-30 w-[min(290px,80vw)] border p-3"
             style={{ background: 'var(--card)', borderColor: 'var(--accent)', boxShadow: '0 18px 50px rgba(0,0,0,0.22)' }}
           >
             <p className="font-telemetry text-[8px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{kind === 'tech' ? 'Tech & Tool' : 'Interest & Hobby'}</p>

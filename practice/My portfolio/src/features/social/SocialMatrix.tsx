@@ -1,6 +1,7 @@
 import { type Social } from '../../data/portfolioData';
 import { SOCIALS } from '../../data/readmeSocials';
 import { SocialMark } from '../../components/ui/SocialMark';
+import ArrowUpRight from '../../components/ui/ArrowUpRight';
 
 const GROUPS: Array<{ label: string; filter: Social['category'] }> = [
   { label: 'Developer', filter: 'Developer' },
@@ -39,7 +40,7 @@ function SocialRow({ social }: { social: Social }) {
         </span>
         <span className="mt-1 hidden text-xs sm:block" style={{ color: 'var(--muted)' }}>{social.preview}</span>
       </span>
-      <span className="font-telemetry text-sm transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }} aria-hidden>↗</span>
+      <span className="font-telemetry text-sm transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }} aria-hidden><ArrowUpRight size={14} /></span>
     </a>
   );
 }

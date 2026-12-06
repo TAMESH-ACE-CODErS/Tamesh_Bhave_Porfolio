@@ -172,7 +172,7 @@ export default function Credentials() {
                       <div className="relative h-40 overflow-hidden border" style={{ borderColor: 'var(--border)', background: 'var(--bg-elev)' }}>
                         <img src={cert.src} alt={cert.title} loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                         <span
-                          className="absolute left-2 top-2 rounded-full border px-2 py-0.5 font-telemetry text-[8px] uppercase tracking-[0.16em] backdrop-blur-sm"
+                          className="absolute left-2 top-2 rounded-full border px-2 py-0.5 font-telemetry text-[8px] uppercase tracking-[0.16em]"
                           style={{ borderColor: 'var(--border)', background: 'var(--nav-bg)', color: 'var(--accent)' }}
                         >
                           {cert.category}

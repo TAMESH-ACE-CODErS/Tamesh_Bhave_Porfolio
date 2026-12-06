@@ -88,4 +88,4 @@ export default function Hero() {
       <HeroModelStage />
     </section>
   );
-}?
+}
