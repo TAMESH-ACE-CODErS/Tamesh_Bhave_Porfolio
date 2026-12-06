@@ -1,4 +1,4 @@
-export type ReelTheme = 'dark' | 'light';
+﻿export type ReelTheme = 'dark' | 'light';
 
 interface ReelHandle {
   stop: () => void;
@@ -71,6 +71,23 @@ class AudioEngine {
     }
   }
 
+  private stopTransitionSources(): void {
+    if (!this.transition) return;
+    try {
+      this.transition.stop();
+    } catch {
+      /* noop */
+    }
+    this.transition = null;
+  }
+
+  /** Public cleanup: stop any currently playing reel/transition audio nodes. */
+  stopPreviousAudio(): void {
+    this.pendingTheme = null;
+    this.stopReelSources();
+    this.stopTransitionSources();
+  }
+
   private track<T extends AudioScheduledSourceNode>(sources: AudioScheduledSourceNode[], node: T): T {
     sources.push(node);
     return node;
@@ -85,7 +102,8 @@ class AudioEngine {
       return;
     }
 
-    this.stopReelSources();
+    // Never stack: clean up any prior audio first.
+    this.stopPreviousAudio();
     const now = ctx.currentTime;
     const sources: AudioScheduledSourceNode[] = [];
     const master = this.master;
@@ -318,7 +336,8 @@ class AudioEngine {
       void ctx.resume().then(() => this.playThemeTransition(theme)).catch(() => undefined);
       return;
     }
-    this.stopTransitionSources();
+    // Never stack: clean up any prior audio first.
+    this.stopPreviousAudio();
     const now = ctx.currentTime;
     const master = this.master;
     const sources: AudioScheduledSourceNode[] = [];
@@ -400,16 +419,6 @@ class AudioEngine {
     };
   }
 
-  private stopTransitionSources(): void {
-    if (!this.transition) return;
-    try {
-      this.transition.stop();
-    } catch {
-      /* noop */
-    }
-    this.transition = null;
-  }
-
   stopTransition(): void {
     this.stopTransitionSources();
   }
@@ -420,7 +429,6 @@ class AudioEngine {
   }
 
   stopReel(): void {
-    this.pendingTheme = null;
     this.stopReelSources();
   }
 

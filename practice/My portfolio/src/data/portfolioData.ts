@@ -1,4 +1,4 @@
-export const IDENTITY = {
+﻿export const IDENTITY = {
   firstName: 'TAMESH',
   lastName: 'BHAVE',
   displayName: 'TAMESH BHAVE',
@@ -59,47 +59,59 @@ export const PROJECTS: Project[] = [
   { id: 'pratham', name: 'Pratham Telang — Portfolio Collaboration', url: 'https://prathamtelang-portfolio.vercel.app/', tagline: 'Collaboration', description: 'Technical collaboration on personal portfolio stack.', accent: '#57b57d' },
 ];
 
-export interface TechItem { label: string; href: string; icon: string; }
+export interface TechItem {
+  label: string;
+  href: string;
+  icon: string;
+  description: string;
+  usage: string;
+  proof: string;
+}
+
 export interface TechGroup { group: string; items: TechItem[]; }
 
 export const TECH_GROUPS: TechGroup[] = [
   { group: 'Core & AI / CV', items: [
-    { label: 'Python', href: 'https://www.python.org/', icon: 'python' },
-    { label: 'OpenCV', href: 'https://opencv.org/', icon: 'opencv' },
-    { label: 'NumPy', href: 'https://numpy.org/', icon: 'numpy' },
-    { label: 'Pandas', href: 'https://pandas.pydata.org/', icon: 'pandas' },
-    { label: 'Scikit-Learn', href: 'https://scikit-learn.org/', icon: 'sklearn' },
-    { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/', icon: 'fastapi' },
-    { label: 'Django', href: 'https://www.djangoproject.com/', icon: 'django' },
-    { label: 'Flask (upcoming)', href: 'https://flask.palletsprojects.com/', icon: 'flask' },
+    { label: 'Python', href: 'https://www.python.org/', icon: 'python', description: 'General-purpose language used for AI, automation, APIs, and fast prototyping.', usage: 'Tamesh uses Python as the backbone for AI/CV experiments, data workflows, backend utilities, and problem-solving scripts.', proof: 'Used across applied AI builds, DSA practice, and backend prototypes.' },
+    { label: 'OpenCV', href: 'https://opencv.org/', icon: 'opencv', description: 'Computer vision library for image/video processing and real-time visual pipelines.', usage: 'Tamesh uses OpenCV for vision experiments, frame processing, and practical AI/CV feature exploration.', proof: 'Applied in AI/CV learning builds and computer-vision prototype workflows.' },
+    { label: 'NumPy', href: 'https://numpy.org/', icon: 'numpy', description: 'Numerical computing library for arrays, math, and fast vectorized operations.', usage: 'Tamesh uses NumPy for data transformations, matrix-style computations, and CV/ML preprocessing.', proof: 'Supports Python AI/CV experiments and data-handling tasks.' },
+    { label: 'Pandas', href: 'https://pandas.pydata.org/', icon: 'pandas', description: 'Data analysis library for structured datasets and tabular workflows.', usage: 'Tamesh uses Pandas to clean, inspect, and transform datasets for analysis and model-ready inputs.', proof: 'Used in data-analysis practice and AI workflow preparation.' },
+    { label: 'Scikit-Learn', href: 'https://scikit-learn.org/', icon: 'sklearn', description: 'Machine learning toolkit for classical ML models, pipelines, and evaluation.', usage: 'Tamesh uses Scikit-Learn to experiment with practical ML models, preprocessing, and evaluation flows.', proof: 'Applied in ML learning projects and model prototyping.' },
+    { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/', icon: 'fastapi', description: 'Modern Python web framework for high-performance APIs.', usage: 'Tamesh uses FastAPI to design clean backend endpoints for AI-powered features and product prototypes.', proof: 'Used for API-first backend experiments and service-style app design.' },
+    { label: 'Django', href: 'https://www.djangoproject.com/', icon: 'django', description: 'Batteries-included Python framework for secure, scalable web applications.', usage: 'Tamesh uses Django when a product needs structured backend architecture, auth, and rapid delivery.', proof: 'Used in full-stack Python web app builds and backend architecture practice.' },
+    { label: 'Flask (upcoming)', href: 'https://flask.palletsprojects.com/', icon: 'flask', description: 'Lightweight Python microframework for simple services and APIs.', usage: 'Tamesh is expanding Flask for quick microservices and lightweight AI endpoint prototypes.', proof: 'Roadmap-aligned backend tool for fast Python service experiments.' },
   ]},
   { group: 'Web & Tooling', items: [
-    { label: 'React / MERN', href: 'https://react.dev/', icon: 'react' },
-    { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML', icon: 'html5' },
-    { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS', icon: 'css3' },
-    { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/', icon: 'javascript-typescript' },
-    { label: 'Git/GitHub', href: 'https://github.com/', icon: 'git' },
-    { label: 'VS Code', href: 'https://code.visualstudio.com/', icon: 'vscode' },
-    { label: 'Vercel', href: 'https://vercel.com/', icon: 'vercel' },
-    { label: 'Claude CLI', href: 'https://claude.ai/', icon: 'claude' },
-    { label: 'OpenCode CLI', href: 'https://opencode.ai/', icon: 'opencode' },
-    { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/', icon: 'mcp' },
-    { label: 'Agent Skills Setup', href: 'https://agentskills.io/', icon: 'agentskills' },
-    { label: 'LeetCode (150+ DSA)', href: 'https://leetcode.com/u/Tamesh-1/', icon: 'leetcode' },
+    { label: 'React / MERN', href: 'https://react.dev/', icon: 'react', description: 'Component-driven frontend development with the React/MERN ecosystem.', usage: 'Tamesh builds interactive product UIs, portfolios, and client experiences with React and MERN patterns.', proof: 'Shipped in Aurel, PulseGym, Sacred Circle, and portfolio collaborations.' },
+    { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML', icon: 'html5', description: 'Semantic markup foundation for accessible, structured web interfaces.', usage: 'Tamesh uses semantic HTML to keep interfaces accessible, SEO-aware, and structurally clean.', proof: 'Foundation across all shipped web projects.' },
+    { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS', icon: 'css3', description: 'Modern styling for responsive layouts, motion, and visual systems.', usage: 'Tamesh uses CSS/Tailwind systems for polished responsive UI, animation, and premium visual direction.', proof: 'Used in every shipped portfolio/client demo with custom visual systems.' },
+    { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/', icon: 'javascript-typescript', description: 'Core web languages for interactive apps, with TypeScript for safer scaling.', usage: 'Tamesh uses JS/TS to ship interactive frontend behavior, typed components, and maintainable app logic.', proof: 'This portfolio and shipped demos are built with modern JS/TS workflows.' },
+    { label: 'Git/GitHub', href: 'https://github.com/TAMESH-ACE-CODErS', icon: 'git', description: 'Version control and collaboration for shipping code safely.', usage: 'Tamesh uses Git/GitHub for versioned delivery, iteration, and public proof of work.', proof: 'Public repos and commit history: github.com/TAMESH-ACE-CODErS.' },
+    { label: 'VS Code', href: 'https://code.visualstudio.com/', icon: 'vscode', description: 'Primary development environment for coding, debugging, and shipping.', usage: 'Tamesh uses VS Code as the daily build environment for web, AI, and product delivery workflows.', proof: 'Core editor across project builds and debugging sessions.' },
+    { label: 'Vercel', href: 'https://vercel.com/', icon: 'vercel', description: 'Deployment platform for fast frontend and full-stack web shipping.', usage: 'Tamesh deploys demos and client-facing experiences on Vercel for fast iteration and reliable hosting.', proof: 'Live shipped projects: Aurel, Sacred Circle, PulseGym, portfolio collaborations.' },
+    { label: 'Claude CLI', href: 'https://claude.ai/', icon: 'claude', description: 'AI coding assistant workflow for high-velocity implementation and reasoning.', usage: 'Tamesh uses Claude CLI to accelerate coding, refactors, and structured problem-solving while keeping control of architecture.', proof: 'Used in real build workflows for rapid prototyping and delivery.' },
+    { label: 'OpenCode CLI', href: 'https://opencode.ai/', icon: 'opencode', description: 'Agentic coding CLI for orchestrating AI-assisted development workflows.', usage: 'Tamesh uses OpenCode CLI to run agentic coding sessions and ship complex UI/3D changes efficiently.', proof: 'Used in this portfolio build workflow and iterative delivery.' },
+    { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/', icon: 'mcp', description: 'Model Context Protocol setup for connecting AI tools to real context/systems.', usage: 'Tamesh configures MCP-style tool connections to give AI workflows useful project/context access.', proof: 'Used in agent/tooling setup for practical AI-assisted development.' },
+    { label: 'Agent Skills Setup', href: 'https://agentskills.io/', icon: 'agentskills', description: 'Reusable skill/workflow packaging for agentic systems.', usage: 'Tamesh sets up agent skills to standardize repeatable workflows and improve execution quality.', proof: 'Used in agentic coding environment configuration and workflow design.' },
+    { label: 'LeetCode (150+ DSA)', href: 'https://leetcode.com/u/Tamesh-1/', icon: 'leetcode', description: 'Data structures and algorithms practice for problem-solving depth.', usage: 'Tamesh trains DSA consistently to sharpen logic, speed, and interview-grade problem solving.', proof: '150+ DSA problems solved (LeetCode profile: u/Tamesh-1).' },
   ]},
   { group: 'Non-Technical & Execution', items: [
-    { label: 'Sales & Cold Calling', href: '#contact', icon: 'sales' },
-    { label: 'Market Research', href: '#contact', icon: 'research' },
-    { label: 'Communication & Public Speaking', href: '#contact', icon: 'speaking' },
-    { label: 'Leadership & Team Execution', href: '#contact', icon: 'leadership' },
-    { label: 'Problem Solving', href: '#contact', icon: 'problem' },
-    { label: 'Aptitude', href: '#contact', icon: 'aptitude' },
-    { label: 'Time & Planning Systems', href: '#contact', icon: 'planning' },
-    { label: 'AEO / SEO / GEO & Prompt Engineering', href: '#contact', icon: 'seo' },
+    { label: 'Sales & Cold Calling', href: '#contact', icon: 'sales', description: 'Direct outreach and conversion-focused communication.', usage: 'Tamesh uses sales and cold-calling discipline to pitch value clearly and open real client opportunities.', proof: 'Applied in outreach, client acquisition efforts, and project conversations.' },
+    { label: 'Market Research', href: '#contact', icon: 'research', description: 'Understanding users, competitors, and positioning before building.', usage: 'Tamesh researches audience and market context to shape offers, messaging, and product decisions.', proof: 'Used before demos/client builds to align solution and positioning.' },
+    { label: 'Communication & Public Speaking', href: '#contact', icon: 'speaking', description: 'Clear articulation of ideas to teams, clients, and audiences.', usage: 'Tamesh communicates technical work in simple, confident language for collaboration and pitching.', proof: 'Used in presentations, team execution, and client-facing delivery.' },
+    { label: 'Leadership & Team Execution', href: '#contact', icon: 'leadership', description: 'Driving outcomes through ownership, coordination, and momentum.', usage: 'Tamesh leads by taking responsibility, unblocking progress, and pushing work to shipped outcomes.', proof: 'Demonstrated in team projects, event performance, and end-to-end delivery.' },
+    { label: 'Problem Solving', href: '#contact', icon: 'problem', description: 'Breaking ambiguous challenges into solvable systems.', usage: 'Tamesh applies structured problem-solving across engineering bugs, product UX, and execution constraints.', proof: 'Reflected in DSA practice, hackathon performance, and shipped builds.' },
+    { label: 'Aptitude', href: '#contact', icon: 'aptitude', description: 'Core reasoning ability across logic, patterns, and quantitative thinking.', usage: 'Tamesh uses aptitude strength to learn fast, reason clearly, and perform under pressure.', proof: 'Supports competitive problem-solving and technical execution.' },
+    { label: 'Time & Planning Systems', href: '#contact', icon: 'planning', description: 'Planning systems for consistent output and high-velocity execution.', usage: 'Tamesh uses structured planning/time-blocking to balance building, learning, fitness, and delivery.', proof: 'Visible in disciplined multi-project shipping and daily execution habits.' },
+    { label: 'AEO / SEO / GEO & Prompt Engineering', href: '#contact', icon: 'seo', description: 'Search/answer optimization and prompt design for visibility and AI workflows.', usage: 'Tamesh applies SEO/AEO/GEO thinking and prompt engineering to improve discoverability and AI output quality.', proof: 'Used in portfolio/content strategy and AI-assisted build workflows.' },
   ]},
 ];
 
-export const FUTURE_BADGES: string[] = ['Forward Deployed Engineering (FDE)', 'MLOps', 'DevOps'];
+export const FUTURE_BADGES: { label: string; description: string; usage: string; proof: string; href: string }[] = [
+  { label: 'Forward Deployed Engineering (FDE)', description: 'Engineering close to real users/problems to ship high-impact solutions fast.', usage: 'Tamesh is building toward FDE by combining product sense, client communication, and rapid technical delivery.', proof: 'Direction aligned with client builds, demos, and problem-first execution.', href: 'https://www.palantir.com/careers/students-scholarships/forward-deployed-software-engineer/' },
+  { label: 'MLOps', description: 'Operational practices for deploying, monitoring, and maintaining ML systems reliably.', usage: 'Tamesh plans to extend AI builds into production-grade pipelines with deployment and monitoring discipline.', proof: 'Next-step roadmap from applied AI/CV and backend API foundations.', href: 'https://ml-ops.org/' },
+  { label: 'DevOps', description: 'Culture and tooling for reliable delivery, automation, and infrastructure operations.', usage: 'Tamesh is expanding toward DevOps to ship faster with better deployment, automation, and reliability.', proof: 'Roadmap built on current shipping/deployment workflow (GitHub + Vercel + CI mindset).', href: 'https://about.gitlab.com/topics/devops/' },
+];
 
 export const ACHIEVEMENTS: string[] = [
   'E-Summit IIT Bombay — Top 8 rank out of 100+ teams',

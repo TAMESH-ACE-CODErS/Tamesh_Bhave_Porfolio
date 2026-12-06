@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+﻿import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -25,8 +25,12 @@ function BodyRig({ action = 'idle', theme }: { action?: BodyAction; theme: Theme
   const scene = useMemo(() => cloneScene(gltf.scene), [gltf.scene]);
   const groupRef = useRef<THREE.Group>(null);
   const basePos = useRef(new THREE.Vector3());
-  const rot = useRef(0);
-  const targetRot = useRef(typeof window !== 'undefined' ? window.scrollY * 0.0035 : 0);
+  const rotY = useRef(0);
+  const rotX = useRef(0);
+  const rotZ = useRef(0);
+  const scrollYRef = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
+  const scrollVelRef = useRef(0);
+  const lastScrollRef = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
   const { camera } = useThree();
   const isLight = theme === 'light';
 
@@ -43,48 +47,56 @@ function BodyRig({ action = 'idle', theme }: { action?: BodyAction; theme: Theme
     bbox.getSize(size);
     const center = new THREE.Vector3();
     bbox.getCenter(center);
-    // Normalise on the vertical axis so the head receives the same padding as
-    // the feet — the previous max-dimension fit cropped the crown.
+    // Normalise on the vertical axis so head receives same padding as feet.
     const scale = BODY_HEIGHT / Math.max(size.y, 1e-6);
     g.scale.setScalar(scale);
     g.position.copy(center).multiplyScalar(-scale);
     basePos.current.copy(g.position);
-    // Fit the camera to the normalised height so the whole figure is visible (head + feet never cropped).
     fitCameraToHeight(camera, BODY_HEIGHT, 1.3);
   }, [bbox, camera]);
 
   useEffect(() => {
     const onScroll = () => {
-      // Absolute scroll depth => scroll down rotates clockwise, scroll up
-      // rotates counter-clockwise, and the pose survives remounts.
-      targetRot.current = window.scrollY * 0.0035;
+      const y = window.scrollY || 0;
+      scrollVelRef.current = y - lastScrollRef.current;
+      lastScrollRef.current = y;
+      scrollYRef.current = y;
     };
-
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const g = groupRef.current;
     if (!g) return;
-    rot.current += (targetRot.current - rot.current) * 0.08;
-    g.rotation.y = rot.current;
+
+    // Scroll progress + velocity drive rotation smoothly (no React re-renders).
+    const targetRotY = scrollYRef.current * 0.0042 + scrollVelRef.current * 0.012;
+    const targetRotX = Math.sin(scrollYRef.current * 0.0009) * 0.08 + scrollVelRef.current * 0.0005;
+    const targetRotZ = Math.max(-0.12, Math.min(0.12, scrollVelRef.current * 0.0008));
+    rotY.current += (targetRotY - rotY.current) * Math.min(1, delta * 6);
+    rotX.current += (targetRotX - rotX.current) * Math.min(1, delta * 5);
+    rotZ.current += (targetRotZ - rotZ.current) * Math.min(1, delta * 5);
+    scrollVelRef.current *= 0.9;
+
+    g.rotation.y = rotY.current;
+    g.rotation.x = rotX.current;
 
     const t = state.clock.elapsedTime;
-    // Idle breathing; hooks for future actions.
     const wave = action === 'wave' ? Math.sin(t * 5) * 0.08 : 0;
     const salute = action === 'salute' ? Math.min(1, t * 0.5) * 0.15 : 0;
     g.position.y = basePos.current.y + Math.sin(t * 1.1) * 0.03 + wave;
-    g.rotation.z = salute;
+    g.rotation.z = rotZ.current + salute;
   });
 
   return (
     <>
-      <ambientLight intensity={isLight ? 0.9 : 0.65} />
-      <directionalLight position={[3, 4, 3]} intensity={isLight ? 2.0 : 1.2} />
-      <directionalLight position={[-3, -2, -3]} intensity={isLight ? 1.2 : 0.7} color={isLight ? '#6d28d9' : '#c8a15a'} />
+      <ambientLight intensity={isLight ? 0.95 : 0.7} />
+      <directionalLight position={[3, 4, 3]} intensity={isLight ? 2.0 : 1.25} />
+      <directionalLight position={[-3, -2, -3]} intensity={isLight ? 1.2 : 0.75} color={isLight ? '#2dd4bf' : '#c8a15a'} />
       <directionalLight position={[0, 2, -4]} intensity={isLight ? 0.7 : 0.45} />
+      <hemisphereLight args={[isLight ? '#ffffff' : '#d8d4cc', isLight ? '#a7ddd5' : '#1b1b22', isLight ? 0.45 : 0.3]} />
       <group ref={groupRef}>
         <primitive object={scene} />
       </group>
@@ -111,7 +123,6 @@ export function BodyCameraStage({
   minDistance?: number;
   maxDistance?: number;
 }) {
-  // Theme crosses into the canvas as a prop (separate R3F reconciler).
   const { theme } = useTheme();
   return (
     <Canvas

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+﻿import { motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import CosmicToggle from '../ui/CosmicToggle';
@@ -14,11 +14,16 @@ const LINKS = [
 
 const SECTION_IDS = LINKS.map((link) => link.id);
 
-export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) => void } = {}) {
-  const { theme, toggleTheme } = useTheme();
+export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (route: AppRoute, hash?: string) => void; route?: AppRoute } = {}) {
+  const { theme, toggleTheme, isTransitioning } = useTheme();
   const { active, progress } = useScrollSpy(SECTION_IDS);
   const activeLink = LINKS.find((link) => link.id === active) ?? LINKS[0];
   const percent = Math.round(progress * 100);
+
+  const goToSection = (hash: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    onNavigate?.('home', hash);
+  };
 
   return (
     <motion.header
@@ -29,7 +34,7 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
       transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#hero" className="flex shrink-0 items-center gap-2.5" aria-label="DARK APEX — back to top">
+        <a href="#hero" onClick={goToSection('#hero')} className="flex shrink-0 items-center gap-2.5" aria-label="DARK APEX - back to top">
           <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
             <defs>
               <linearGradient id="nav-onyx" x1="0" y1="0" x2="0.85" y2="1">
@@ -56,11 +61,12 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
 
         <nav className="hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="Primary">
           {LINKS.map((link) => {
-            const isActive = activeLink.id === link.id;
+            const isActive = route === 'home' && activeLink.id === link.id;
             return (
               <a
                 key={link.href}
                 href={link.href}
+                onClick={goToSection(link.href)}
                 aria-current={isActive ? 'true' : undefined}
                 className="relative rounded-full px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors"
                 style={{ color: isActive ? 'var(--text)' : 'var(--muted)' }}
@@ -82,7 +88,7 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
             type="button"
             onClick={() => onNavigate?.('sanctuary')}
             className="shrink-0 rounded-full border px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]"
-            style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+            style={{ borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)', color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent' }}
           >
             Sanctuary
           </button>
@@ -95,10 +101,10 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
               style={{ background: 'var(--accent)', boxShadow: '0 0 10px var(--accent)' }}
             />
             <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
-              {activeLink.code} — {activeLink.label} · {percent}%
+              {route === 'home' ? `${activeLink.code} - ${activeLink.label} · ${percent}%` : route === 'sanctuary' ? 'SANCTUARY · PRIVATE' : 'ADMIN · CONSOLE'}
             </span>
           </div>
-          <CosmicToggle onToggle={toggleTheme} theme={theme} />
+          <CosmicToggle onToggle={toggleTheme} theme={theme} disabled={isTransitioning} />
         </div>
       </div>
 
@@ -108,11 +114,12 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
         aria-label="Primary mobile"
       >
         {LINKS.map((link) => {
-          const isActive = activeLink.id === link.id;
+          const isActive = route === 'home' && activeLink.id === link.id;
           return (
             <a
               key={link.href}
               href={link.href}
+              onClick={goToSection(link.href)}
               aria-current={isActive ? 'true' : undefined}
               className="shrink-0 rounded-full border px-3 py-1 font-telemetry text-[9px] uppercase tracking-[0.18em]"
               style={{
@@ -125,13 +132,21 @@ export default function TopNav({ onNavigate }: { onNavigate?: (route: AppRoute) 
             </a>
           );
         })}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('sanctuary')}
+          className="shrink-0 rounded-full border px-3 py-1 font-telemetry text-[9px] uppercase tracking-[0.18em]"
+          style={{ color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)' }}
+        >
+          Sanctuary
+        </button>
       </nav>
 
       <div className="relative h-[2px] w-full" style={{ background: 'var(--border)' }} aria-hidden>
         <motion.div
           className="absolute inset-y-0 left-0"
           style={{ background: 'linear-gradient(90deg, var(--accent), var(--silver))', boxShadow: '0 0 12px var(--accent)' }}
-          animate={{ width: `${Math.max(progress * 100, 1.5)}%` }}
+          animate={{ width: `${route === 'home' ? Math.max(progress * 100, 1.5) : 100}%` }}
           transition={{ duration: 0.15, ease: 'linear' }}
         />
       </div>

@@ -1,11 +1,11 @@
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+﻿import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme, type Theme } from '../theme/ThemeContext';
 import { cloneScene } from './cloneScene';
 
-export const LENS_PX = 115;
+export const LENS_PX = 120;
 
 /** Height the face study is normalised to, in world units. */
 const FACE_HEIGHT = 2.45;
@@ -23,7 +23,7 @@ class FaceErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <p className="text-xs uppercase tracking-[0.2em] px-6 text-center" style={{ color: 'var(--muted)' }}>
-            3D engine unavailable — fallback view engaged
+            3D engine unavailable - fallback view engaged
           </p>
         </div>
       );
@@ -32,7 +32,7 @@ class FaceErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
   }
 }
 
-function fitCameraToHeight(camera: THREE.Camera, height: number, padding = 1.18): number {
+function fitCameraToHeight(camera: THREE.Camera, height: number, padding = 1.16): number {
   const perspective = camera as THREE.PerspectiveCamera;
   const vFov = (perspective.fov * Math.PI) / 180;
   const distance = (height / 2) / Math.tan(vFov / 2) * padding;
@@ -42,21 +42,64 @@ function fitCameraToHeight(camera: THREE.Camera, height: number, padding = 1.18)
   return distance;
 }
 
+type LensUniforms = {
+  uPointer: { value: THREE.Vector2 };
+  uRadius: { value: number };
+  uEnabled: { value: number };
+};
+
+function attachLensMask(material: THREE.Material, uniforms: LensUniforms) {
+  material.transparent = true;
+  material.depthWrite = false;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPointer = uniforms.uPointer;
+    shader.uniforms.uRadius = uniforms.uRadius;
+    shader.uniforms.uEnabled = uniforms.uEnabled;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        'void main() {',
+        `uniform vec2 uPointer;\nuniform float uRadius;\nuniform float uEnabled;\nvoid main() {`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        if (uEnabled > 0.5) {
+          float d = distance(gl_FragCoord.xy, uPointer);
+          float edge = max(2.0, uRadius * 0.12);
+          float mask = 1.0 - smoothstep(uRadius - edge, uRadius + edge, d);
+          gl_FragColor.a *= mask;
+          if (gl_FragColor.a < 0.01) discard;
+        } else {
+          discard;
+        }`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
 function FaceRig({ theme }: { theme: Theme }) {
   const texturedGltf = useGLTF('/models/face.glb');
-  const rawGltf = useGLTF('/models/face-raw.glb');
   const textured = useMemo(() => cloneScene(texturedGltf.scene), [texturedGltf.scene]);
-  const raw = useMemo(() => cloneScene(rawGltf.scene), [rawGltf.scene]);
+  const clay = useMemo(() => cloneScene(texturedGltf.scene), [texturedGltf.scene]);
+  const wire = useMemo(() => cloneScene(texturedGltf.scene), [texturedGltf.scene]);
   const groupRef = useRef<THREE.Group>(null);
-  const rawGroupRef = useRef<THREE.Group>(null);
-  const [hover, setHover] = useState<{ point: THREE.Vector3; radius: number } | null>(null);
-  const hoverRef = useRef<THREE.Vector3 | null>(null);
-  const lensUniforms = useRef({ uLensCenter: { value: new THREE.Vector3() }, uLensRadius: { value: 0 }, uLensOn: { value: 0 } });
   const basePos = useRef(new THREE.Vector3());
-  const scrollRot = useRef(0);
-  const targetScrollRot = useRef(0);
-  const { camera, size } = useThree();
+  const scrollYRef = useRef(0);
+  const scrollVelRef = useRef(0);
+  const lastScrollRef = useRef(0);
+  const rotYRef = useRef(0);
+  const rotXRef = useRef(0);
+  const rotZRef = useRef(0);
+  const hoveredRef = useRef(false);
+  
+  const { camera, gl } = useThree();
   const isLight = theme === 'light';
+
+  const uniformsRef = useRef<LensUniforms>({
+    uPointer: { value: new THREE.Vector2(-9999, -9999) },
+    uRadius: { value: 120 },
+    uEnabled: { value: 0 },
+  });
 
   const bbox = useMemo(() => {
     const box = new THREE.Box3();
@@ -65,131 +108,154 @@ function FaceRig({ theme }: { theme: Theme }) {
   }, [textured]);
 
   useEffect(() => {
+    // Tune base textured material (avoid flat/yellow blob) but keep original colors/textures.
+    textured.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        const m = o as THREE.Mesh;
+        const mat = m.material as THREE.MeshStandardMaterial;
+        if (mat && 'roughness' in mat) {
+          mat.roughness = Math.min(0.85, Math.max(0.25, mat.roughness ?? 0.6));
+          mat.metalness = Math.min(0.2, mat.metalness ?? 0.05);
+          mat.envMapIntensity = 0.6;
+          mat.needsUpdate = true;
+        }
+      }
+    });
+
+    const clayMats: THREE.Material[] = [];
+    clay.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        const mesh = o as THREE.Mesh;
+        const mat = new THREE.MeshStandardMaterial({
+          color: '#f5f4f1',
+          roughness: 0.92,
+          metalness: 0.03,
+          emissive: new THREE.Color('#ffffff'),
+          emissiveIntensity: 0.08,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        });
+        attachLensMask(mat, uniformsRef.current);
+        mesh.material = mat;
+        clayMats.push(mat);
+      }
+    });
+
+    const wireMats: THREE.Material[] = [];
+    wire.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        const mesh = o as THREE.Mesh;
+        const mat = new THREE.MeshBasicMaterial({
+          color: '#ffffff',
+          wireframe: true,
+          transparent: true,
+          opacity: 0.42,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        });
+        attachLensMask(mat, uniformsRef.current);
+        mesh.material = mat;
+        wireMats.push(mat);
+      }
+    });
+
+    return () => {
+      clayMats.forEach((m) => m.dispose());
+      wireMats.forEach((m) => m.dispose());
+    };
+  }, [textured, clay, wire]);
+
+  useEffect(() => {
     if (bbox.isEmpty()) return;
     const boxSize = new THREE.Vector3();
     const center = new THREE.Vector3();
     bbox.getSize(boxSize);
     bbox.getCenter(center);
-    // Height-based normalisation keeps the full head + chest in frame; the
-    // camera is then fitted to that height so nothing is ever cropped.
     const scale = FACE_HEIGHT / Math.max(boxSize.y, 1e-6);
-    [groupRef.current, rawGroupRef.current].forEach((group) => {
+    [groupRef.current].forEach((group) => {
       if (!group) return;
       group.scale.setScalar(scale);
       group.position.copy(center).multiplyScalar(-scale);
+      group.rotation.set(0, 0, 0);
     });
     if (groupRef.current) basePos.current.copy(groupRef.current.position);
-    fitCameraToHeight(camera, FACE_HEIGHT, 1.2);
+    fitCameraToHeight(camera, FACE_HEIGHT, 1.18);
   }, [bbox, camera]);
 
   useEffect(() => {
     const onScroll = () => {
-      targetScrollRot.current = window.scrollY * 0.0022;
+      const y = window.scrollY || 0;
+      scrollVelRef.current = y - lastScrollRef.current;
+      lastScrollRef.current = y;
+      scrollYRef.current = y;
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    raw.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        const m = o as THREE.Mesh;
-        const mat = new THREE.MeshBasicMaterial({
-          color: isLight ? '#111117' : '#c8a15a',
-          wireframe: true,
-          transparent: true,
-          opacity: 0.9,
-          depthWrite: false,
-        });
-        mat.onBeforeCompile = (shader) => {
-          shader.uniforms.uLensCenter = lensUniforms.current.uLensCenter;
-          shader.uniforms.uLensRadius = lensUniforms.current.uLensRadius;
-          shader.uniforms.uLensOn = lensUniforms.current.uLensOn;
-          shader.vertexShader = `varying vec3 vWorldPos;\n${shader.vertexShader}`.replace(
-            '#include <worldpos_vertex>',
-            `#include <worldpos_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
-          );
-          shader.fragmentShader = `uniform vec3 uLensCenter;\nuniform float uLensRadius;\nuniform float uLensOn;\nvarying vec3 vWorldPos;\n${shader.fragmentShader}`.replace(
-            '#include <dithering_fragment>',
-            `#include <dithering_fragment>\nif (uLensOn < 0.5 || distance(vWorldPos, uLensCenter) > uLensRadius) discard;`,
-          );
-        };
-        mat.customProgramCacheKey = () => 'lens-wire';
-        m.material = mat;
-      }
-    });
-  }, [raw, isLight]);
-
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const g = groupRef.current;
-    if (g) {
-      const t = state.clock.elapsedTime;
-      scrollRot.current += (targetScrollRot.current - scrollRot.current) * 0.08;
-      g.position.set(basePos.current.x + Math.sin(t * 0.5) * 0.012, basePos.current.y + Math.sin(t * 0.9) * 0.035, basePos.current.z);
-      g.rotation.y = Math.sin(t * 0.35) * 0.06 + Math.sin(scrollRot.current) * 0.24;
-    }
-    if (rawGroupRef.current && g) {
-      rawGroupRef.current.position.copy(g.position);
-      rawGroupRef.current.rotation.copy(g.rotation);
-      rawGroupRef.current.scale.copy(g.scale);
-    }
+    if (!g) return;
+    const t = state.clock.elapsedTime;
 
-    const showingRaw = hoverRef.current !== null;
-    if (groupRef.current) groupRef.current.visible = !showingRaw;
-    if (rawGroupRef.current) rawGroupRef.current.visible = showingRaw;
+    const targetRotY = scrollYRef.current * 0.0045 + scrollVelRef.current * 0.015;
+    const targetRotX = Math.sin(scrollYRef.current * 0.0014) * 0.14 + scrollVelRef.current * 0.0008;
+    const targetRotZ = Math.max(-0.18, Math.min(0.18, scrollVelRef.current * 0.0012));
+    rotYRef.current += (targetRotY - rotYRef.current) * Math.min(1, delta * 6);
+    rotXRef.current += (targetRotX - rotXRef.current) * Math.min(1, delta * 5);
+    rotZRef.current += (targetRotZ - rotZRef.current) * Math.min(1, delta * 5);
+    scrollVelRef.current *= 0.9;
 
-    state.raycaster.setFromCamera(state.pointer, camera);
-    const hits = state.raycaster.intersectObject(showingRaw ? raw : textured, true);
-    const hit = hits[0] ?? null;
-    const point = hit ? hit.point.clone() : null;
-    const current = hoverRef.current;
+    g.position.set(
+      basePos.current.x + Math.sin(t * 0.5) * 0.01,
+      basePos.current.y + Math.sin(t * 0.9) * 0.03,
+      basePos.current.z,
+    );
+    g.rotation.y = rotYRef.current + Math.sin(t * 0.35) * 0.05;
+    g.rotation.x = rotXRef.current;
+    g.rotation.z = rotZRef.current;
 
-    if (point) {
-      const dist = camera.position.distanceTo(point);
-      const vFov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180);
-      const worldH = 2 * Math.tan(vFov / 2) * dist;
-      const radius = (LENS_PX / size.height) * worldH * 0.5;
-      lensUniforms.current.uLensCenter.value.copy(point);
-      lensUniforms.current.uLensRadius.value = radius;
-      lensUniforms.current.uLensOn.value = 1;
-      if (!current || point.distanceTo(current) > 0.0008 || !hover || Math.abs(hover.radius - radius) > 0.0005) {
-        hoverRef.current = point;
-        setHover({ point, radius });
-      }
-    } else {
-      lensUniforms.current.uLensOn.value = 0;
-      if (current) {
-        hoverRef.current = null;
-        setHover(null);
-      }
-    }
+    // keep lens radius responsive to canvas size/dpr
+    const dpr = gl.getPixelRatio();
+    uniformsRef.current.uRadius.value = 120 * dpr;
+    uniformsRef.current.uEnabled.value = hoveredRef.current ? 1 : 0;
   });
+
+  const updatePointer = (event: any) => {
+    const rect = gl.domElement.getBoundingClientRect();
+    const clientX = event.clientX ?? event.nativeEvent?.clientX;
+    const clientY = event.clientY ?? event.nativeEvent?.clientY;
+    if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
+    const x = ((clientX - rect.left) / rect.width) * gl.domElement.width;
+    const y = ((rect.height - (clientY - rect.top)) / rect.height) * gl.domElement.height;
+    uniformsRef.current.uPointer.value.set(x, y);
+  };
 
   return (
     <>
-      <ambientLight intensity={isLight ? 0.95 : 0.55} />
-      <directionalLight position={[4, 4, 4]} intensity={isLight ? 2.2 : 1.4} />
-      <directionalLight position={[-4, -2, -2]} intensity={isLight ? 1.2 : 0.9} color={isLight ? '#6d28d9' : '#c8a15a'} />
-      <directionalLight position={[0, 2, -4]} intensity={isLight ? 0.8 : 0.6} />
-      <group ref={groupRef}>
+      <ambientLight intensity={isLight ? 1.15 : 0.75} />
+      <directionalLight position={[3.5, 4.5, 5]} intensity={isLight ? 2.4 : 1.8} color="#ffffff" />
+      <directionalLight position={[-4, 2, 3]} intensity={isLight ? 1.2 : 0.9} color={isLight ? '#bfeee8' : '#d8d2c8'} />
+      <directionalLight position={[0, -2, -4]} intensity={isLight ? 0.7 : 0.55} color={isLight ? '#0f766e' : '#8fa6c4'} />
+      <hemisphereLight args={[isLight ? '#ffffff' : '#d9d6cf', isLight ? '#9fd8d1' : '#1a1a1f', isLight ? 0.5 : 0.35]} />
+
+      <group
+        ref={groupRef}
+        onPointerOver={(e) => { e.stopPropagation(); hoveredRef.current = true; updatePointer(e); }}
+        onPointerMove={(e) => { e.stopPropagation(); hoveredRef.current = true; updatePointer(e); }}
+        onPointerOut={(e) => { e.stopPropagation(); hoveredRef.current = false; uniformsRef.current.uEnabled.value = 0; }}
+      >
+        {/* Base textured face always visible */}
         <primitive object={textured} />
+        {/* Raw white clay revealed only inside cursor lens */}
+        <primitive object={clay} />
+        {/* Wireframe accent revealed only inside cursor lens */}
+        <primitive object={wire} />
       </group>
-      <group ref={rawGroupRef}>
-        <primitive object={raw} />
-      </group>
-      {hover && (
-        <group position={hover.point}>
-          <mesh>
-            <ringGeometry args={[hover.radius * 0.98, hover.radius, 64]} />
-            <meshBasicMaterial color={isLight ? '#111117' : '#eceae6'} transparent opacity={0.95} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-          <mesh>
-            <ringGeometry args={[hover.radius, hover.radius + hover.radius * 0.06, 64]} />
-            <meshBasicMaterial color={isLight ? '#6d28d9' : '#c8a15a'} transparent opacity={0.45} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-        </group>
-      )}
     </>
   );
 }
@@ -203,21 +269,17 @@ export function FaceCameraStage({
   maxDistance,
 }: {
   active?: boolean;
-  /** Smaller companion viewport. */
   compact?: boolean;
-  /** Disable orbit controls for the scroll-following companion. */
   controls?: boolean;
   enableZoom?: boolean;
   minDistance?: number;
   maxDistance?: number;
 }) {
-  // Theme is read OUTSIDE the canvas and passed in as a prop: R3F v8 uses a
-  // separate reconciler, so React context does not cross the Canvas boundary.
   const { theme } = useTheme();
   return (
     <FaceErrorBoundary>
       <Canvas
-        camera={{ position: [0, 0, 4.3], fov: 38 }}
+        camera={{ position: [0, 0, 4.2], fov: 36 }}
         gl={{ antialias: true, alpha: true }}
         dpr={compact ? [1, 1.5] : [1, 2]}
         frameloop={active ? 'always' : 'never'}
@@ -242,3 +304,4 @@ export function FaceCameraStage({
     </FaceErrorBoundary>
   );
 }
+

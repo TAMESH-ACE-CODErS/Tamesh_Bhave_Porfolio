@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
 import { ThemeReel } from './components/reels/ThemeReel';
@@ -45,10 +45,29 @@ function Shell() {
     };
   }, []);
 
-  const navigate = (next: Route) => {
+  const navigate = (next: Route, hash?: string) => {
     const path = next === 'home' ? '/' : `/${next}`;
-    if (window.location.pathname !== path) window.history.pushState({}, '', path);
+    const targetHash = next === 'home' ? (hash ?? '') : '';
+    const url = `${path}${targetHash}`;
+    const current = `${window.location.pathname}${window.location.hash}`;
+    if (current !== url) window.history.pushState({}, '', url);
     setRoute(next);
+
+    if (next === 'home' && targetHash) {
+      const id = targetHash.replace('#', '');
+      // allow route render before scrolling
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.location.hash = targetHash;
+        });
+      });
+    } else if (next === 'home' && !targetHash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   useEffect(() => {
@@ -87,13 +106,14 @@ function Shell() {
       <JsonLd />
       <a
         href="#work"
+        onClick={(e) => { e.preventDefault(); navigate('home', '#work'); }}
         className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:m-4 focus:px-4 focus:py-2 focus:rounded-lg focus:text-[var(--bg)]"
       >
         Skip to content
       </a>
-      <TopNav onNavigate={navigate} />
+      <TopNav onNavigate={navigate} route={route} />
       {route === 'sanctuary' ? (
-        <Sanctuary />
+        <Sanctuary onBack={() => navigate('home', '#hero')} />
       ) : route === 'admin' ? (
         <AdminPanel onExit={() => navigate('home')} />
       ) : (

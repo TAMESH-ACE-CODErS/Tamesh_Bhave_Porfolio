@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '../../audio/AudioEngine';
 import type { Theme } from '../../theme/ThemeContext';
@@ -10,8 +10,8 @@ interface IntroReelProps {
   onDone: () => void;
 }
 
-const STAGE_MS = 1000;
-const REEL_MS = 5000;
+const STAGE_MS = 600;
+const REEL_MS = 3000;
 
 const FONT_STACKS = [
   '"Italiana", "Times New Roman", serif',
@@ -21,14 +21,12 @@ const FONT_STACKS = [
   '"Italiana", "Times New Roman", serif',
 ] as const;
 
-// Every beat features the name (cycling font style per rotation) with the
-// pet name present throughout; delivery copy supports, never replaces it.
 const STAGES = [
-  { kicker: 'IDENTITY // 00', title: IDENTITY_NAME.latin, sub: 'Full-Stack & Applied AI Engineer', micro: 'BOOT' },
-  { kicker: 'CRAFT // 01', title: IDENTITY_NAME.latin, sub: 'Best-in-Class Craft', micro: 'CRAFT' },
-  { kicker: 'EXECUTION // 02', title: IDENTITY_NAME.latin, sub: 'Relentless Execution', micro: 'EXECUTE' },
-  { kicker: 'DELIVERY // 03', title: IDENTITY_NAME.latin, sub: 'High-Velocity Delivery', micro: 'DELIVER' },
-  { kicker: 'APEX // 04', title: IDENTITY_NAME.latin, sub: 'Best-in-Class Craft • Relentless Execution • High-Velocity Delivery', micro: 'APEX' },
+  { kicker: 'IDENTITY // 00', title: IDENTITY_NAME.latin, sub: 'Full-Stack & Applied AI Engineer · 3D Product Architect · VIT-AP CSE', micro: 'BOOT' },
+  { kicker: 'CRAFT // 01', title: IDENTITY_NAME.latin, sub: 'Best-in-Class Craft — systems that feel inevitable.', micro: 'CRAFT' },
+  { kicker: 'EXECUTION // 02', title: IDENTITY_NAME.latin, sub: 'Relentless Execution — from idea to shipped reality.', micro: 'EXECUTE' },
+  { kicker: 'DELIVERY // 03', title: IDENTITY_NAME.latin, sub: 'High-Velocity Delivery — precision under pressure.', micro: 'DELIVER' },
+  { kicker: 'APEX // 04', title: IDENTITY_NAME.latin, sub: 'Full-Stack & Applied AI Engineer · 3D Product Architect · VIT-AP CSE', micro: 'APEX' },
 ] as const;
 
 export function IntroReel({ theme, open, onDone }: IntroReelProps) {
@@ -53,7 +51,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
       doneRef.current = true;
       audioEngine.stopReel();
       setExiting(true);
-      window.setTimeout(onDone, 420);
+      window.setTimeout(onDone, 260);
     };
 
     const finishFromKey = (event: KeyboardEvent) => {
@@ -81,10 +79,10 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
   const isDark = theme === 'dark';
   const bg = isDark ? '#050507' : '#f4efe4';
   const ink = isDark ? '#eceae6' : '#141a24';
-  const muted = isDark ? '#9a97a3' : '#4f5b6d';
+  const muted = isDark ? '#b8b5c2' : '#3f4a5a';
   const silver = isDark ? '#c9c6bd' : '#5f6b7d';
-  const accent = isDark ? '#c8a15a' : '#6d28d9';
-  const cobalt = isDark ? '#8fa6c4' : '#7c3aed';
+  const accent = isDark ? '#c8a15a' : '#0f766e';
+  const cobalt = isDark ? '#8fa6c4' : '#115e59';
   const copy = STAGES[stage];
   const title = copy.title;
   const fontFamily = FONT_STACKS[stage] ?? FONT_STACKS[0];
@@ -97,7 +95,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
     doneRef.current = true;
     audioEngine.stopReel();
     setExiting(true);
-    window.setTimeout(onDone, 420);
+    window.setTimeout(onDone, 260);
   };
 
   return (
@@ -116,7 +114,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
       <div aria-hidden className="absolute inset-0 z-0 flex items-center justify-center">
         <motion.div
           animate={{ rotate: stage * 90, scale: stage === 4 ? 1.04 : 1 }}
-          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="relative h-[min(62vw,340px)] w-[min(62vw,340px)] sm:h-[340px] sm:w-[340px]"
         >
           <div
@@ -128,11 +126,11 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
               borderColor: silver,
               boxShadow: isDark
                 ? `0 0 0 1px rgba(201,198,189,0.18), 0 30px 90px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 18px rgba(0,0,0,0.22)`
-                : `0 0 0 1px rgba(17,17,23,0.14), 0 24px 70px rgba(17,17,23,0.14), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 18px rgba(109,40,217,0.05)`,
+                : `0 0 0 1px rgba(17,17,23,0.14), 0 24px 70px rgba(17,17,23,0.14), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 18px rgba(15,118,110,0.05)`,
             }}
           />
           <div className="absolute inset-[18px] border" style={{ borderColor: isDark ? 'rgba(201,198,189,0.18)' : 'rgba(20,26,36,0.14)' }} />
-          <div className="absolute inset-[34px] border" style={{ borderColor: isDark ? 'rgba(200,161,90,0.2)' : 'rgba(109,40,217,0.2)' }} />
+          <div className="absolute inset-[34px] border" style={{ borderColor: isDark ? 'rgba(200,161,90,0.2)' : 'rgba(15,118,110,0.2)' }} />
           {[
             'left-0 top-0 border-l-2 border-t-2',
             'right-0 top-0 border-r-2 border-t-2',
@@ -142,12 +140,12 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
             <span key={i} className={`absolute h-5 w-5 ${pos}`} style={{ borderColor: accent }} />
           ))}
           <span className="absolute left-4 top-3 font-telemetry text-[9px] uppercase tracking-[0.34em]" style={{ color: silver }}>ONYX</span>
-          <span className="absolute bottom-3 right-4 font-telemetry text-[9px] uppercase tracking-[0.34em]" style={{ color: cobalt }}>5.5 CM</span>
+          <span className="absolute bottom-3 right-4 font-telemetry text-[9px] uppercase tracking-[0.34em]" style={{ color: cobalt }}>3.0 S</span>
           <span className="absolute bottom-4 left-4 h-[3px] w-10" style={{ background: accent }} />
           <motion.div
             className="absolute inset-0 flex items-center justify-center"
             animate={{ rotate: -(stage * 90) }}
-            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
             <span className="font-editorial text-7xl leading-none sm:text-8xl" style={{ color: isDark ? 'rgba(236,234,230,0.07)' : 'rgba(20,26,36,0.06)' }}>A</span>
           </motion.div>
@@ -158,7 +156,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
       <motion.div
         className="relative z-10 flex min-h-full flex-col items-center justify-center px-6 text-center"
         animate={{ opacity: exiting ? 0 : 1, y: exiting ? -14 : 0 }}
-        transition={{ duration: 0.36, ease: 'easeIn' }}
+        transition={{ duration: 0.28, ease: 'easeIn' }}
       >
         <div className="w-full max-w-4xl">
           <AnimatePresence mode="wait">
@@ -167,7 +165,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
               initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: -18, filter: 'blur(8px)' }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
               <p className="font-telemetry text-[10px] uppercase tracking-[0.42em] sm:text-xs" style={{ color: accent }}>
                 {copy.kicker}
@@ -178,29 +176,27 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
               >
                 {title}
               </h2>
-              <p className="mt-4 font-telemetry text-[11px] uppercase tracking-[0.28em] sm:text-xs" style={{ color: cobalt }}>
+              <p className="mt-5 font-telemetry text-[13px] font-semibold uppercase tracking-[0.3em] sm:text-sm md:text-base" style={{ color: cobalt }}>
                 <span className="font-devanagari" style={{ fontFamily: '"Noto Sans Devanagari", sans-serif' }}>{IDENTITY_NAME.petDevanagari}</span>
                 <span style={{ color: muted }}> · </span>
                 <span style={{ color: silver }}>Samadhnya</span>
               </p>
-              <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed sm:text-base" style={{ color: muted }}>
-                {copy.sub}
-              </p>
+              <div className="mx-auto mt-7 max-w-3xl">
+                <p
+                  className="mx-auto inline-block rounded-sm border px-4 py-3 font-display text-[1.15rem] font-semibold leading-snug tracking-[0.01em] sm:px-6 sm:text-[1.35rem] md:text-[1.45rem]"
+                  style={{
+                    color: ink,
+                    borderColor: isDark ? 'rgba(200,161,90,0.45)' : 'rgba(15,118,110,0.35)',
+                    background: isDark ? 'linear-gradient(180deg, rgba(18,18,22,0.92), rgba(8,8,10,0.88))' : 'linear-gradient(180deg, rgba(255,255,255,0.96), rgba(236,248,245,0.94))',
+                    boxShadow: isDark ? `0 10px 34px rgba(0,0,0,0.45), 0 0 0 1px rgba(200,161,90,0.12), 0 0 28px ${accent}22` : `0 10px 28px rgba(15,118,110,0.12), 0 0 0 1px rgba(15,118,110,0.08), 0 0 24px ${accent}18`,
+                    textShadow: isDark ? '0 8px 28px rgba(0,0,0,0.55)' : '0 8px 24px rgba(11,37,35,0.10)',
+                  }}
+                >
+                  {copy.sub}
+                </p>
+              </div>
             </motion.div>
           </AnimatePresence>
-
-          <div className="mx-auto mt-10 flex max-w-xs gap-2" aria-hidden>
-            {STAGES.map((s, i) => (
-              <motion.span
-                key={s.kicker}
-                className="h-px flex-1 origin-left"
-                style={{ background: i <= stage ? accent : 'var(--silver-dim)' }}
-                initial={false}
-                animate={{ scaleX: i <= stage ? 1 : 0.55, opacity: i <= stage ? 1 : 0.5 }}
-                transition={{ duration: 0.35 }}
-              />
-            ))}
-          </div>
         </div>
       </motion.div>
 
@@ -208,9 +204,9 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 px-5 pb-5 font-telemetry text-[9px] uppercase tracking-[0.28em] sm:px-8 sm:pb-7 sm:text-[10px]"
         style={{ color: muted }}
         animate={{ opacity: exiting ? 0 : 1 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.2 }}
       >
-        <span>T-00:0{Math.min(stage + 1, 5)} // 05:00</span>
+        <span>T-00:0{Math.max(0, 3 - Math.min(stage, 3))} // 03:00</span>
         <span className="hidden sm:inline" style={{ color: silver }}>{isDark ? 'DARK APEX · ONYX' : 'CONQUEROR · IVORY'}</span>
         <span>Tap / press any key to skip</span>
       </motion.div>

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+﻿import { motion } from 'framer-motion';
 import NameMorpher from './NameMorpher';
 import MeaningBadge from './MeaningBadge';
 import PhotoStage from './PhotoStage';
@@ -17,8 +17,8 @@ export default function Hero() {
   return (
     <section id="hero" className="relative overflow-x-clip pt-24 pb-16">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        {/* Required flow: Photo -> Name (+ Samadhnya) -> dedicated 3D space. */}
-        <div className="grid items-start gap-10 lg:grid-cols-2 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.04fr)_minmax(0,0.92fr)] xl:gap-12">
+        {/* Clean 2-column editorial layout: Portrait + Identity. 3D is a floating scroll rig (no empty box). */}
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:gap-16">
           {/* 01 — Fixed first-frame portrait */}
           <motion.div
             className="order-1 w-full min-w-0"
@@ -28,20 +28,20 @@ export default function Hero() {
           >
             <p className="mb-3 flex items-baseline justify-between gap-3 font-telemetry text-[9px] uppercase tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
               <span>01 — Portrait</span>
-              <span style={{ color: 'var(--accent)' }}>Fixed first frame</span>
+              <span style={{ color: 'var(--accent)' }}>Tap to cycle 3D Face / Body</span>
             </p>
             <PhotoStage />
           </motion.div>
 
           {/* 02 — Name, Samadhnya and identity metrics */}
           <motion.div
-            className="order-2 min-w-0 pt-6 xl:pt-7"
+            className="order-2 min-w-0 pt-4 lg:pt-8 xl:pt-10"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12, ease: 'easeOut' }}
           >
             <p className="mb-4 font-telemetry text-[10px] uppercase tracking-[0.42em]" style={{ color: 'var(--accent)' }}>
-              Dark Apex — Portfolio Nº 00
+              Dark Apex — Portfolio No. 00
             </p>
             <NameMorpher />
 
@@ -52,48 +52,40 @@ export default function Hero() {
               </span>
             </div>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
-              {IDENTITY.focus} — Best-in-Class Craft • Relentless Execution • High-Velocity Delivery.
+            <p className="mt-6 max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: 'var(--muted)' }}>
+              {IDENTITY.focus} — Best-in-Class Craft · Relentless Execution · High-Velocity Delivery.
               <span className="mt-1 block" style={{ fontFamily: '"Noto Sans Devanagari", sans-serif', color: 'var(--accent)' }}>
                 {IDENTITY_NAME.petDevanagari}
               </span>
             </p>
 
-            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1.5 pt-5 sm:grid-cols-2" aria-label="Summary">
+            <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-2 pt-6 sm:grid-cols-2" aria-label="Summary" style={{ borderTop: '1px solid var(--border)' }}>
               {SUMMARY.map((line, i) => (
-                <li key={line} className="group flex items-baseline gap-2 text-xs" style={{ color: 'var(--text)' }}>
+                <li key={line} className="group flex items-baseline gap-2 text-xs sm:text-[13px]" style={{ color: 'var(--text)' }}>
                   <span className="font-telemetry text-[9px] transition-transform duration-300 group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }}>0{i + 1}</span>
                   <span className="transition-colors duration-300 group-hover:text-[var(--accent)]">{line}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
 
-          {/* 03 — Dedicated 3D space */}
-          <motion.div
-            className="order-3 w-full min-w-0 lg:col-span-2 lg:sticky lg:top-24 lg:self-start xl:col-span-1"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.24, ease: 'easeOut' }}
-          >
-            <p className="mb-3 flex items-baseline justify-between gap-3 font-telemetry text-[9px] uppercase tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
-              <span>03 — Dedicated 3D space</span>
-              <span style={{ color: 'var(--accent)' }}>Stays until toggled</span>
-            </p>
-            <HeroModelStage />
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <a href="#work" className="border-b pb-1 font-telemetry text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}>
+                Explore work ↗
+              </a>
+              <span aria-hidden style={{ color: 'var(--silver-dim)' }}>·</span>
+              <a href="#contact" className="border-b pb-1 font-telemetry text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+                Connect
+              </a>
+              <span className="ml-auto hidden font-telemetry text-[9px] uppercase tracking-[0.22em] lg:inline" style={{ color: 'var(--muted)' }}>
+                3D model appears on portrait tap · follows scroll
+              </span>
+            </div>
           </motion.div>
-        </div>
-
-        <div className="mt-14 flex flex-wrap items-center gap-2 border-t pt-6" style={{ borderColor: 'var(--border)' }}>
-          <a href="#work" className="border-b pb-1 font-telemetry text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}>
-            Explore work ↓
-          </a>
-          <span aria-hidden style={{ color: 'var(--silver-dim)' }}>·</span>
-          <a href="#contact" className="border-b pb-1 font-telemetry text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
-            Connect
-          </a>
         </div>
       </div>
+
+      {/* Floating 3D stage (only when active). No empty hero box. */}
+      <HeroModelStage />
     </section>
   );
 }
