@@ -22,11 +22,13 @@ const alphaCache = new Map<string, string>();
 
 function useAlphaKey(src: string | undefined, threshold = 242) {
   const [out, setOut] = useState<string | undefined>(() => (src && alphaCache.has(src) ? alphaCache.get(src) : undefined));
+  const [ready, setReady] = useState<boolean>(() => Boolean(src && alphaCache.has(src)));
   useEffect(() => {
-    if (!src) { setOut(undefined); return; }
+    if (!src) { setOut(undefined); setReady(false); return; }
     const cached = alphaCache.get(src);
-    if (cached) { setOut(cached); return; }
+    if (cached) { setOut(cached); setReady(true); return; }
     let cancelled = false;
+    setReady(false);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
@@ -34,27 +36,26 @@ function useAlphaKey(src: string | undefined, threshold = 242) {
       try {
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
-        if (!w || !h) { if (!cancelled) setOut(src); return; }
+        if (!w || !h) { if (!cancelled) { setOut(src); setReady(true); } return; }
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) { if (!cancelled) setOut(src); return; }
+        if (!ctx) { if (!cancelled) { setOut(src); setReady(true); } return; }
         ctx.drawImage(img, 0, 0);
         const image = ctx.getImageData(0, 0, w, h);
         const d = image.data;
-        const soft = 18; // feather edge to avoid harsh halos
+        const soft = 18;
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2];
           const maxc = Math.max(r, g, b);
           const minc = Math.min(r, g, b);
-          // remove near-white/very-light background pixels baked into the cutout
           if (r >= threshold && g >= threshold && b >= threshold && (maxc - minc) <= 28) {
             const whiteness = (r + g + b) / 3;
             if (whiteness >= threshold + soft) {
               d[i + 3] = 0;
             } else {
-              const t = (whiteness - threshold) / soft; // 0..1
+              const t = (whiteness - threshold) / soft;
               d[i + 3] = Math.min(d[i + 3], Math.round((1 - t) * 255));
             }
           }
@@ -62,27 +63,28 @@ function useAlphaKey(src: string | undefined, threshold = 242) {
         ctx.putImageData(image, 0, 0);
         const url = canvas.toDataURL('image/png');
         alphaCache.set(src, url);
-        if (!cancelled) setOut(url);
+        if (!cancelled) { setOut(url); setReady(true); }
       } catch {
-        if (!cancelled) setOut(src);
+        if (!cancelled) { setOut(src); setReady(true); }
       }
     };
-    img.onerror = () => { if (!cancelled) setOut(src); };
+    img.onerror = () => { if (!cancelled) { setOut(src); setReady(true); } };
     img.src = src;
     return () => { cancelled = true; };
   }, [src, threshold]);
-  return out ?? src;
+  return { src: out ?? src, ready };
 }
 
 function CutoutPortrait({ src, alt, hovered }: { src?: string; alt: string; hovered: boolean }) {
   const keyed = useAlphaKey(src, 242);
   return (
     <img
-      src={keyed || src}
+      src={keyed.src || undefined}
       alt={alt}
       draggable={false}
-      className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-[900ms] ease-out"
+      className="absolute inset-0 h-full w-full object-contain object-bottom transition-[transform,opacity] duration-[900ms] ease-out"
       style={{
+        opacity: keyed.ready ? 1 : 0,
         filter: 'drop-shadow(0 18px 40px rgba(0,0,0,0.62)) saturate(0.96) contrast(1.02)',
         transform: hovered ? 'scale(1.02)' : 'scale(1)',
       }}
@@ -142,7 +144,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
         onPointerCancel={() => { origin.current = null; }}
         onKeyDown={onKeyDown}
       >
-        {/* Full-bleed original background behind cutout (soft atmospheric transparency, no white box). */}
+        {/* Full-bleed original background behind cutout (renders immediately, no white flash). */}
         {bg ? (
           <SmartImage
             candidates={[bg]}
@@ -163,7 +165,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
             : 'radial-gradient(ellipse at 50% 48%, rgba(230,250,245,0.00) 0%, rgba(204,251,241,0.06) 34%, rgba(13,148,136,0.10) 68%, rgba(11,37,35,0.20) 100%)' }}
         />
 
-        {/* Coin-flip portrait (front = BEFORE FLIP, back = AFTER FLIP). White pixels are alpha-keyed at runtime. */}
+        {/* Coin-flip portrait (front = BEFORE FLIP, back = AFTER FLIP). Cutout stays hidden until alpha-key is ready. */}
         <div className="absolute inset-0" style={{ perspective: '1400px' }}>
           <div
             className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -233,4 +235,3 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
     </div>
   );
 }
-

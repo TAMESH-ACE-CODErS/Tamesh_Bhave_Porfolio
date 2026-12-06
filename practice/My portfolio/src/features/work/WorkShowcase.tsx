@@ -25,11 +25,11 @@ function ProjectCard({ project }: { project: Project }) {
           {project.tagline}
         </span>
       </div>
-      <p className="text-sm" style={{ color: 'var(--muted)' }}>
+      <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
         {project.description}
       </p>
-      <span className="mt-2 inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] transition-all duration-300 group-hover:gap-3" style={{ color: 'var(--accent)' }}>
-        Launch site <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+      <span className="mt-2 text-xs tracking-widest uppercase transition-transform duration-300 group-hover:translate-x-1" style={{ color: 'var(--accent)' }}>
+        Visit live site &#8599;
       </span>
     </motion.a>
   );
@@ -48,73 +48,66 @@ export default function WorkShowcase() {
   );
 
   const isNonTech = (group: string) => group.toLowerCase().includes('non-technical');
-  const googleSkillUrl = (label: string) => `https://www.google.com/search?q=`;
 
-  const hovered = useMemo(() => allSkills.find((s) => s.label === hoveredSkill) ?? null, [allSkills, hoveredSkill]);
+  const googleSkillUrl = (label: string) => {
+    const q = label.trim().toLowerCase();
+    const map: Record<string, string> = {
+      'sales & cold calling': 'what is cold calling in sales and how to use it effectively',
+      'market research': 'what is market research and how to do it step by step',
+      'communication & public speaking': 'what is effective communication and public speaking and how to improve it',
+      'leadership & team execution': 'what is leadership and team execution and how to apply it in projects',
+      'problem solving': 'what is problem solving framework and how to apply it in real life',
+      'aptitude': 'what is aptitude skill and how to improve logical and quantitative aptitude',
+      'time & planning systems': 'what is time management and planning system and how to build one',
+      'aeo / seo / geo & prompt engineering': 'what is SEO AEO GEO and prompt engineering and how to use them effectively',
+    };
+    const query = map[q] || `what is ${label} and how to apply it in professional work`;
+    return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  };
 
   return (
     <section id="work" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-28">
       <div className="flex items-end justify-between gap-6 mb-14">
         <div>
           <p className="text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>
-            01 — Work & Solutions
+            01 - Work & Solutions
           </p>
           <h2 className="font-display text-5xl">Shipped Work</h2>
         </div>
         <button
           type="button"
           onClick={() => setResumeOpen(true)}
-          className="rounded-full px-5 py-3 text-xs uppercase tracking-[0.2em] transition-transform hover:-translate-y-0.5 hover:opacity-90"
-          style={{ background: 'var(--accent)', border: '1px solid var(--accent)', color: 'var(--bg)' }}
+          className="shrink-0 text-xs uppercase tracking-widest border px-4 py-2 hover:bg-[var(--accent)] hover:text-[var(--bg)] transition-colors"
+          style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
         >
-          View / Download Resume
+          View Resume
         </button>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="mb-10">
+        <p className="text-xs uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--muted)' }}>Tech Dock</p>
+        <TechStackDock />
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-x-10 gap-y-2">
         {PROJECTS.map((p) => (
-          <ProjectCard key={p.id} project={p} />
+          <ProjectCard key={p.name} project={p} />
         ))}
       </div>
 
       <div className="mt-16">
-        <h3 className="font-display text-3xl mb-6">Live Telemetry — GitHub</h3>
-        <GitHubPanel />
-      </div>
-
-      <div className="mt-16">
-        <h3 className="font-display text-3xl mb-2">Tech Stack</h3>
-        <p className="text-sm mb-6" style={{ color: 'var(--muted)' }}>Hover or tap a mark for what it is, how Tamesh builds with it, and official docs.</p>
-        <TechStackDock />
-      </div>
-
-      <div className="mt-16">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h3 className="font-display text-3xl">Technical & Non-Technical Skills</h3>
-          <p className="font-telemetry text-[9px] uppercase tracking-[0.24em]" style={{ color: 'var(--muted)' }}>
-            Hover for preview · Click/Tap for full details
-          </p>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {TECH_GROUPS.map((g, groupIndex) => (
-            <div key={g.group} className="border-t py-6" style={{ borderColor: 'var(--border)' }}>
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
-                    0{groupIndex + 1} — Capability
-                  </p>
-                  <p className="mt-1 font-display text-xl" style={{ color: 'var(--text)' }}>{g.group}</p>
-                </div>
-                <span
-                  className="rounded-full border px-2 py-1 font-telemetry text-[9px] uppercase tracking-[0.16em]"
-                  style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-                >
-                  {g.items.length} skills
-                </span>
-              </div>
+        <p className="text-xs uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--muted)' }}>Engineering & Applied AI Systems</p>
+        <div className="grid md:grid-cols-2 gap-6">
+          {TECH_GROUPS.map((g) => (
+            <div key={g.group} className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
+              <p className="text-xs uppercase tracking-[0.2em] mb-2" style={{ color: 'var(--accent)' }}>{g.group}</p>
+              <p className="mb-3 text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--muted)' }}>
+                {isNonTech(g.group) ? 'Hover for preview · click to open a real explanation (what it is + how to apply it)' : 'Hover for preview · click for full details'}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {g.items.map((item) => {
                   const active = hoveredSkill === item.label || selectedSkill?.label === item.label;
+                  const nonTech = isNonTech(g.group);
                   return (
                     <div key={item.label} className="relative">
                       <button
@@ -123,10 +116,16 @@ export default function WorkShowcase() {
                         onMouseLeave={() => setHoveredSkill((cur) => (cur === item.label ? null : cur))}
                         onFocus={() => setHoveredSkill(item.label)}
                         onBlur={() => setHoveredSkill((cur) => (cur === item.label ? null : cur))}
-                        onClick={() => { if (isNonTech(g.group)) { window.open(googleSkillUrl(item.label), '_blank', 'noopener,noreferrer'); return; } setSelectedSkill({ ...item, group: g.group }); }}
+                        onClick={() => {
+                          if (nonTech) {
+                            window.open(googleSkillUrl(item.label), '_blank', 'noopener,noreferrer');
+                            return;
+                          }
+                          setSelectedSkill({ ...item, group: g.group });
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2"
                         style={{ borderColor: active ? 'var(--accent)' : 'var(--border)', color: 'var(--text)', background: active ? 'var(--accent-soft)' : 'var(--surface)', boxShadow: active ? '0 8px 24px rgba(0,0,0,0.12)' : 'none' }}
-                        aria-label={`${item.label} skill details`}
+                        aria-label={nonTech ? `${item.label} - open practical explanation` : `${item.label} skill details`}
                         aria-expanded={selectedSkill?.label === item.label}
                       >
                         <SkillMark id={item.icon} size={16} />
@@ -136,18 +135,17 @@ export default function WorkShowcase() {
                       <AnimatePresence>
                         {hoveredSkill === item.label && selectedSkill?.label !== item.label && (
                           <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                            initial={{ opacity: 0, y: 6, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                            transition={{ duration: 0.16 }}
-                            className="pointer-events-none absolute left-0 top-[calc(100%+10px)] z-30 w-[280px] border p-3 backdrop-blur-md"
-                            style={{ background: 'var(--card)', borderColor: 'var(--accent)', boxShadow: '0 18px 50px rgba(0,0,0,0.22)' }}
+                            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                            transition={{ duration: 0.14 }}
+                            className="pointer-events-none absolute left-0 top-[calc(100%+8px)] z-30 w-64 border p-3 shadow-xl"
+                            style={{ background: 'var(--card)', borderColor: 'var(--accent)' }}
                           >
                             <p className="font-telemetry text-[8px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{g.group}</p>
-                            <p className="mt-1 font-display text-lg leading-tight" style={{ color: 'var(--text)' }}>{item.label}</p>
-                            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--muted)' }}>{item.description}</p>
-                            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text)' }}><span style={{ color: 'var(--accent)' }}>How Tamesh uses it:</span> {item.usage}</p>
-                            <p className="mt-2 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>Click / tap for full details</p>
+                            <p className="mt-1 text-xs font-semibold" style={{ color: 'var(--text)' }}>{item.label}</p>
+                            <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--muted)' }}>{item.description}</p>
+                            <p className="mt-2 text-[9px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>{nonTech ? 'Click for a real explanation ↗' : 'Click for full details'}</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -158,98 +156,64 @@ export default function WorkShowcase() {
             </div>
           ))}
         </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-2 font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>Roadmap</span>
+        <div className="mt-6 flex flex-wrap gap-2">
           {FUTURE_BADGES.map((b) => (
-            <button
-              key={b.label}
-              type="button"
-              onMouseEnter={() => setHoveredSkill(b.label)}
-              onMouseLeave={() => setHoveredSkill((cur) => (cur === b.label ? null : cur))}
-              onClick={() => setSelectedSkill({ label: b.label, href: b.href, icon: 'roadmap', description: b.description, usage: b.usage, proof: b.proof, group: 'Roadmap' })}
-              className="relative rounded-full border px-3 py-1.5 text-[11px] transition-all hover:-translate-y-0.5"
-              style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: hoveredSkill === b.label || selectedSkill?.label === b.label ? 'var(--accent)' : 'var(--accent-soft)', ...(hoveredSkill === b.label || selectedSkill?.label === b.label ? { color: 'var(--bg)' } : {}) }}
-              aria-label={`${b.label} roadmap details`}
-            >
+            <span key={b.label} className="text-[10px] uppercase tracking-[0.2em] border rounded-full px-3 py-1" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
               {b.label}
-            </button>
+            </span>
           ))}
         </div>
-
-        {/* Inline fallback preview for keyboard/touch users when hovering roadmap or when no modal */}
-        <AnimatePresence>
-          {hovered && !selectedSkill && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              className="mt-5 border p-4 md:hidden"
-              style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
-            >
-              <p className="font-telemetry text-[8px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{hovered.group}</p>
-              <p className="mt-1 font-display text-xl" style={{ color: 'var(--text)' }}>{hovered.label}</p>
-              <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>{hovered.description}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      <GitHubPanel />
+      <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
       <Modal open={!!selectedSkill} onClose={() => setSelectedSkill(null)}>
         {selectedSkill && (
-          <div>
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="mt-1 flex h-10 w-10 items-center justify-center border" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-                  {selectedSkill.icon === 'roadmap' ? <span className="font-telemetry text-sm" style={{ color: 'var(--accent)' }}>↗</span> : <SkillMark id={selectedSkill.icon} size={20} />}
-                </div>
-                <div>
-                  <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>{selectedSkill.group}</p>
-                  <h3 className="mt-1 font-display text-3xl leading-tight" style={{ color: 'var(--text)' }}>{selectedSkill.label}</h3>
-                </div>
-              </div>
-              <button type="button" onClick={() => setSelectedSkill(null)} className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>Close</button>
-            </div>
-
-            <div className="space-y-4 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-              <div>
-                <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>What it is</p>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>{selectedSkill.description}</p>
+          <div className="space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 rounded-md border p-2" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+                <SkillMark id={selectedSkill.icon} size={22} />
               </div>
               <div>
-                <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>How Tamesh uses it</p>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{selectedSkill.usage}</p>
-              </div>
-              <div>
-                <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>Real implementation / proof</p>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{selectedSkill.proof}</p>
+                <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>{selectedSkill.group}</p>
+                <h3 className="mt-1 font-display text-2xl leading-tight" style={{ color: 'var(--text)' }}>{selectedSkill.label}</h3>
+                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>{selectedSkill.description}</p>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="rounded-md border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>Production Use Case</p>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>{selectedSkill.usage}</p>
+            </div>
+
+            <div className="rounded-md border p-4" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
+              <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>Proof / Applied In</p>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text)' }}>{selectedSkill.proof ?? 'Applied across projects, practice builds, and delivery workflows.'}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
               <a
                 href={selectedSkill.href}
-                target={selectedSkill.href.startsWith('http') ? '_blank' : undefined}
-                rel={selectedSkill.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className="rounded-full px-4 py-2 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-transform hover:-translate-y-0.5"
-                style={{ background: 'var(--accent)', color: 'var(--bg)' }}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]"
+                style={{ borderColor: 'var(--accent)', color: 'var(--accent)', background: 'transparent' }}
               >
-                {selectedSkill.href.startsWith('http') ? 'Open official resource ↗' : 'Open related section'}
+                Open official site ↗
               </a>
-              {selectedSkill.href.startsWith('http') && (
-                <span className="font-telemetry text-[9px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>
-                  Official docs / reference
-                </span>
-              )}
+              <button
+                type="button"
+                onClick={() => setSelectedSkill(null)}
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]"
+                style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}
+              >
+                Close
+              </button>
             </div>
           </div>
         )}
       </Modal>
-
-      <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </section>
   );
 }
-
-
-

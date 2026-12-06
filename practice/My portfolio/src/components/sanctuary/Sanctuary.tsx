@@ -23,7 +23,7 @@ function extractList(raw: string, label: RegExp): string[] {
   for (let i = start; i < Math.min(lines.length, start + 8); i += 1) {
     const line = lines[i].replace(/^[^:]*:\s*/, '').trim();
     if (!line) continue;
-    line.split(/,|·/).forEach((part) => {
+    line.split(/,|�/).forEach((part) => {
       const v = part.trim().replace(/\.$/, '');
       if (v && v.length < 48 && !/^(my|the|and|it|currently)\b/i.test(v)) collected.push(v);
     });
@@ -34,7 +34,7 @@ function extractList(raw: string, label: RegExp): string[] {
 function cleanLabel(value: string): string {
   return value
     .replace(/\s+/g, ' ')
-    .replace(/[—–]+/g, '-')
+    .replace(/[--]+/g, '-')
     .replace(/\b(it|and|best in the work|make ai agent to get my work done)\b/gi, '')
     .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9+.)]+$/g, '')
     .trim();
@@ -43,58 +43,58 @@ function cleanLabel(value: string): string {
 type ItemMeta = { label: string; description: string; usage: string; href: string; glyph: string };
 
 const DEFAULT_INTEREST_META: ItemMeta[] = [
-  { label: 'Capability Building', glyph: '◈', description: 'Continuously expanding what he can build, ship, and solve.', usage: 'Tamesh actively stacks new technical and execution skills to raise his real-world output.', href: 'https://github.com/TAMESH-ACE-CODErS' },
-  { label: 'Dark Architecture', glyph: '◆', description: 'A love for dark, premium, high-contrast visual systems.', usage: 'Tamesh uses this taste to craft bold "Dark Apex" interfaces with depth and intent.', href: 'https://www.awwwards.com/websites/dark/' },
-  { label: 'Possibility Mapping', glyph: '↗', description: 'Exploring future paths and turning ambiguity into options.', usage: 'Tamesh uses this mindset to plan product directions and career/skill roadmaps.', href: 'https://www.notion.so/' },
-  { label: 'LeetCode', glyph: '⌬', description: 'Data structures and algorithms practice platform.', usage: 'Tamesh solves DSA problems to sharpen logic, speed, and interview readiness.', href: 'https://leetcode.com/u/Tamesh-1/' },
-  { label: 'Product Builds', glyph: '⬡', description: 'Building real, usable products end-to-end.', usage: 'Tamesh ships demos and client projects like Aurel, PulseGym, and Sacred Circle.', href: 'https://aurel-pink.vercel.app/' },
-  { label: 'Client Delivery', glyph: '◑', description: 'Turning requirements into shipped outcomes for real people.', usage: 'Tamesh applies this in freelance/client-style builds with clear communication and delivery.', href: '#contact' },
-  { label: 'Execution Discipline', glyph: '⚡', description: 'Consistency and follow-through from idea to shipped result.', usage: 'Tamesh uses disciplined execution to finish and deploy projects, not just start them.', href: 'https://github.com/TAMESH-ACE-CODErS' },
-  { label: 'Business Strategy', glyph: '▣', description: 'Thinking beyond code: positioning, value, and outcomes.', usage: 'Tamesh uses strategy to shape offers, product decisions, and practical growth moves.', href: 'https://www.ycombinator.com/library' },
-  { label: 'Cooking', glyph: '♨', description: 'A practical creative outlet and life skill.', usage: 'Tamesh cooks to recharge, experiment, and maintain a balanced routine.', href: 'https://www.youtube.com/results?search_query=simple+healthy+cooking' },
-  { label: 'Gym', glyph: '🏋', description: 'Strength training and physical discipline.', usage: 'Tamesh trains at the gym to build consistency, energy, and resilience.', href: 'https://musclewiki.com/' },
-  { label: 'Fitness', glyph: '◔', description: 'Long-term health, stamina, and performance.', usage: 'Tamesh treats fitness as a system that supports high-focus engineering work.', href: 'https://www.nike.com/ntc' },
-  { label: 'Dieting', glyph: '◎', description: 'Nutrition awareness for performance and recovery.', usage: 'Tamesh tracks food choices to support training and steady daily energy.', href: 'https://www.eatthismuch.com/' },
-  { label: 'Planning', glyph: '◷', description: 'Structuring time and priorities with intent.', usage: 'Tamesh plans work blocks to balance learning, building, fitness, and delivery.', href: 'https://calendar.google.com/' },
-  { label: 'Reading', glyph: '⌕', description: 'Learning through books and deep ideas.', usage: 'Tamesh reads self-development and craft books to improve mindset and execution.', href: '#mindset' },
-  { label: 'Journaling', glyph: '✎', description: 'Writing to clarify thoughts and track growth.', usage: 'Tamesh journals to reflect, capture lessons, and stay mentally organized.', href: 'https://www.notion.so/' },
-  { label: 'Tracking', glyph: '▤', description: 'Measuring habits and progress over time.', usage: 'Tamesh tracks routines and goals to make improvement visible and consistent.', href: 'https://docs.google.com/spreadsheets/' },
-  { label: 'Podcast', glyph: '◉', description: 'Learning from conversations and real experiences.', usage: 'Tamesh uses podcasts for ideas on productivity, business, and engineering.', href: 'https://open.spotify.com/genre/podcasts-web' },
-  { label: 'Productivity Mindset', glyph: '⚙', description: 'A focus on systems that create meaningful output.', usage: 'Tamesh applies productivity systems to ship faster without losing quality.', href: 'https://todoist.com/productivity-methods' },
-  { label: 'Sketching', glyph: '✦', description: 'Visual thinking through drawing and rough ideation.', usage: 'Tamesh sketches to explore UI/layout ideas and creative concepts quickly.', href: 'https://drawabox.com/' },
-  { label: 'Drawing', glyph: '✧', description: 'Art practice for observation and expression.', usage: 'Tamesh draws to strengthen creativity and visual taste for product design.', href: 'https://www.proko.com/' },
-  { label: 'Optimisation', glyph: '⎈', description: 'Making systems faster, cleaner, and more effective.', usage: 'Tamesh optimizes workflows, UI performance, and personal routines.', href: 'https://web.dev/performance/' },
-  { label: 'Efficiency', glyph: '⇢', description: 'Getting high-quality results with less waste.', usage: 'Tamesh looks for efficient ways to build, learn, and deliver.', href: 'https://zapier.com/blog/productivity-tips/' },
-  { label: 'Studying', glyph: '⌘', description: 'Structured learning and skill deepening.', usage: 'Tamesh studies CS fundamentals, AI/CV, and modern web tools consistently.', href: 'https://www.geeksforgeeks.org/' },
-  { label: 'Psychology', glyph: '◌', description: 'Understanding behavior, motivation, and thinking.', usage: 'Tamesh applies psychology to communication, UX, habits, and self-mastery.', href: 'https://www.coursera.org/browse/social-sciences/psychology' },
+  { label: 'Capability Building', glyph: '⬡', description: 'Continuously expanding what can be built, shipped, and solved.', usage: 'Execution standard: Actively stack technical and execution skills to raise real-world output.', href: 'https://github.com/TAMESH-ACE-CODErS' },
+  { label: 'Dark Architecture', glyph: '◐', description: 'A love for dark, premium, high-contrast visual systems.', usage: 'Production use case: This aesthetic informs bold “Dark Apex” interfaces with depth and intent.', href: 'https://www.awwwards.com/websites/dark/' },
+  { label: 'Possibility Mapping', glyph: '⌖', description: 'Exploring future paths and turning ambiguity into options.', usage: 'Execution standard: Turn ambiguity into product/career roadmaps with clear options.', href: 'https://www.notion.so/' },
+  { label: 'LeetCode', glyph: '⌬', description: 'Data structures and algorithms practice platform.', usage: 'Execution standard: Solve DSA problems to sharpen logic, speed, and interview readiness.', href: 'https://leetcode.com/u/Tamesh-1/' },
+  { label: 'Product Builds', glyph: '⚙', description: 'Building real, usable products end-to-end.', usage: 'Engineering application: Ship end-to-end demos and client products (Aurel, PulseGym, Sacred Circle).', href: 'https://aurel-pink.vercel.app/' },
+  { label: 'Client Delivery', glyph: '↗', description: 'Turning requirements into shipped outcomes for real people.', usage: 'Execution standard: Convert requirements into shipped outcomes with clear communication.', href: '#contact' },
+  { label: 'Execution Discipline', glyph: '⏱', description: 'Consistency and follow-through from idea to shipped result.', usage: 'Execution standard: Finish and deploy projects, not just start them.', href: 'https://github.com/TAMESH-ACE-CODErS' },
+  { label: 'Business Strategy', glyph: '♟', description: 'Thinking beyond code: positioning, value, and outcomes.', usage: 'Execution standard: Shape offers, product decisions, and practical growth moves.', href: 'https://www.ycombinator.com/library' },
+  { label: 'Cooking', glyph: '🍳', description: 'A practical creative outlet and life skill.', usage: 'Personal operating system: Cooking supports recovery, experimentation, and routine balance.', href: 'https://www.youtube.com/results?search_query=simple+healthy+cooking' },
+  { label: 'Gym', glyph: '🏋', description: 'Strength training and physical discipline.', usage: 'Personal operating system: Strength training builds consistency, energy, and resilience.', href: 'https://musclewiki.com/' },
+  { label: 'Fitness', glyph: '⚡', description: 'Long-term health, stamina, and performance.', usage: 'Personal operating system: Fitness supports sustained focus and high-output engineering.', href: 'https://www.nike.com/ntc' },
+  { label: 'Dieting', glyph: '🥗', description: 'Nutrition awareness for performance and recovery.', usage: 'Personal operating system: Nutrition choices support training and steady daily energy.', href: 'https://www.eatthismuch.com/' },
+  { label: 'Planning', glyph: '🗓', description: 'Structuring time and priorities with intent.', usage: 'Execution standard: Plan work blocks to balance learning, building, fitness, and delivery.', href: 'https://calendar.google.com/' },
+  { label: 'Reading', glyph: '📚', description: 'Learning through books and deep ideas.', usage: 'Execution standard: Read self-development and craft books to improve mindset and execution.', href: '#mindset' },
+  { label: 'Journaling', glyph: '✎', description: 'Writing to clarify thoughts and track growth.', usage: 'Execution standard: Journal to reflect, capture lessons, and stay mentally organized.', href: 'https://www.notion.so/' },
+  { label: 'Tracking', glyph: '▣', description: 'Measuring habits and progress over time.', usage: 'Execution standard: Track routines and goals to make improvement visible and consistent.', href: 'https://docs.google.com/spreadsheets/' },
+  { label: 'Podcast', glyph: '🎧', description: 'Learning from conversations and real experiences.', usage: 'Execution standard: Use podcasts for ideas on productivity, business, and engineering.', href: 'https://open.spotify.com/genre/podcasts-web' },
+  { label: 'Productivity Mindset', glyph: '⟡', description: 'A focus on systems that create meaningful output.', usage: 'Execution standard: Apply productivity systems to ship faster without losing quality.', href: 'https://todoist.com/productivity-methods' },
+  { label: 'Sketching', glyph: '✏', description: 'Visual thinking through drawing and rough ideation.', usage: 'Creative discipline: Sketch to explore UI/layout ideas and creative concepts quickly.', href: 'https://drawabox.com/' },
+  { label: 'Drawing', glyph: '◌', description: 'Art practice for observation and expression.', usage: 'Creative discipline: Drawing strengthens creativity and visual taste for product design.', href: 'https://www.proko.com/' },
+  { label: 'Optimisation', glyph: '⎈', description: 'Making systems faster, cleaner, and more effective.', usage: 'Execution standard: Optimize workflows, UI performance, and personal routines.', href: 'https://web.dev/performance/' },
+  { label: 'Efficiency', glyph: '⇢', description: 'Getting high-quality results with less waste.', usage: 'Execution standard: Find efficient ways to build, learn, and deliver.', href: 'https://zapier.com/blog/productivity-tips/' },
+  { label: 'Studying', glyph: '⌘', description: 'Structured learning and skill deepening.', usage: 'Execution standard: Study CS fundamentals, AI/CV, and modern web tools consistently.', href: 'https://www.geeksforgeeks.org/' },
+  { label: 'Psychology', glyph: 'Ψ', description: 'Understanding behavior, motivation, and thinking.', usage: 'Execution standard: Apply psychology to communication, UX, habits, and self-mastery.', href: 'https://www.coursera.org/browse/social-sciences/psychology' },
 ];
 
 const DEFAULT_TECH_META: ItemMeta[] = [
-  { label: 'OpenCV', glyph: '◉', description: 'Computer vision library for image/video processing.', usage: 'Tamesh uses OpenCV for vision experiments and real-time visual pipelines.', href: 'https://opencv.org/' },
-  { label: 'NumPy', glyph: '▦', description: 'Numerical computing for arrays and fast math.', usage: 'Tamesh uses NumPy for data transforms and CV/ML preprocessing.', href: 'https://numpy.org/' },
-  { label: 'Python', glyph: '⌁', description: 'Versatile language for AI, automation, and backends.', usage: 'Tamesh uses Python for AI/CV work, scripts, and backend prototypes.', href: 'https://www.python.org/' },
-  { label: 'HTML', glyph: '</>', description: 'Semantic structure for the web.', usage: 'Tamesh uses semantic HTML for accessible, clean interfaces.', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
-  { label: 'CSS', glyph: '#', description: 'Styling, layout, and motion for the web.', usage: 'Tamesh crafts premium responsive UI systems with modern CSS.', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
-  { label: 'JavaScript', glyph: 'JS', description: 'The language of interactive web experiences.', usage: 'Tamesh uses JS/TS for dynamic UI behavior and product logic.', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
-  { label: 'MERN', glyph: '⬡', description: 'MongoDB, Express, React, Node.js full-stack ecosystem.', usage: 'Tamesh builds full-stack product experiences using MERN patterns.', href: 'https://www.mongodb.com/mern-stack' },
-  { label: 'Django', glyph: '⚙', description: 'Batteries-included Python web framework.', usage: 'Tamesh uses Django for structured, secure backend applications.', href: 'https://www.djangoproject.com/' },
-  { label: 'FastAPI', glyph: '⚡', description: 'High-performance Python API framework.', usage: 'Tamesh builds fast backend endpoints for AI/product features with FastAPI.', href: 'https://fastapi.tiangolo.com/' },
-  { label: 'Flask', glyph: '⌬', description: 'Lightweight Python microframework.', usage: 'Tamesh uses/experiments with Flask for quick services and prototypes.', href: 'https://flask.palletsprojects.com/' },
-  { label: 'Scikit-Learn', glyph: '◌', description: 'Classical machine learning toolkit.', usage: 'Tamesh uses scikit-learn for ML experiments and model evaluation.', href: 'https://scikit-learn.org/' },
-  { label: 'Pandas', glyph: '▥', description: 'Data analysis and tabular workflows.', usage: 'Tamesh uses Pandas to clean and explore datasets for ML/analysis.', href: 'https://pandas.pydata.org/' },
-  { label: 'Claude CLI', glyph: '>_', description: 'AI coding assistant CLI workflow.', usage: 'Tamesh uses Claude CLI to accelerate coding and structured problem-solving.', href: 'https://claude.ai/' },
-  { label: 'OpenCode CLI', glyph: '>_', description: 'Agentic coding CLI for development workflows.', usage: 'Tamesh uses OpenCode CLI to ship complex UI/3D changes efficiently.', href: 'https://opencode.ai/' },
-  { label: 'Ponytail (Pythonic tooling)', glyph: '🧰', description: 'Modern Pythonic data/dev tooling approach for clean Python systems.', usage: 'Tamesh explores Pythonic tooling patterns to write cleaner, more productive Python systems.', href: 'https://docs.python.org/3/' },
-  { label: 'Postman / REST APIs', glyph: '📮', description: 'API testing and REST workflow tooling.', usage: 'Tamesh uses Postman/REST workflows to debug and validate endpoints and integrations.', href: 'https://www.postman.com/' },
-  { label: 'Linux / Bash', glyph: '🐧', description: 'Command-line and shell workflow fundamentals.', usage: 'Tamesh uses Linux/Bash for developer productivity, automation, and environment control.', href: 'https://www.gnu.org/software/bash/' },
-  { label: 'Git / GitHub Actions', glyph: '⚙️', description: 'Version control and CI automation workflows.', usage: 'Tamesh uses Git/GitHub and CI-minded automation to ship reliably.', href: 'https://github.com/features/actions' },
-  { label: 'Playwright', glyph: '▶', description: 'End-to-end browser automation and testing.', usage: 'Tamesh uses Playwright to validate real UI flows and prevent regressions.', href: 'https://playwright.dev/' },
-  { label: 'Three.js / R3F', glyph: '△', description: 'Web 3D rendering and React Three Fiber ecosystems.', usage: 'Tamesh builds interactive 3D hero/model experiences with Three.js and R3F.', href: 'https://threejs.org/' },
-  { label: 'Framer Motion', glyph: '〰', description: 'Production-grade animation library for React.', usage: 'Tamesh uses Framer Motion for premium micro-interactions and cinematic UI motion.', href: 'https://www.framer.com/motion/' },
-  { label: 'Web Audio API', glyph: '♫', description: 'Native browser audio synthesis and control.', usage: 'Tamesh uses Web Audio for immersive reel sound design (bass/chimes) with gesture-safe playback.', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API' },
-  { label: 'Docker', glyph: '▣', description: 'Containerization for consistent dev/deploy environments.', usage: 'Tamesh uses container thinking to keep builds reproducible and deployment-ready.', href: 'https://www.docker.com/' },
-  { label: 'Vercel', glyph: '▲', description: 'Frontend/cloud deployment platform.', usage: 'Tamesh deploys live demos and client sites on Vercel for fast, reliable shipping.', href: 'https://vercel.com/' },
-  { label: 'Taste / Product Design', glyph: '✦', description: 'High-craft UI/UX taste: typography, spacing, motion, and aesthetic judgment.', usage: 'Tamesh applies taste to make products feel premium, clear, and intentional.', href: 'https://lawsofux.com/' },
+  { label: 'OpenCV', glyph: '👁', description: 'Computer vision library for image/video processing.', usage: 'Production use case: Vision experiments and real-time visual pipelines.', href: 'https://opencv.org/' },
+  { label: 'NumPy', glyph: '∑', description: 'Numerical computing for arrays and fast math.', usage: 'Production use case: Data transforms and CV/ML preprocessing.', href: 'https://numpy.org/' },
+  { label: 'Python', glyph: 'Py', description: 'Versatile language for AI, automation, and backends.', usage: 'Production use case: AI/CV work, scripts, and backend prototypes.', href: 'https://www.python.org/' },
+  { label: 'HTML', glyph: '</>', description: 'Semantic structure for the web.', usage: 'Engineering application: Semantic, accessible, clean interface foundations.', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
+  { label: 'CSS', glyph: '#', description: 'Styling, layout, and motion for the web.', usage: 'Engineering application: Premium responsive UI systems with modern CSS.', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+  { label: 'JavaScript', glyph: 'JS', description: 'The language of interactive web experiences.', usage: 'Engineering application: Dynamic UI behavior and product logic.', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
+  { label: 'MERN', glyph: '⚛', description: 'MongoDB, Express, React, Node.js full-stack ecosystem.', usage: 'Engineering application: Full-stack product experiences using MERN patterns.', href: 'https://www.mongodb.com/mern-stack' },
+  { label: 'Django', glyph: 'dj', description: 'Batteries-included Python web framework.', usage: 'Production use case: Structured, secure backend applications.', href: 'https://www.djangoproject.com/' },
+  { label: 'FastAPI', glyph: '⚡', description: 'High-performance Python API framework.', usage: 'Production use case: Fast backend endpoints for AI/product features.', href: 'https://fastapi.tiangolo.com/' },
+  { label: 'Flask', glyph: '🧪', description: 'Lightweight Python microframework.', usage: 'Production use case: Quick services and prototypes.', href: 'https://flask.palletsprojects.com/' },
+  { label: 'Scikit-Learn', glyph: '📈', description: 'Classical machine learning toolkit.', usage: 'Production use case: ML experiments and model evaluation.', href: 'https://scikit-learn.org/' },
+  { label: 'Pandas', glyph: '🐼', description: 'Data analysis and tabular workflows.', usage: 'Production use case: Clean and explore datasets for ML/analysis.', href: 'https://pandas.pydata.org/' },
+  { label: 'Claude CLI', glyph: '>_', description: 'AI coding assistant CLI workflow.', usage: 'Production use case: Accelerate coding and structured problem-solving with human-in-control architecture.', href: 'https://claude.ai/' },
+  { label: 'OpenCode CLI', glyph: '>_', description: 'Agentic coding CLI for development workflows.', usage: 'Production use case: Agentic coding sessions for complex UI/3D delivery.', href: 'https://opencode.ai/' },
+  { label: 'Ponytail (Pythonic tooling)', glyph: '🐍', description: 'Modern Pythonic data/dev tooling approach for clean Python systems.', usage: 'Engineering application: Pythonic tooling patterns for cleaner, more productive Python systems.', href: 'https://docs.python.org/3/' },
+  { label: 'Postman / REST APIs', glyph: '📮', description: 'API testing and REST workflow tooling.', usage: 'Production use case: Debug and validate endpoints and integrations.', href: 'https://www.postman.com/' },
+  { label: 'Linux / Bash', glyph: '$_', description: 'Command-line and shell workflow fundamentals.', usage: 'Production use case: Developer productivity, automation, and environment control.', href: 'https://www.gnu.org/software/bash/' },
+  { label: 'Git / GitHub Actions', glyph: '⎇', description: 'Version control and CI automation workflows.', usage: 'Production use case: Versioned shipping and CI-minded delivery automation.', href: 'https://github.com/features/actions' },
+  { label: 'Playwright', glyph: '🎭', description: 'End-to-end browser automation and testing.', usage: 'Production use case: Validate real UI flows and prevent regressions.', href: 'https://playwright.dev/' },
+  { label: 'Three.js / R3F', glyph: '◧', description: 'Web 3D rendering and React Three Fiber ecosystems.', usage: 'Engineering application: Interactive 3D hero/model experiences.', href: 'https://threejs.org/' },
+  { label: 'Framer Motion', glyph: '〰', description: 'Production-grade animation library for React.', usage: 'Engineering application: Premium micro-interactions and cinematic UI motion.', href: 'https://www.framer.com/motion/' },
+  { label: 'Web Audio API', glyph: '♪', description: 'Native browser audio synthesis and control.', usage: 'Engineering application: Immersive reel sound design (bass/chimes) with gesture-safe playback.', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API' },
+  { label: 'Docker', glyph: '🐳', description: 'Containerization for consistent dev/deploy environments.', usage: 'Engineering application: Reproducible, deployment-ready build environments.', href: 'https://www.docker.com/' },
+  { label: 'Vercel', glyph: '▲', description: 'Frontend/cloud deployment platform.', usage: 'Production use case: Fast, reliable deployment for live demos and client sites.', href: 'https://vercel.com/' },
+  { label: 'Taste / Product Design', glyph: '✦', description: 'High-craft UI/UX taste: typography, spacing, motion, and aesthetic judgment.', usage: 'Execution standard: Apply product taste to make experiences premium, clear, and intentional.', href: 'https://lawsofux.com/' },
 ];
 
 const DEFAULT_INTERESTS = DEFAULT_INTEREST_META.map((i) => i.label);
@@ -105,9 +105,9 @@ function metaFor(label: string, kind: 'interest' | 'tech'): ItemMeta {
   if (base) return base;
   return {
     label,
-    glyph: kind === 'tech' ? '⌘' : '✧',
-    description: kind === 'tech' ? `${label} is part of Tamesh's modern build toolkit.` : `${label} is part of Tamesh's personal growth and execution system.`,
-    usage: kind === 'tech' ? `Tamesh uses ${label} in practical builds, experiments, and delivery workflows.` : `Tamesh practices ${label} to stay sharp, creative, and consistent.`,
+    glyph: kind === 'tech' ? '◇' : '◆',
+    description: kind === 'tech' ? `${label} is part of a modern build toolkit.` : `${label} is part of a personal growth and execution system.`,
+    usage: kind === 'tech' ? `Production use case: ${label} is applied in practical builds, experiments, and delivery workflows.` : `Execution standard: ${label} is practiced to stay sharp, creative, and consistent.`,
     href: kind === 'tech' ? `https://www.google.com/search?q=${encodeURIComponent(label + ' official docs')}` : `https://www.google.com/search?q=${encodeURIComponent(label)}`,
   };
 }
@@ -117,10 +117,19 @@ const DEFAULT_SECTIONS = [
   { id: 'journal', label: 'Journals & Diary', hint: 'Field notes from engineering, training and craft.' },
   { id: 'diet', label: 'Diet & Nutrition', hint: 'Fuel logs for performance and recovery discipline.' },
   { id: 'timetable', label: 'Daily Timetable & Logs', hint: 'Day structure, deep-work blocks, delivery cadence.' },
-  { id: 'languages', label: 'Languages Known / Learning', hint: 'English, Hindi, Marathi, French and the current frontier.' },
+  { id: 'languages', label: 'Languages Known / Learning', hint: 'Full-fluency and script-literacy language profile.' },
 ] as const;
 
-const LANGUAGES = ['English', 'Hindi', 'Marathi', 'French', 'Sanskrit'];
+type Language = { name: string; tier: 'full' | 'read'; note: string; href: string };
+const LANGUAGES: Language[] = [
+  { name: 'English', tier: 'full', note: 'Speak • Read • Write', href: 'https://en.wikipedia.org/wiki/English_language' },
+  { name: 'Hindi', tier: 'full', note: 'Speak • Read • Write', href: 'https://en.wikipedia.org/wiki/Hindi' },
+  { name: 'Marathi', tier: 'full', note: 'Speak • Read • Write', href: 'https://en.wikipedia.org/wiki/Marathi_language' },
+  { name: 'Sanskrit', tier: 'read', note: 'Read only (script literacy)', href: 'https://en.wikipedia.org/wiki/Sanskrit' },
+  { name: 'Telugu', tier: 'read', note: 'Read only (script literacy)', href: 'https://en.wikipedia.org/wiki/Telugu_language' },
+  { name: 'Greek', tier: 'read', note: 'Read only (script literacy)', href: 'https://en.wikipedia.org/wiki/Greek_language' },
+  { name: 'Arabic', tier: 'read', note: 'Read only (script literacy)', href: 'https://en.wikipedia.org/wiki/Arabic' },
+];
 
 function ItemCard({ meta, kind }: { meta: ItemMeta; kind: 'interest' | 'tech' }) {
   const [open, setOpen] = useState(false);
@@ -153,7 +162,7 @@ function ItemCard({ meta, kind }: { meta: ItemMeta; kind: 'interest' | 'tech' })
             <p className="font-telemetry text-[8px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{kind === 'tech' ? 'Tech & Tool' : 'Interest & Hobby'}</p>
             <p className="mt-1 font-display text-lg leading-tight" style={{ color: 'var(--text)' }}>{meta.label}</p>
             <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--muted)' }}>{meta.description}</p>
-            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text)' }}><span style={{ color: 'var(--accent)' }}>How Tamesh uses it:</span> {meta.usage}</p>
+            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text)' }}><span style={{ color: 'var(--accent)' }}>Production use case:</span> {meta.usage.replace(/^((Production use case|Engineering application|Execution standard|Personal operating system|Creative discipline):\s*)/i, '')}</p>
             <p className="mt-2 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>Click / tap to open web ↗</p>
           </motion.div>
         )}
@@ -237,19 +246,39 @@ export default function Sanctuary({ onBack }: { onBack?: () => void }) {
         </div>
         <div className="border-t pt-8">
           <p className="font-telemetry text-[10px] uppercase tracking-[0.3em]" style={{ color: 'var(--accent)' }}>Languages</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {LANGUAGES.map((lang) => (
-              <a key={lang} href={lang === 'French' ? 'https://www.duolingo.com/course/fr/en/Learn-French' : `https://en.wikipedia.org/wiki/${encodeURIComponent(lang)}_language`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border px-3 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}>
-                <span aria-hidden className="inline-flex h-4 min-w-4 items-center justify-center rounded-[2px] px-1 text-[10px] leading-none" style={{ color: 'var(--accent)', background: 'var(--accent-soft)', border: '1px solid var(--border)' }}>文</span>
-                {lang}
-              </a>
-            ))}
+
+          <div className="mt-4 space-y-4">
+            <div>
+              <p className="mb-2 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>Speak • Read • Write (Full Fluency)</p>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGES.filter((l) => l.tier === 'full').map((lang) => (
+                  <a key={lang.name} href={lang.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border px-3 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--accent)', color: 'var(--text)', background: 'var(--accent-soft)' }}>
+                    <span aria-hidden className="inline-flex h-4 min-w-4 items-center justify-center rounded-[2px] px-1 text-[10px] leading-none" style={{ color: 'var(--accent)', background: 'var(--surface)', border: '1px solid var(--border)' }}>●</span>
+                    {lang.name}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>Read Only (Script Literacy)</p>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGES.filter((l) => l.tier === 'read').map((lang) => (
+                  <a key={lang.name} href={lang.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border px-3 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}>
+                    <span aria-hidden className="inline-flex h-4 min-w-4 items-center justify-center rounded-[2px] px-1 text-[10px] leading-none" style={{ color: 'var(--muted)', background: 'var(--bg)', border: '1px solid var(--border)' }}>◌</span>
+                    {lang.name}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
-          <p className="mt-4 text-sm" style={{ color: 'var(--muted)' }}>Flagged in the personal ledger - English, Hindi, Marathi, French and the current Sanskrit-rooted frontier.</p>
+
+          <p className="mt-4 text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            <span style={{ color: 'var(--text)' }}>Full fluency:</span> English, Hindi, Marathi (speak, read, write).
+            <span style={{ color: 'var(--text)' }}> Script literacy:</span> Sanskrit, Telugu, Greek, Arabic (read only).
+          </p>
         </div>
       </div>
     </section>
   );
 }
-
-

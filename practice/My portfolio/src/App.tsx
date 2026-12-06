@@ -23,127 +23,116 @@ import type { AppRoute } from './lib/types';
 type Route = AppRoute;
 
 function readRoute(): Route {
-  const path = window.location.pathname.replace(/\/+$/, '');
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/sanctuary') return 'sanctuary';
   if (path === '/admin') return 'admin';
   return 'home';
 }
 
-function Shell() {
-  const { theme } = useTheme();
-  const [reelOpen, setReelOpen] = useState(true);
-  const [isBooting, setIsBooting] = useState(true);
-  const [route, setRoute] = useState<Route>(() => readRoute());
+function navigate(path: Route) {
+  const target = path === 'home' ? '/' : `/${path}`;
+  if (window.location.pathname !== target) window.history.pushState({}, '', target);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
 
-  useEffect(() => {
-    const onNav = () => setRoute(readRoute());
-    window.addEventListener('popstate', onNav);
-    window.addEventListener('hashchange', onNav);
-    return () => {
-      window.removeEventListener('popstate', onNav);
-      window.removeEventListener('hashchange', onNav);
-    };
-  }, []);
-
-  const navigate = (next: Route, hash?: string) => {
-    const path = next === 'home' ? '/' : `/${next}`;
-    const targetHash = next === 'home' ? (hash ?? '') : '';
-    const url = `${path}${targetHash}`;
-    const current = `${window.location.pathname}${window.location.hash}`;
-    if (current !== url) window.history.pushState({}, '', url);
-    setRoute(next);
-
-    if (next === 'home' && targetHash) {
-      const id = targetHash.replace('#', '');
-      // allow route render before scrolling
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const el = document.getElementById(id);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          else window.location.hash = targetHash;
-        });
-      });
-    } else if (next === 'home' && !targetHash) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  };
-
-  useEffect(() => {
-    const unlock = () => {
-      audioEngine.ensure();
-    };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-    };
-  }, []);
-
-  const handleReelDone = () => {
-    setReelOpen(false);
-    setIsBooting(false);
-  };
-
-  const shellClass =
-    'min-h-screen bg-[var(--bg)] text-[var(--text)] font-body overflow-x-hidden transition-colors duration-500';
-
-  if (isBooting) {
-    // Boot gate: only the reel is mounted so no chrome, portraits or ambient
-    // layers can bleed through the overlay while it is playing.
-    return (
-      <div className={shellClass}>
-        <JsonLd />
-        <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
-      </div>
-    );
+function scrollToHash(hash: string, attempt = 0) {
+  const id = hash.replace(/^#/, '');
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
   }
-
-  return (
-    <div className={shellClass}>
-      <JsonLd />
-      <a
-        href="#work"
-        onClick={(e) => { e.preventDefault(); navigate('home', '#work'); }}
-        className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:m-4 focus:px-4 focus:py-2 focus:rounded-lg focus:text-[var(--bg)]"
-      >
-        Skip to content
-      </a>
-      <TopNav onNavigate={navigate} route={route} />
-      {route === 'sanctuary' ? (
-        <Sanctuary onBack={() => navigate('home', '#hero')} />
-      ) : route === 'admin' ? (
-        <AdminPanel onExit={() => navigate('home')} />
-      ) : (
-        <>
-          <QuoteTicker />
-          <main id="main">
-            <Hero />
-            <WorkShowcase />
-            <Credentials />
-            <Bookshelf />
-            <SocialMatrix />
-            <ContactDesk />
-            <QuotesWall />
-          </main>
-          <Footer />
-          <SocialDock />
-        </>
-      )}
-      <ThemeReel />
-      <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
-    </div>
-  );
+  if (attempt < 24) window.requestAnimationFrame(() => scrollToHash(hash, attempt + 1));
 }
 
 export default function App() {
   return (
     <ThemeProvider>
-      <HeroStageProvider>
-        <Shell />
-      </HeroStageProvider>
+      <Shell />
     </ThemeProvider>
   );
 }
+
+function Shell() {
+  const { theme } = useTheme();
+  const [introDone, setIntroDone] = useState(false);
+  const [route, setRoute] = useState<Route>(() => (typeof window !== 'undefined' ? readRoute() : 'home'));
+
+  useEffect(() => {
+    const onPop = () => setRoute(readRoute());
+    window.addEventListener('popstate', onPop);
+    if (window.location.pathname === '/sanctuary.html') window.history.replaceState({}, '', '/sanctuary');
+    if (window.location.pathname === '/admin.html') window.history.replaceState({}, '', '/admin');
+    onPop();
+    const hash = window.location.hash;
+    if (hash) setTimeout(() => scrollToHash(hash), 0);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    if (route !== 'home') return;
+    const hash = window.location.hash;
+    if (hash) {
+      window.requestAnimationFrame(() => scrollToHash(hash));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [route]);
+
+  const onNavigate = (next: Route, hash?: string) => {
+    if (hash) {
+      const target = `/#${hash.replace(/^#/, '')}`;
+      window.history.pushState({}, '', target);
+      setRoute('home');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.requestAnimationFrame(() => scrollToHash(hash));
+      return;
+    }
+    navigate(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    // Intro audio is triggered by the IntroReel on mount; skip is handled inside the reel (hard stop).
+  }, [introDone, theme]);
+
+  return (
+    <>
+      <JsonLd />
+      <IntroReel theme={theme} open={!introDone} onDone={() => { audioEngine.stopReel(); setIntroDone(true); }} />
+      <ThemeReel />
+
+      <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
+        <TopNav route={route} onNavigate={onNavigate} />
+
+        {route === 'home' ? (
+          <HeroStageProvider>
+            <main className="pt-24">
+              <QuoteTicker />
+              <Hero />
+              <WorkShowcase />
+              <Credentials />
+              <Bookshelf />
+              <SocialMatrix />
+              <ContactDesk />
+              <QuotesWall />
+            </main>
+          </HeroStageProvider>
+        ) : route === 'sanctuary' ? (
+          <main className="pt-20">
+            <Sanctuary onBack={() => onNavigate('home', 'contact')} />
+          </main>
+        ) : (
+          <main className="pt-20">
+            <AdminPanel onExit={() => onNavigate('home','contact')} />
+          </main>
+        )}
+
+        <Footer />
+        <SocialDock />
+      </div>
+    </>
+  );
+}
+

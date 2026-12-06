@@ -6,7 +6,7 @@ interface ReelHandle {
 
 /**
  * Zero-asset Web Audio score.
- * - Reel: exactly 5 seconds, bounded voices.
+ * - Reel: bounded voices.
  * - Dark/Apex: deep sub-bass (32-75Hz) + onyx ticks.
  * - Light/Conqueror: triumphant brass-and-chord fanfare.
  * - Theme toggle: short cue (bass sweep or victory hit).
@@ -19,6 +19,7 @@ class AudioEngine {
   private transition: ReelHandle | null = null;
   private pendingTheme: ReelTheme | null = null;
   private unlockBound = false;
+  private introCancelled = false;
 
   ensure(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -44,9 +45,10 @@ class AudioEngine {
   }
 
   private bindUnlock(): void {
-    if (this.unlockBound || typeof window === 'undefined') return;
+    if (this.unlockBound || typeof window === 'undefined' || this.introCancelled) return;
     this.unlockBound = true;
     const resume = () => {
+      if (this.introCancelled) return;
       const ctx = this.ensure();
       if (!ctx) return;
       void ctx.resume().catch(() => undefined);
@@ -62,22 +64,14 @@ class AudioEngine {
 
   private stopReelSources(): void {
     if (this.reel) {
-      try {
-        this.reel.stop();
-      } catch {
-        /* noop */
-      }
+      try { this.reel.stop(); } catch { /* noop */ }
       this.reel = null;
     }
   }
 
   private stopTransitionSources(): void {
     if (!this.transition) return;
-    try {
-      this.transition.stop();
-    } catch {
-      /* noop */
-    }
+    try { this.transition.stop(); } catch { /* noop */ }
     this.transition = null;
   }
 
@@ -88,12 +82,40 @@ class AudioEngine {
     this.stopTransitionSources();
   }
 
+  /** Cancel intro reel playback/unlock so a skip gesture never starts deferred intro audio. */
+  cancelIntroPlayback(): void {
+    this.introCancelled = true;
+    this.pendingTheme = null;
+  }
+
+  /** Hard stop used by intro skip: kill sources, mute master fast, and prevent deferred intro playback. */
+  stopAllAudio(): void {
+    this.cancelIntroPlayback();
+    this.stopReelSources();
+    this.stopTransitionSources();
+    const ctx = this.ctx;
+    const master = this.master;
+    if (ctx && master) {
+      try {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0, now + 0.015);
+        // Restore master for future (theme) sounds after the hard-stop window.
+        master.gain.setValueAtTime(0.9, now + 0.03);
+      } catch {
+        try { master.gain.value = 0.9; } catch { /* noop */ }
+      }
+    }
+  }
+
   private track<T extends AudioScheduledSourceNode>(sources: AudioScheduledSourceNode[], node: T): T {
     sources.push(node);
     return node;
   }
 
   playReel(theme: ReelTheme): void {
+    if (this.introCancelled) return;
     const ctx = this.ensure();
     if (!ctx || !this.master || !this.noiseBuffer) return;
     if (ctx.state === 'suspended') {
@@ -133,7 +155,6 @@ class AudioEngine {
     master: GainNode,
     track: <T extends AudioScheduledSourceNode>(node: T) => T,
   ): void {
-    // Deep sub-bass sweep (32-75Hz) — the core DARK APEX weight.
     const sub = track(ctx.createOscillator());
     sub.type = 'sine';
     sub.frequency.setValueAtTime(72, now);
@@ -153,7 +174,6 @@ class AudioEngine {
     sub.start(now);
     sub.stop(now + 5.05);
 
-    // Low dark noise bed under 75Hz.
     const bedFilter = ctx.createBiquadFilter();
     bedFilter.type = 'lowpass';
     bedFilter.frequency.setValueAtTime(75, now);
@@ -169,7 +189,6 @@ class AudioEngine {
     noise.start(now);
     noise.stop(now + 5.1);
 
-    // Impact thump.
     const impact = track(ctx.createOscillator());
     impact.type = 'sine';
     impact.frequency.setValueAtTime(64, now);
@@ -183,7 +202,6 @@ class AudioEngine {
     impact.start(now);
     impact.stop(now + 1.4);
 
-    // Silver ticks at each beat.
     [1200, 1500, 1800, 2200].forEach((freq, i) => {
       const at = now + 0.9 + i;
       const tick = track(ctx.createOscillator());
@@ -199,7 +217,6 @@ class AudioEngine {
       tick.stop(at + 0.18);
     });
 
-    // Riser into the lockup.
     const riser = track(ctx.createBufferSource());
     riser.buffer = this.noiseBuffer;
     riser.loop = true;
@@ -218,7 +235,6 @@ class AudioEngine {
     riser.start(now + 2.9);
     riser.stop(now + 4.9);
 
-    // Final dark chord.
     [55, 110, 164.81, 220].forEach((freq, i) => {
       const at = now + 3.9;
       const voice = track(ctx.createOscillator());
@@ -243,7 +259,6 @@ class AudioEngine {
     master: GainNode,
     track: <T extends AudioScheduledSourceNode>(node: T) => T,
   ): void {
-    // Air shimmer.
     const airFilter = ctx.createBiquadFilter();
     airFilter.type = 'highpass';
     airFilter.frequency.value = 1200;
@@ -257,7 +272,6 @@ class AudioEngine {
     noise.start(now);
     noise.stop(now + 5);
 
-    // Timpani / victory hit.
     const timp = track(ctx.createOscillator());
     timp.type = 'sine';
     timp.frequency.setValueAtTime(96, now);
@@ -271,7 +285,6 @@ class AudioEngine {
     timp.start(now);
     timp.stop(now + 1);
 
-    // Brass chord stabs (C major fanfare motif).
     const motif: Array<[number, number[]]> = [
       [0.15, [130.81, 261.63, 329.63]],
       [0.95, [146.83, 293.66, 349.23]],
@@ -302,7 +315,6 @@ class AudioEngine {
       });
     });
 
-    // Triumphant resolve chord.
     [261.63, 329.63, 392.0, 523.25, 659.25].forEach((freq, i) => {
       const at = now + 3.75;
       const voice = track(ctx.createOscillator());
@@ -324,19 +336,13 @@ class AudioEngine {
     });
   }
 
-  /**
-   * Theme-transition reel (no boot overlay).
-   * - Light → Dark: sustained deep sub-bass, >= 3.0s (3.4s total).
-   * - Dark → Light: delicate metallic chimes with long harmonic decay.
-   */
   playThemeTransition(theme: ReelTheme): void {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
     if (ctx.state === 'suspended') {
-      void ctx.resume().then(() => this.playThemeTransition(theme)).catch(() => undefined);
+      void ctx.resume().then(() => { this.playThemeTransition(theme); }).catch(() => undefined);
       return;
     }
-    // Never stack: clean up any prior audio first.
     this.stopPreviousAudio();
     const now = ctx.currentTime;
     const master = this.master;
@@ -345,7 +351,6 @@ class AudioEngine {
 
     if (theme === 'dark') {
       const DUR = 3.4;
-      // Fundamental sub-bass sweep, sustained above audibility for > 3s.
       const sub = track(ctx.createOscillator());
       sub.type = 'sine';
       sub.frequency.setValueAtTime(68, now);
@@ -360,7 +365,6 @@ class AudioEngine {
       sub.connect(subLP); subLP.connect(subGain); subGain.connect(master);
       sub.start(now); sub.stop(now + DUR + 0.05);
 
-      // Octave body, one octave up, kept quiet so it reads as weight not tone.
       const body = track(ctx.createOscillator());
       body.type = 'triangle';
       body.frequency.setValueAtTime(110, now);
@@ -372,7 +376,6 @@ class AudioEngine {
       body.connect(bodyGain); bodyGain.connect(master);
       body.start(now); body.stop(now + DUR + 0.05);
 
-      // Dark air under 70Hz for the full transition.
       if (this.noiseBuffer) {
         const noise = track(ctx.createBufferSource());
         noise.buffer = this.noiseBuffer; noise.loop = true;
@@ -386,7 +389,6 @@ class AudioEngine {
         noise.start(now); noise.stop(now + DUR + 0.05);
       }
     } else {
-      // Chimes: sine partials with a bright inharmonic partial, long decay.
       const notes = [1046.5, 1318.51, 1567.98, 2093.0, 2637.02];
       notes.forEach((freq, i) => {
         const at = now + i * 0.13;
@@ -419,18 +421,9 @@ class AudioEngine {
     };
   }
 
-  stopTransition(): void {
-    this.stopTransitionSources();
-  }
-
-  /** Backwards-compatible alias. */
-  playTheme(theme: ReelTheme): void {
-    this.playThemeTransition(theme);
-  }
-
-  stopReel(): void {
-    this.stopReelSources();
-  }
+  stopTransition(): void { this.stopTransitionSources(); }
+  playTheme(theme: ReelTheme): void { this.playThemeTransition(theme); }
+  stopReel(): void { this.stopReelSources(); }
 
   playSkip(): void {
     const ctx = this.ensure();
