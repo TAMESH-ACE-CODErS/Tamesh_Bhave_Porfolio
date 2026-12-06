@@ -6,6 +6,7 @@ import GitHubPanel from './GitHubPanel';
 import ResumeViewer from './ResumeViewer';
 import { SkillMark } from '../../components/tech/SkillMark';
 import Modal from '../../components/ui/Modal';
+import { useSheetTab } from '../../hooks/useSheetsDatabase';
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -41,6 +42,21 @@ export default function WorkShowcase() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<SkillInfo | null>(null);
+  const { rows: shippedRows } = useSheetTab('Projects_Shipped');
+
+  const projects = useMemo(() => {
+    const live: Project[] = (shippedRows || []).map((r, i) => ({
+      id: r.id || `sheet-p-${i}`,
+      name: r.name,
+      url: r.url || '#',
+      tagline: r.tagline || r.status || 'Shipped',
+      description: r.description || 'Live project synced from Google Sheets.',
+      accent: r.accent || '#c8a15a',
+    })).filter((p) => p.name && p.url);
+    if (!live.length) return PROJECTS;
+    const seen = new Set(live.map((p) => p.url.toLowerCase()));
+    return [...live, ...PROJECTS.filter((p) => !seen.has(p.url.toLowerCase()))];
+  }, [shippedRows]);
 
   const allSkills = useMemo(
     () => TECH_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: g.group }))),
@@ -90,8 +106,8 @@ export default function WorkShowcase() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-x-10 gap-y-2">
-        {PROJECTS.map((p) => (
-          <ProjectCard key={p.name} project={p} />
+        {projects.map((p) => (
+          <ProjectCard key={p.name + p.url} project={p} />
         ))}
       </div>
 
@@ -102,7 +118,7 @@ export default function WorkShowcase() {
             <div key={g.group} className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
               <p className="text-xs uppercase tracking-[0.2em] mb-2" style={{ color: 'var(--accent)' }}>{g.group}</p>
               <p className="mb-3 text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--muted)' }}>
-                {isNonTech(g.group) ? 'Hover for preview · click to open a real explanation (what it is + how to apply it)' : 'Hover for preview · click for full details'}
+                {isNonTech(g.group) ? 'Hover for preview • click to open a real explanation (what it is + how to apply it)' : 'Hover for preview • click for full details'}
               </p>
               <div className="flex flex-wrap gap-2">
                 {g.items.map((item) => {

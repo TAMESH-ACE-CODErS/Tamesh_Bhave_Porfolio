@@ -52,11 +52,11 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  { id: 'aurel', name: 'Aurel — Ultra-Premium Cafe Demo', url: 'https://aurel-pink.vercel.app/', tagline: '3D model + immersive commerce', description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.', accent: '#e879a9' },
-  { id: 'sacred-circle', name: 'Sacred Circle — Client Website', url: 'https://sacred-circle-six.vercel.app/', tagline: 'Client launch site', description: 'Production client website delivered end to end.', accent: '#8f7bd8' },
-  { id: 'pulsegym', name: 'PulseGym — Fitness Demo Website', url: 'https://gym-demo-lilac-psi.vercel.app/', tagline: 'Fitness demo build', description: 'High-energy fitness studio demo with booking-style UI.', accent: '#5aa9e6' },
-  { id: 'shaanvi', name: 'Shaanvi Aanand Tiwari — Custom Portfolio', url: 'https://shaanvi-aanand-tiwari-portfolio.vercel.app', tagline: 'Collaboration', description: 'Custom creative portfolio collaboration.', accent: '#f0a35e' },
-  { id: 'pratham', name: 'Pratham Telang — Portfolio Collaboration', url: 'https://prathamtelang-portfolio.vercel.app/', tagline: 'Collaboration', description: 'Technical collaboration on personal portfolio stack.', accent: '#57b57d' },
+  { id: 'aurel', name: 'Aurel - Ultra-Premium Cafe Demo', url: 'https://aurel-pink.vercel.app/', tagline: '3D model + immersive commerce', description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.', accent: '#e879a9' },
+  { id: 'sacred-circle', name: 'Sacred Circle - Client Website', url: 'https://sacred-circle-six.vercel.app/', tagline: 'Client launch site', description: 'Production client website delivered end to end.', accent: '#8f7bd8' },
+  { id: 'pulsegym', name: 'PulseGym - Fitness Demo Website', url: 'https://gym-demo-lilac-psi.vercel.app/', tagline: 'Fitness demo build', description: 'High-energy fitness studio demo with booking-style UI.', accent: '#5aa9e6' },
+  { id: 'shaanvi', name: 'Shaanvi Aanand Tiwari - Custom Portfolio', url: 'https://shaanvi-aanand-tiwari-portfolio.vercel.app', tagline: 'Collaboration', description: 'Custom creative portfolio collaboration.', accent: '#f0a35e' },
+  { id: 'pratham', name: 'Pratham Telang - Portfolio Collaboration', url: 'https://prathamtelang-portfolio.vercel.app/', tagline: 'Collaboration', description: 'Technical collaboration on personal portfolio stack.', accent: '#57b57d' },
 ];
 
 export interface TechItem {
@@ -94,7 +94,7 @@ export const TECH_GROUPS: TechGroup[] = [
     { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/', icon: 'mcp', description: 'Model Context Protocol setup for connecting AI tools to real context/systems.', usage: 'Tamesh configures MCP-style tool connections to give AI workflows useful project/context access.', proof: 'Used in agent/tooling setup for practical AI-assisted development.' },
     { label: 'Agent Skills Setup', href: 'https://agentskills.io/', icon: 'agentskills', description: 'Reusable skill/workflow packaging for agentic systems.', usage: 'Tamesh sets up agent skills to standardize repeatable workflows and improve execution quality.', proof: 'Used in agentic coding environment configuration and workflow design.' },
     { label: 'Playwright', href: 'https://playwright.dev/', icon: 'playwright', description: 'End-to-end browser automation and testing framework.', usage: 'Production use case: Playwright to validate real UI flows, interactions, and regressions before shipping.', proof: 'Applied for UI smoke checks and interaction verification workflows.' },
-    { label: 'Three.js / React Three Fiber', href: 'https://threejs.org/', icon: 'threejs', description: 'Web 3D engine and React renderer for interactive 3D experiences.', usage: 'Engineering application: the portfolio’s 3D face/body stages, lighting, and scroll-driven motion with Three.js/R3F.', proof: 'Live in this portfolio hero 3D model stages and interactive controls.' },
+    { label: 'Three.js / React Three Fiber', href: 'https://threejs.org/', icon: 'threejs', description: 'Web 3D engine and React renderer for interactive 3D experiences.', usage: 'Engineering application: the portfolio\'s 3D face/body stages, lighting, and scroll-driven motion with Three.js/R3F.', proof: 'Live in this portfolio hero 3D model stages and interactive controls.' },
     { label: 'Framer Motion', href: 'https://www.framer.com/motion/', icon: 'framermotion', description: 'Animation library for React interfaces and transitions.', usage: 'Production use case: Framer Motion for cinematic reels, hover reveals, and polished micro-interactions.', proof: 'Used across portfolio transitions, marquees, modals, and interactive UI.' },
     { label: 'Web Audio API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API', icon: 'webaudio', description: 'Browser-native audio synthesis and control.', usage: 'Production use case: Web Audio to craft gesture-safe transition sound design (deep bass/chimes).', proof: 'Used in intro/theme reel audio engine behavior.' },
     { label: 'Docker', href: 'https://www.docker.com/', icon: 'docker', description: 'Container platform for consistent environments and deployment workflows.', usage: 'Production use case: Docker-minded workflows to keep builds reproducible and ready for real deployment.', proof: 'Applied as a modern delivery/deployment practice in engineering workflow.' },
@@ -123,7 +123,7 @@ export const FUTURE_BADGES: { label: string; description: string; usage: string;
 ];
 
 export const ACHIEVEMENTS: string[] = [
-  'E-Summit IIT Bombay — Top 8 rank out of 100+ teams',
+  'E-Summit IIT Bombay - Top 8 rank out of 100+ teams',
   '150+ LeetCode DSA problems solved',
   'Hackathons, Sales & Cold Calling outreach, Market Research, AEO / SEO / GEO optimization, Prompt Engineering',
 ];
@@ -143,6 +143,7 @@ export interface Book {
   category: BookCategory;
   taught?: string;
   significance?: string;
+  readerUrl?: string;
 }
 
 export const BOOKS: Book[] = [
@@ -150,37 +151,37 @@ export const BOOKS: Book[] = [
   { title: 'Atomic Habits', author: 'James Clear', slug: 'atomic-habits', cover: 'AH', accent: '#f59e0b', gradient: 'linear-gradient(160deg,#fffaf0 0%,#fde68a 40%,#f59e0b 100%)', takeaway: 'Small repeatable systems compound into identity-level change.', status: 'Completed', category: 'self-development' },
   { title: 'The Design of Everyday Things', author: 'Don Norman', slug: 'the-design-of-everyday-things', cover: 'DOET', accent: '#2563eb', gradient: 'linear-gradient(160deg,#1d4ed8 0%,#60a5fa 45%,#eff6ff 100%)', takeaway: 'Clarity of affordance is the core of good product design.', status: 'Completed', category: 'self-development' },
   { title: 'Meditations', author: 'Marcus Aurelius', slug: 'meditations', cover: 'M', accent: '#d97706', gradient: 'linear-gradient(160deg,#3f2a14 0%,#92400e 45%,#1c1917 100%)', takeaway: 'Practiced stoicism for resilience under delivery pressure.', status: 'In Progress', category: 'self-development' },
-  { title: 'The Alchemist', author: 'Paulo Coelho', slug: 'the-alchemist', cover: 'A', accent: '#fb923c', gradient: 'linear-gradient(160deg,#7c2d12 0%,#ea580c 45%,#fef3c7 100%)', takeaway: 'Personal legend work — listening before building.', status: 'In Progress', category: 'self-development' },
+  { title: 'The Alchemist', author: 'Paulo Coelho', slug: 'the-alchemist', cover: 'A', accent: '#fb923c', gradient: 'linear-gradient(160deg,#7c2d12 0%,#ea580c 45%,#fef3c7 100%)', takeaway: 'Personal legend work - listening before building.', status: 'In Progress', category: 'self-development' },
 ];
 
 export const NAME_MEANING = {
   primary: 'TAMESH',
   former: 'TAMEESH',
-  formerDevanagari: 'तमीश',
-  meaning: 'Lord of Darkness — God of Night — poetically, The Moon.',
+  formerDevanagari: 'तमिश',
+  meaning: 'Lord of Darkness - God of Night - poetically, The Moon.',
   rootWord: 'Tama (तम)',
   rootMeaning: 'Darkness / Night',
   suffix: '-esh (ईश)',
   suffixMeaning: 'Lord / Ruler',
   totalMeaning: 'Lord of Darkness (and poetically, The Moon, which rules the night sky).',
   surname: 'BHAVE',
-  surnameOrigin: 'Marathi surname derived from the Sanskrit word bhāva / bhava (भाव)',
+  surnameOrigin: 'Marathi surname derived from the Sanskrit word bhava / bhava (भाव)',
   surnameMeaning: 'Emotion, feeling, state of being, or existence.',
   petName: 'SAMADHNYA / SAMADHANAYA',
-  petBase: 'Samādhāna (समाधान)',
+  petBase: 'Samadhana (समाधान)',
   petBaseMeaning: 'For peace of mind, for resolution / solution, or toward deep focus and contentment.',
-  petSuffix: '-āya (आय)',
-  petSuffixMeaning: 'Sanskrit dative case — "for" or "unto".',
+  petSuffix: '-aya (आय)',
+  petSuffixMeaning: 'Sanskrit dative case - "for" or "unto".',
   petLiteralMeaning: 'For contentment, for a solution, or for inner stillness.',
   petRelated: [
-    'Samadhan (समाधान — satisfaction, contentment, or solution)',
-    'Samadhaya (समाधाय — Sanskrit indeclinable form meaning "having focused the mind" or "being intent upon")',
+    'Samadhan (समाधान - satisfaction, contentment, or solution)',
+    'Samadhaya (समाधाय - Sanskrit indeclinable form meaning "having focused the mind" or "being intent upon")',
   ],
 } as const;
 
-export const ADMIN_PIN = '2026';
+export const ADMIN_PIN = '200516';
 export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';
+export const SHEETS_API_URL: string = (import.meta.env.VITE_SHEETS_API_URL as string) || '';
+export const SHEETS_SPREADSHEET_ID = '1kwff8B9Lnk2afp0nwdSARz-jHfl658Vuq1vTOypI2KM';
 export const RESUME_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.pdf';
 export const RESUME_IMAGE_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.jpg';
-
-

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
@@ -6,9 +6,11 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   children: ReactNode;
+  title?: string;
+  wide?: boolean;
 }
 
-export default function Modal({ open, onClose, children }: ModalProps) {
+export default function Modal({ open, onClose, children, title, wide = false }: ModalProps) {
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -30,12 +32,13 @@ export default function Modal({ open, onClose, children }: ModalProps) {
           onClick={onClose}
         >
           <motion.div
-            className="w-full max-w-2xl border p-6 max-h-[85vh] overflow-y-auto"
+            className={`w-full border p-6 max-h-[85vh] overflow-y-auto ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}
             style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             onClick={(e) => e.stopPropagation()}
+            aria-label={title}
           >
             {children}
           </motion.div>

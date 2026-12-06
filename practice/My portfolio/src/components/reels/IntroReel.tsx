@@ -1,8 +1,7 @@
-﻿import { useEffect, useRef } from 'react';
+﻿import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { audioEngine } from '../../audio/AudioEngine';
 import type { Theme } from '../../theme/ThemeContext';
-import { IDENTITY_NAME } from '../../data/identity';
 
 interface IntroReelProps {
   theme: Theme;
@@ -11,18 +10,22 @@ interface IntroReelProps {
 }
 
 const REEL_MS = 2800;
+const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-const STAGES = [
-  { kicker: 'IDENTITY // 00', sub: 'Full-Stack & Applied AI Engineer · 3D Product Architect · VIT-AP CSE', micro: 'BOOT / APEX-001' },
-  { kicker: 'CRAFT // 01', sub: 'Best-in-Class Craft — systems that feel inevitable.', micro: 'CRAFT / APEX-002' },
-  { kicker: 'EXECUTION // 02', sub: 'Relentless Execution — from idea to shipped reality.', micro: 'EXECUTE / APEX-003' },
-  { kicker: 'DELIVERY // 03', sub: 'High-Velocity Delivery — precision under pressure.', micro: 'DELIVER / APEX-004' },
-  { kicker: 'APEX // 04', sub: 'DARK APEX — masterclass begins.', micro: 'APEX / APEX-005' },
+const ROLES = [
+  'FULL-STACK & APPLIED AI ARCHITECT',
+  '3D SYSTEMS • RELENTLESS EXECUTION',
+  'BUILDING A BETTER WORLD',
 ] as const;
 
-const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-// 5 stages across 2800ms => 560ms each. Each stage: snap in, hold, snap out.
-const STAGE_DUR = 560;
+function mulberry32(seed: number) {
+  return function () {
+    let t = (seed += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 export function IntroReel({ theme, open, onDone }: IntroReelProps) {
   const finished = useRef(false);
@@ -30,38 +33,46 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
+  const stars = useMemo(() => {
+    const rand = mulberry32(20260601);
+    return Array.from({ length: 42 }, (_, i) => {
+      const angle = rand() * Math.PI * 2;
+      const radius = 18 + rand() * 42; // vw/vh-ish via %
+      const size = 1 + rand() * 2.2;
+      const delay = rand() * 0.6;
+      const dur = 1.6 + rand() * 1.2;
+      const x = 50 + Math.cos(angle) * radius;
+      const y = 50 + Math.sin(angle) * radius;
+      return { id: i, x, y, size, delay, dur, alpha: 0.35 + rand() * 0.65 };
+    });
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     audioEngine.playReel(theme === 'light' ? 'light' : 'dark');
     return () => {
-      // If the intro was skipped, audio was already hard-stopped; do not restart/cleanup in a conflicting way.
       if (!skippedRef.current) audioEngine.stopReel();
     };
   }, [open, theme]);
 
   useEffect(() => {
     if (!open) return;
-
     const finish = () => {
       if (finished.current) return;
       finished.current = true;
       onDoneRef.current();
     };
-
     const skip = (event?: Event) => {
       if (event instanceof KeyboardEvent && (event.metaKey || event.ctrlKey || event.altKey)) return;
       if (event instanceof KeyboardEvent) event.preventDefault();
       if (skippedRef.current) { finish(); return; }
       skippedRef.current = true;
-      // Kill audio immediately (within ~15ms) and prevent skip gesture from unlocking deferred playback.
       audioEngine.stopAllAudio();
       finish();
     };
-
     const timer = window.setTimeout(finish, REEL_MS);
     window.addEventListener('pointerdown', skip, { once: true, capture: true });
     window.addEventListener('keydown', skip as EventListener, { once: true, capture: true });
-
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('pointerdown', skip, { capture: true });
@@ -70,35 +81,26 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
   }, [open]);
 
   const isDark = theme !== 'light';
-  const bg = isDark ? '#050507' : '#f6f4ef';
+  const bg = isDark ? '#040406' : '#f6f4ef';
   const fg = isDark ? '#eceae6' : '#111117';
-  const accent = isDark ? '#c8a15a' : '#0d5c63';
-  const accent2 = isDark ? '#8a6a32' : '#0a7a83';
-  const line = isDark ? 'rgba(236,234,230,0.18)' : 'rgba(17,17,23,0.14)';
-
-  // Build per-stage CSS keyframes (opacity/transform only). Frame 1 snaps in at 0ms (no delay).
-  // Each stage gets a window: fade in fast, hold, fade out fast.
-  const stageKeyframes = STAGES.map((_, i) => {
-    const start = (i * STAGE_DUR) / REEL_MS * 100;
-    const inEnd = start + 6; // quick snap in
-    const outStart = ((i + 1) * STAGE_DUR) / REEL_MS * 100 - 7;
-    const end = ((i + 1) * STAGE_DUR) / REEL_MS * 100;
-    const name = `introStage${i}`;
-    // first stage starts visible at 0ms (no dead wait)
-    const kf = i === 0
-      ? `@keyframes ${name}{0%{opacity:1;transform:translate3d(0,0,0)}${Math.max(inEnd, 1).toFixed(2)}%{opacity:1;transform:translate3d(0,0,0)}${outStart.toFixed(2)}%{opacity:1;transform:translate3d(0,0,0)}${end.toFixed(2)}%{opacity:0;transform:translate3d(0,-10px,0)}100%{opacity:0;transform:translate3d(0,-10px,0)}}`
-      : `@keyframes ${name}{0%,${start.toFixed(2)}%{opacity:0;transform:translate3d(0,14px,0)}${inEnd.toFixed(2)}%{opacity:1;transform:translate3d(0,0,0)}${outStart.toFixed(2)}%{opacity:1;transform:translate3d(0,0,0)}${end.toFixed(2)}%,100%{opacity:0;transform:translate3d(0,-10px,0)}}`;
-    return { name, kf };
-  }).join('\n');
+  const gold = isDark ? '#c8a15a' : '#0d5c63';
+  const silver = isDark ? '#d7dbe2' : '#8a8f98';
+  const sub = isDark ? 'rgba(236,234,230,0.72)' : 'rgba(17,17,23,0.68)';
+  const dim = isDark ? 'rgba(236,234,230,0.42)' : 'rgba(17,17,23,0.42)';
 
   const css = `
-    @keyframes introRingCW{from{transform:translate3d(-50%,-50%,0) rotate(0deg)}to{transform:translate3d(-50%,-50%,0) rotate(360deg)}}
-    @keyframes introRingCCW{from{transform:translate3d(-50%,-50%,0) rotate(0deg)}to{transform:translate3d(-50%,-50%,0) rotate(-360deg)}}
-    @keyframes introPulse{0%,100%{opacity:.55;transform:translate3d(-50%,-50%,0) scale(1)}50%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.04)}}
-    @keyframes introCore{0%{opacity:0;transform:translate3d(0,0,0) scale(.88) rotate(-14deg)}18%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
-    @keyframes introDot{0%,100%{opacity:.65;transform:rotate(45deg) scale(1)}50%{opacity:1;transform:rotate(45deg) scale(1.25)}}
-    @keyframes introFadeIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-    ${stageKeyframes}
+    @keyframes ir-star{0%{opacity:0;transform:translate3d(0,0,0) scale(1)}15%{opacity:var(--a)}100%{opacity:0;transform:translate3d(var(--tx),var(--ty),0) scale(.2)}}
+    @keyframes ir-ringCW{from{transform:translate3d(-50%,-50%,0) rotate(0deg)}to{transform:translate3d(-50%,-50%,0) rotate(360deg)}}
+    @keyframes ir-ringCCW{from{transform:translate3d(-50%,-50%,0) rotate(0deg)}to{transform:translate3d(-50%,-50%,0) rotate(-360deg)}}
+    @keyframes ir-core{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.25)}18%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.04)}28%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}100%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}}
+    @keyframes ir-diamond{0%{opacity:0;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(.2)}22%{opacity:0;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(.2)}40%{opacity:1;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(1.03)}52%,100%{opacity:1;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(1)}}
+    @keyframes ir-diamondIn{0%{opacity:0;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(.4)}22%{opacity:0;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(.4)}42%{opacity:1;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(1)}100%{opacity:1;transform:translate3d(-50%,-50%,0) rotate(45deg) scale(1)}}
+    @keyframes ir-sheen{0%{transform:translate3d(-140%,-140%,0) rotate(45deg);opacity:0}35%{opacity:0}45%{opacity:.55}65%{opacity:0}100%{transform:translate3d(140%,140%,0) rotate(45deg);opacity:0}}
+    @keyframes ir-name{0%,8%{opacity:0;transform:translate3d(0,18px,0) scale(.985)}20%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+    @keyframes ir-role{0%,28%{opacity:0;transform:translate3d(0,14px,0)}40%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes ir-sub{0%,42%{opacity:0;transform:translate3d(0,10px,0)}56%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes ir-dot{0%,100%{opacity:.65;transform:rotate(45deg) scale(1)}50%{opacity:1;transform:rotate(45deg) scale(1.35)}}
+    @keyframes ir-flare{0%,30%{opacity:0;transform:translate3d(-50%,-50%,0) scaleX(.2)}45%{opacity:.9;transform:translate3d(-50%,-50%,0) scaleX(1)}100%{opacity:.55;transform:translate3d(-50%,-50%,0) scaleX(1)}}
   `;
 
   return (
@@ -106,7 +108,7 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
       {open && (
         <motion.div
           key="intro-reel"
-          className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden"
+          className="fixed inset-0 z-[80] overflow-hidden"
           style={{ backgroundColor: bg, color: fg, isolation: 'isolate' }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.01 }}
@@ -116,76 +118,83 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
         >
           <style>{css}</style>
 
-          {/* Lightweight atmosphere (no blur/filter animations) */}
-          <div className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'radial-gradient(ellipse at 50% 40%, rgba(200,161,90,0.14) 0%, rgba(5,5,7,0) 55%), radial-gradient(ellipse at 20% 80%, rgba(120,90,40,0.10) 0%, transparent 50%)' : 'radial-gradient(ellipse at 50% 40%, rgba(13,92,99,0.10) 0%, rgba(246,244,239,0) 55%), radial-gradient(ellipse at 80% 75%, rgba(10,122,131,0.08) 0%, transparent 50%)' }} />
-
-          {/* Orbiting rings (GPU transform/opacity only) */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="absolute left-1/2 top-1/2 rounded-full border" style={{ width: 'min(78vw, 760px)', height: 'min(78vw, 760px)', borderColor: isDark ? 'rgba(200,161,90,0.18)' : 'rgba(13,92,99,0.18)', animation: 'introRingCW 18s linear infinite', willChange: 'transform' }} />
-            <div className="absolute left-1/2 top-1/2 rounded-full border" style={{ width: 'min(56vw, 540px)', height: 'min(56vw, 540px)', borderColor: line, animation: 'introRingCCW 14s linear infinite', willChange: 'transform' }} />
-            <div className="absolute left-1/2 top-1/2 rounded-full border" style={{ width: 'min(36vw, 340px)', height: 'min(36vw, 340px)', borderColor: isDark ? 'rgba(200,161,90,0.26)' : 'rgba(13,92,99,0.24)', animation: 'introPulse 2.8s ease-in-out infinite', willChange: 'transform, opacity' }} />
+          {/* Layer 1: Deep cosmos starfield (GPU transform/opacity only) */}
+          <div className="pointer-events-none absolute inset-0" aria-hidden style={{ background: isDark ? 'radial-gradient(ellipse at 50% 50%, rgba(30,20,10,0.18) 0%, rgba(4,4,6,0) 45%), radial-gradient(ellipse at 50% 45%, rgba(200,161,90,0.10) 0%, transparent 35%)' : 'radial-gradient(ellipse at 50% 50%, rgba(13,92,99,0.08) 0%, rgba(246,244,239,0) 45%)' }} />
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            {stars.map((s) => {
+              const tx = (50 - s.x) * 0.55;
+              const ty = (50 - s.y) * 0.55;
+              return (
+                <span key={s.id} style={{ position: 'absolute', left: `${s.x}%`, top: `${s.y}%`, width: s.size, height: s.size, marginLeft: -s.size / 2, marginTop: -s.size / 2, borderRadius: 999, background: isDark ? `rgba(236,234,230,${s.alpha})` : `rgba(17,17,23,${s.alpha * 0.55})`, ['--tx' as string]: `${tx}vw`, ['--ty' as string]: `${ty}vh`, ['--a' as string]: s.alpha, animation: `ir-star ${s.dur}s ${EASE} ${s.delay}s infinite`, willChange: 'transform, opacity' }} />
+              );
+            })}
           </div>
 
-          {/* Corner telemetry (static, no bar) */}
-          <div className="pointer-events-none absolute left-6 top-6 font-telemetry text-[10px] uppercase tracking-[0.35em]" style={{ color: accent }}>
+          {/* Layer 2: Black hole / accretion (GPU transform/opacity only) */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden style={{ width: 0, height: 0 }}>
+            {/* photon flare */}
+            <div style={{ position: 'absolute', left: 0, top: 0, width: 'min(72vw, 720px)', height: 2, transform: 'translate3d(-50%,-50%,0)', background: isDark ? 'linear-gradient(90deg, transparent, rgba(200,161,90,0.0), rgba(255,235,190,0.85), rgba(200,161,90,0.0), transparent)' : 'linear-gradient(90deg, transparent, rgba(13,92,99,0.0), rgba(13,92,99,0.45), rgba(13,92,99,0.0), transparent)', opacity: 0.7, animation: `ir-flare ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }} />
+            <div style={{ position: 'absolute', left: 0, top: 0, width: 'min(48vw, 460px)', height: 1, transform: 'translate3d(-50%,-50%,0) rotate(18deg)', background: isDark ? 'linear-gradient(90deg, transparent, rgba(215,219,226,0.55), transparent)' : 'linear-gradient(90deg, transparent, rgba(13,92,99,0.30), transparent)', animation: `ir-flare ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }} />
+
+            {/* accretion rings */}
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(78vw, 760px)', height: 'min(28vw, 270px)', borderRadius: '50%', border: `1px solid ${isDark ? 'rgba(200,161,90,0.28)' : 'rgba(13,92,99,0.24)'}`, transform: 'translate3d(-50%,-50%,0) rotateX(72deg)', animation: 'ir-ringCW 9s linear infinite', willChange: 'transform' }} />
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(62vw, 600px)', height: 'min(22vw, 210px)', borderRadius: '50%', border: `1px solid ${isDark ? 'rgba(215,219,226,0.22)' : 'rgba(13,92,99,0.18)'}`, transform: 'translate3d(-50%,-50%,0) rotateX(72deg)', animation: 'ir-ringCCW 7s linear infinite', willChange: 'transform' }} />
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(46vw, 440px)', height: 'min(16vw, 160px)', borderRadius: '50%', border: `1px solid ${isDark ? 'rgba(200,161,90,0.40)' : 'rgba(13,92,99,0.30)'}`, transform: 'translate3d(-50%,-50%,0) rotateX(72deg)', animation: 'ir-ringCW 5.5s linear infinite', willChange: 'transform' }} />
+            {/* vertical orbit rings */}
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(40vw, 390px)', height: 'min(40vw, 390px)', borderRadius: '50%', border: `1px solid ${isDark ? 'rgba(236,234,230,0.10)' : 'rgba(17,17,23,0.10)'}`, animation: 'ir-ringCCW 16s linear infinite', willChange: 'transform' }} />
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(30vw, 290px)', height: 'min(30vw, 290px)', borderRadius: '50%', border: `1px solid ${isDark ? 'rgba(200,161,90,0.18)' : 'rgba(13,92,99,0.16)'}`, animation: 'ir-ringCW 12s linear infinite', willChange: 'transform' }} />
+
+            {/* event horizon */}
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(24vw, 240px)', height: 'min(24vw, 240px)', borderRadius: '50%', background: isDark ? 'radial-gradient(circle at 50% 50%, #000 0%, #000 58%, rgba(200,161,90,0.22) 62%, rgba(200,161,90,0.06) 68%, transparent 72%)' : 'radial-gradient(circle at 50% 50%, #0f1418 0%, #0f1418 58%, rgba(13,92,99,0.20) 62%, rgba(13,92,99,0.06) 68%, transparent 72%)', animation: `ir-core ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }} />
+
+            {/* Layer 3: Onyx-Silver Diamond emerging from singularity (no stray letter) */}
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(16vw, 156px)', height: 'min(16vw, 156px)', background: isDark ? 'linear-gradient(145deg, #1b1d22 0%, #090a0d 55%, #14161b 100%)' : 'linear-gradient(145deg, #f7f7f5 0%, #dfe5e8 55%, #f2f4f5 100%)', border: `1.5px solid ${isDark ? 'rgba(215,219,226,0.82)' : 'rgba(60,70,78,0.55)'}`, boxShadow: isDark ? '0 0 0 1px rgba(200,161,90,0.22), inset 0 0 0 1px rgba(255,255,255,0.06)' : '0 0 0 1px rgba(13,92,99,0.12), inset 0 0 0 1px rgba(255,255,255,0.7)', animation: `ir-diamond ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', inset: '14%', border: `1px solid ${isDark ? 'rgba(200,161,90,0.42)' : 'rgba(13,92,99,0.35)'}` }} />
+              <div style={{ position: 'absolute', inset: '30%', border: `1px solid ${isDark ? 'rgba(215,219,226,0.26)' : 'rgba(17,17,23,0.16)'}` }} />
+              <div style={{ position: 'absolute', left: '50%', top: '12%', bottom: '12%', width: 1, transform: 'translateX(-50%)', background: `linear-gradient(180deg, transparent, ${isDark ? 'rgba(215,219,226,0.75)' : 'rgba(13,92,99,0.45)'}, transparent)` }} />
+              <div style={{ position: 'absolute', top: '50%', left: '12%', right: '12%', height: 1, transform: 'translateY(-50%)', background: `linear-gradient(90deg, transparent, ${isDark ? 'rgba(215,219,226,0.75)' : 'rgba(13,92,99,0.45)'}, transparent)` }} />
+              <div style={{ position: 'absolute', left: '50%', top: '50%', width: 10, height: 10, marginLeft: -5, marginTop: -5, background: gold, animation: 'ir-dot 1.2s ease-in-out infinite', willChange: 'transform, opacity' }} />
+              <div style={{ position: 'absolute', top: '-30%', left: '-30%', width: '60%', height: '160%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)', animation: `ir-sheen ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }} />
+            </div>
+            {/* outer diamond halo */}
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(22vw, 214px)', height: 'min(22vw, 214px)', border: `1px solid ${isDark ? 'rgba(200,161,90,0.30)' : 'rgba(13,92,99,0.22)'}`, animation: `ir-diamondIn ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }} />
+          </div>
+
+          {/* Layer 4: Identity + role lock */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-[10vh] z-10 flex flex-col items-center px-6 text-center">
+            <p className="font-telemetry text-[10px] uppercase tracking-[0.45em] sm:text-[11px]" style={{ color: gold, animation: `ir-sub ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }}>
+              DARK APEX // SINGULARITY
+            </p>
+            <h1 className="mt-4 font-display text-5xl leading-[0.88] tracking-[0.04em] sm:text-7xl md:text-8xl" style={{ color: fg, animation: `ir-name ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }}>
+              TAMESH <span style={{ color: isDark ? silver : '#3f4a52' }}>BHAVE</span>
+            </h1>
+            <div className="mt-4 flex items-center gap-3 font-telemetry text-[10px] uppercase tracking-[0.32em] sm:text-[11px]" style={{ color: dim, animation: `ir-role ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }}>
+              <span style={{ color: isDark ? 'rgba(236,234,230,0.62)' : 'rgba(17,17,23,0.58)' }}>ALIAS</span>
+              <span style={{ width: 18, height: 1, background: gold, opacity: 0.7 }} />
+              <span style={{ color: gold }}>SAMADHNYA</span>
+            </div>
+
+            <div className="mt-6 inline-flex max-w-4xl items-center justify-center border px-4 py-3 sm:px-6" style={{ borderColor: isDark ? 'rgba(200,161,90,0.52)' : 'rgba(13,92,99,0.42)', background: isDark ? 'linear-gradient(180deg, rgba(200,161,90,0.14), rgba(10,10,12,0.72))' : 'linear-gradient(180deg, rgba(13,92,99,0.10), rgba(255,255,255,0.78))', animation: `ir-role ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }}>
+              <p className="font-telemetry text-[10px] font-semibold uppercase tracking-[0.24em] leading-relaxed sm:text-xs md:text-[13px]" style={{ color: isDark ? '#f3e7c8' : '#0b4f56' }}>
+                <span style={{ color: gold }}>FULL-STACK &amp; APPLIED AI ARCHITECT</span>
+                <span style={{ opacity: 0.45, margin: '0 0.65em' }}>•</span>
+                <span>3D SYSTEMS</span>
+                <span style={{ opacity: 0.45, margin: '0 0.65em' }}>•</span>
+                <span style={{ color: isDark ? '#eceae6' : '#111117' }}>RELENTLESS EXECUTION</span>
+              </p>
+            </div>
+
+            <p className="mt-4 font-telemetry text-[9px] uppercase tracking-[0.28em]" style={{ color: sub, animation: `ir-sub ${REEL_MS}ms ${EASE} 0ms both`, willChange: 'transform, opacity' }}>
+              {ROLES[2]} · TAP / KEY TO SKIP
+            </p>
+          </div>
+
+          {/* corner telemetry (static) */}
+          <div className="pointer-events-none absolute left-6 top-6 font-telemetry text-[10px] uppercase tracking-[0.35em]" style={{ color: gold }}>
             <span style={{ opacity: 0.9 }}>●</span> DARK APEX
           </div>
-          <div className="pointer-events-none absolute right-6 top-6 font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: isDark ? 'rgba(236,234,230,0.55)' : 'rgba(17,17,23,0.55)' }}>
-            BUILDING A BETTER WORLD
-          </div>
-          <div className="pointer-events-none absolute bottom-6 left-6 font-telemetry text-[10px] uppercase tracking-[0.25em]" style={{ color: isDark ? 'rgba(236,234,230,0.45)' : 'rgba(17,17,23,0.45)' }}>
-            VIT-AP · IIT-B E-SUMMIT TOP 8
-          </div>
-          <div className="pointer-events-none absolute bottom-6 right-6 font-telemetry text-[10px] uppercase tracking-[0.25em]" style={{ color: isDark ? 'rgba(236,234,230,0.45)' : 'rgba(17,17,23,0.45)' }}>
-            TAP / KEY TO SKIP
-          </div>
-
-          {/* Central emblem (clean geometric diamond, NO stray letter, NO bars) */}
-          <div className="relative z-10 flex flex-col items-center px-6 text-center">
-            <div className="relative mb-8 flex items-center justify-center" style={{ width: 'min(42vw, 260px)', height: 'min(42vw, 260px)', animation: `introCore 0.7s ${EASE} both`, willChange: 'transform, opacity' }}>
-              <div className="absolute inset-0 rotate-45 border" style={{ borderColor: accent, background: isDark ? 'linear-gradient(145deg, rgba(24,24,30,0.96), rgba(8,8,10,0.98))' : 'linear-gradient(145deg, rgba(255,255,255,0.92), rgba(230,250,245,0.95))' }} />
-              <div className="absolute inset-[14%] rotate-45 border" style={{ borderColor: isDark ? 'rgba(236,234,230,0.22)' : 'rgba(13,92,99,0.25)' }} />
-              <div className="absolute inset-[28%] rotate-45 border" style={{ borderColor: isDark ? 'rgba(200,161,90,0.35)' : 'rgba(13,92,99,0.35)' }} />
-              <div className="absolute inset-[20%] overflow-hidden rotate-45">
-                <div className="absolute inset-0" style={{ background: isDark ? 'linear-gradient(135deg, rgba(255,255,255,0.10) 0%, transparent 35%, transparent 65%, rgba(200,161,90,0.14) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.75) 0%, transparent 35%, transparent 65%, rgba(13,92,99,0.10) 100%)' }} />
-              </div>
-              <div className="absolute h-[72%] w-px" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)`, opacity: 0.8 }} />
-              <div className="absolute w-[72%] h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)`, opacity: 0.8 }} />
-              <div className="absolute" style={{ width: 16, height: 16, backgroundColor: accent, animation: 'introDot 1.4s ease-in-out infinite', willChange: 'transform, opacity' }} />
-            </div>
-
-            {/* Staged copy: all frames rendered, CSS-driven (no React state ticks). Frame 1 visible at 0ms. */}
-            <div className="relative min-h-[190px] w-full max-w-4xl sm:min-h-[220px]">
-              {STAGES.map((s, i) => (
-                <div
-                  key={s.kicker}
-                  className="absolute inset-0 flex flex-col items-center"
-                  style={{
-                    opacity: i === 0 ? 1 : 0,
-                    animation: `introStage${i} ${REEL_MS}ms ${EASE} 0ms both`,
-                    willChange: 'transform, opacity',
-                  }}
-                >
-                  <p className="mb-4 font-telemetry text-[11px] uppercase tracking-[0.5em] sm:text-xs" style={{ color: accent }}>
-                    {s.kicker}
-                  </p>
-                  <h1 className="max-w-5xl font-display text-5xl leading-[0.88] tracking-[0.04em] sm:text-7xl md:text-8xl" style={{ color: fg }}>
-                    {IDENTITY_NAME.latin}
-                  </h1>
-                  <p className="mt-5 max-w-2xl font-telemetry text-[11px] uppercase tracking-[0.22em] leading-relaxed sm:text-xs md:text-sm" style={{ color: isDark ? 'rgba(236,234,230,0.84)' : 'rgba(17,17,23,0.78)' }}>
-                    {s.sub}
-                  </p>
-                  <div className="mt-7 flex items-center gap-3 font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: isDark ? 'rgba(236,234,230,0.62)' : 'rgba(17,17,23,0.58)' }}>
-                    <span style={{ color: accent }}>TAMESH BHAVE</span>
-                    <span style={{ opacity: 0.45 }}>•</span>
-                    <span>BEST-IN-CLASS CRAFT</span>
-                    <span style={{ opacity: 0.45 }}>•</span>
-                    <span style={{ color: accent2 }}>RELENTLESS EXECUTION</span>
-                  </div>
-                  <p className="mt-4 font-telemetry text-[9px] uppercase tracking-[0.3em]" style={{ color: isDark ? 'rgba(236,234,230,0.35)' : 'rgba(17,17,23,0.35)' }}>{s.micro}</p>
-                </div>
-              ))}
-            </div>
+          <div className="pointer-events-none absolute right-6 top-6 font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: dim }}>
+            VIT-AP · AGE 21
           </div>
         </motion.div>
       )}

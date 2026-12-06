@@ -1,7 +1,8 @@
-import { motion, type TargetAndTransition } from 'framer-motion';
-import { useRef, type PointerEvent as ReactPointerEvent, useState } from 'react';
+﻿import { motion, type TargetAndTransition } from 'framer-motion';
+import { useMemo, useRef, type PointerEvent as ReactPointerEvent, useState } from 'react';
 import { readJSON, STORAGE_KEYS } from '../../lib/storage';
 import type { Quote } from '../../lib/types';
+import { useSheetTab } from '../../hooks/useSheetsDatabase';
 
 const AUTO_MS = 60;
 const LOOP = [0, '-50%'];
@@ -13,8 +14,23 @@ const FALLBACK_QUOTES: Quote[] = [
 ];
 
 function useQuotes(): Quote[] {
-  const stored = readJSON<Quote[]>(STORAGE_KEYS.quotes, []);
-  return stored.length > 0 ? stored : FALLBACK_QUOTES;
+  const { rows } = useSheetTab('Quotes_Ticker');
+  return useMemo(() => {
+    const fromSheet: Quote[] = (rows || [])
+      .filter((q) => q.quote && q.approved !== false)
+      .map((q, i) => ({
+        id: q.id || `sheet-q-${i}`,
+        author: q.author || 'Anonymous',
+        quote: q.quote,
+        createdAt: q.createdAt || new Date().toISOString(),
+        approved: q.approved !== false,
+        featured: q.featured,
+        source: 'sheet' as const,
+      }));
+    if (fromSheet.length > 0) return fromSheet;
+    const stored = readJSON<Quote[]>(STORAGE_KEYS.quotes, []);
+    return stored.length > 0 ? stored : FALLBACK_QUOTES;
+  }, [rows]);
 }
 
 /**
@@ -25,58 +41,101 @@ function useQuotes(): Quote[] {
 export default function QuoteTicker() {
   const quotes = useQuotes();
   const [dragX, setDragX] = useState<number | null>(null);
-  const dragging = useRef(false);
-  const startClientX = useRef(0);
-  const startValue = useRef(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
-  const target: TargetAndTransition = dragX !== null ? { x: dragX } : { x: LOOP };
-
-  const transition = {
-    duration: dragX !== null ? 0.3 : AUTO_MS,
-    repeat: dragX !== null ? 0 : Infinity,
-    ease: 'linear' as const,
+  const width = () => trackRef.current?.getBoundingClientRect().width ?? 0;
+  const normalize = (value: number) => {
+    const w = width();
+    if (!w) return 0;
+    const loop = w / 2;
+    return ((value % loop) + loop) % loop;
   };
 
+  const finishDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const node = trackRef.current;
+    if (!node) { setDragX(null); return; }
+    const rect = node.getBoundingClientRect();
+    const base = rect.left - (node.parentElement?.getBoundingClientRect().left ?? 0);
+    const current = base + e.clientX - (dragStart.current?.x ?? e.clientX);
+    dragStart.current = null;
+    setDragX(normalize(current));
+  };
+
+  const dragStart = useRef<{ x: number } | null>(null);
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    dragging.current = true;
-    startClientX.current = e.clientX;
-    startValue.current = 0;
+    const node = trackRef.current;
+    if (!node) return;
+    dragStart.current = { x: e.clientX };
+    const rect = node.getBoundingClientRect();
+    const base = rect.left - (node.parentElement?.getBoundingClientRect().left ?? 0);
+    setDragX(normalize(base));
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
-
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
-    setDragX(startValue.current - (e.clientX - startClientX.current));
+    if (dragX === null || !dragStart.current) return;
+    setDragX((prev) => normalize((prev ?? 0) + e.movementX));
   };
-
-  const endDrag = () => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    setDragX(null);
-  };
-
-  const tokens: string[] = [];
-  quotes.forEach((q) => {
-    tokens.push(q.quote);
-    tokens.push(`— ${q.author}`);
-  });
 
   return (
     <div
-      className="overflow-hidden border-y py-4"
-      style={{ borderColor: 'var(--border)' }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onPointerLeave={endDrag}
+      className="relative z-20 w-full overflow-hidden border-y backdrop-blur-md"
+      style={{
+        borderColor: 'var(--border)',
+        background: 'color-mix(in srgb, var(--bg-elev) 88%, transparent)',
+      }}
+      aria-label="Quote ticker"
     >
-      <motion.div animate={target} transition={transition} className="flex w-max gap-10 whitespace-nowrap will-change-transform">
-        {[...tokens, ...tokens].map((t, i) => (
-          <span key={`${t}-${i}`} className="font-display text-2xl">
-            {t}
-          </span>
-        ))}
-      </motion.div>
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <span
+          className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.35em] sm:inline"
+          style={{ color: 'var(--accent)' }}
+        >
+          SIGNAL FEED
+        </span>
+
+        <div className="min-w-0 flex-1 overflow-hidden py-2" style={{ touchAction: 'pan-y' }}>
+          <motion.div
+            ref={trackRef}
+            className="flex w-max cursor-grab items-center gap-8 whitespace-nowrap pr-8 active:cursor-grabbing"
+            animate={dragX === null ? { x: LOOP } : { x: dragX }}
+            transition={dragX === null ? { duration: AUTO_MS, ease: 'linear', repeat: Infinity } : { duration: 0 }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={() => { dragStart.current = null; setDragX(null); }}
+            style={{ willChange: 'transform' }}
+          >
+            {[...quotes, ...quotes].map((q, i) => (
+              <span
+                key={`${q.id}-${i}`}
+                className="inline-flex items-center gap-3 text-[11px] sm:text-xs"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block h-1 w-1 rounded-full"
+                  style={{ background: 'var(--accent)', boxShadow: '0 0 10px var(--glow)' }}
+                />
+                <span className="font-body italic" style={{ color: 'var(--text)' }}>
+                  “{q.quote}”
+                </span>
+                <span
+                  className="font-telemetry text-[9px] uppercase tracking-[0.2em]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  �?" {q.author}
+                </span>
+              </span>
+            ))}
+          </motion.div>
+        </div>
+
+        <span
+          className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.3em] md:inline"
+          style={{ color: 'var(--muted)' }}
+        >
+          DRAG / LIVE
+        </span>
+      </div>
     </div>
   );
 }
