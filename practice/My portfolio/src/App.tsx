@@ -57,6 +57,7 @@ export default function App() {
 function Shell() {
   const { theme } = useTheme();
   const [introDone, setIntroDone] = useState(false);
+  const [homeReady, setHomeReady] = useState(false);
   const [route, setRoute] = useState<Route>(() => (typeof window !== 'undefined' ? readRoute() : 'home'));
 
   useEffect(() => {
@@ -97,6 +98,24 @@ function Shell() {
     // Intro audio is triggered by the IntroReel on mount; skip is handled inside the reel (hard stop).
   }, [introDone, theme]);
 
+  // Defer heavy home mounts (3D/canvas alpha-key/GitHub fetch) until intro exits so the reel owns the frame budget.
+  useEffect(() => {
+    if (!introDone) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idleId: number | null = null;
+    let t: number | null = null;
+    const mount = () => setHomeReady(true);
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(mount, { timeout: 120 });
+    } else {
+      t = window.setTimeout(mount, 0);
+    }
+    return () => {
+      if (idleId !== null && typeof w.cancelIdleCallback === 'function') w.cancelIdleCallback(idleId);
+      if (t !== null) window.clearTimeout(t);
+    };
+  }, [introDone]);
+
   return (
     <>
       <JsonLd />
@@ -107,18 +126,24 @@ function Shell() {
         <TopNav route={route} onNavigate={onNavigate} />
 
         {route === 'home' ? (
-          <HeroStageProvider>
-            <main className="pt-24">
-              <QuoteTicker />
-              <Hero />
-              <WorkShowcase />
-              <Credentials />
-              <Bookshelf />
-              <SocialMatrix />
-              <ContactDesk />
-              <QuotesWall />
+          homeReady ? (
+            <HeroStageProvider>
+              <main className="pt-24">
+                <QuoteTicker />
+                <Hero />
+                <WorkShowcase />
+                <Credentials />
+                <Bookshelf />
+                <SocialMatrix />
+                <ContactDesk />
+                <QuotesWall />
+              </main>
+            </HeroStageProvider>
+          ) : (
+            <main className="pt-24" aria-busy="true" aria-label="Loading portfolio">
+              <div style={{ minHeight: '140vh', background: 'var(--bg)' }} />
             </main>
-          </HeroStageProvider>
+          )
         ) : route === 'sanctuary' ? (
           <main className="pt-20">
             <Sanctuary onBack={() => onNavigate('home', 'contact')} />
@@ -135,4 +160,3 @@ function Shell() {
     </>
   );
 }
-
