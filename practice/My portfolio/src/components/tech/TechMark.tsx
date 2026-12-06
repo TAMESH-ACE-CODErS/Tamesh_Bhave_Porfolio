@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+﻿import type { ReactNode } from 'react';
 import {
   siClaude,
   siCss3,
   siDjango,
+  siDocker,
   siFastapi,
   siFlask,
+  siFramer,
   siGithub,
   siHtml5,
   siJavascript,
@@ -17,19 +19,16 @@ import {
   siReact,
   siScikitlearn,
   siTailwindcss,
+  siThreedotjs,
   siTypescript,
   siVercel,
   siVite,
   type SimpleIcon,
 } from 'simple-icons';
 
-/**
- * Official Simple Icons brand paths (open source, CC0) give every technology
- * an unmistakable mark and brand color. Runtime-only marks without an official
- * Simple Icons entry are hand-drawn below.
- */
 const SIMPLE: Record<string, SimpleIcon> = {
   python: siPython,
+  ponytail: siPython,
   opencv: siOpencv,
   numpy: siNumpy,
   pandas: siPandas,
@@ -50,16 +49,15 @@ const SIMPLE: Record<string, SimpleIcon> = {
   vercel: siVercel,
   claude: siClaude,
   vite: siVite,
+  docker: siDocker,
+  threejs: siThreedotjs,
+  framermotion: siFramer,
 };
 
 const CUSTOM: Record<string, ReactNode> = {
-  // Official VS Code mark (with its contrasting ribbon detail).
   vscode: (
     <g>
-      <path
-        fill="#007ACC"
-        d="M23.15 2.587 18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352Zm-5.146 14.861L10.826 12l7.178-5.448Z"
-      />
+      <path fill="#007ACC" d="M23.15 2.587 18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352Zm-5.146 14.861L10.826 12l7.178-5.448Z" />
       <path fill="#1F9CF0" d="M18.004 12 10.826 6.552v10.896Z" />
     </g>
   ),
@@ -86,6 +84,28 @@ const CUSTOM: Record<string, ReactNode> = {
       <circle cx="12" cy="12" r="2.4" fill="#0B0B12" />
     </g>
   ),
+  playwright: (
+    <g>
+      <circle cx="12" cy="12" r="10" fill="#1D2D1F" />
+      <path d="M7 8.2c2.1-.9 4.2-.9 6.3 0 2.1-.9 4.2-.9 6.3 0l-1.1 7.6c-1.7.8-3.5.8-5.2 0-1.7.8-3.5.8-5.2 0L7 8.2Z" fill="#2EAD33" opacity="0.9" />
+      <path d="M9 10.2c1.4-.6 2.8-.6 4.2 0 1.4-.6 2.8-.6 4.2 0" stroke="#D8F5D8" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <path d="M10 12.3c.8.9 1.7 1.3 2.7 1.3s1.9-.4 2.7-1.3" stroke="#D8F5D8" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+    </g>
+  ),
+  webaudio: (
+    <g>
+      <circle cx="12" cy="12" r="10" fill="#0B2230" />
+      <path d="M5 12h2l1.5-4 3 8 2-6 1.5 2H19" stroke="#22D3EE" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="19" cy="12" r="1" fill="#22D3EE" />
+    </g>
+  ),
+  taste: (
+    <g>
+      <circle cx="12" cy="12" r="10" fill="#1A1410" />
+      <path d="M12 6 13.4 9.4 17 10.2 14.2 12.9 15 16.6 12 14.5 9 16.6 9.8 12.9 7 10.2 10.6 9.4 12 6Z" fill="#E6C37A" />
+      <circle cx="12" cy="11.5" r="5.8" stroke="#E6C37A" strokeOpacity="0.35" fill="none" />
+    </g>
+  ),
 };
 
 function isVeryDark(hex: string): boolean {
@@ -102,33 +122,16 @@ export function TechMark({ id, size = 26 }: { id: string; size?: number }) {
   const icon = SIMPLE[id];
 
   if (icon) {
-    // GitHub / Vercel are near-black. Render their official silhouette in
-    // ivory on the dark badge instead of letting them disappear.
     const color = isVeryDark(icon.hex) ? '#eceae6' : `#${icon.hex}`;
-
     return (
-      <svg
-        viewBox="0 0 24 24"
-        width={size}
-        height={size}
-        role="img"
-        aria-label={icon.title}
-        style={{ color }}
-      >
+      <svg viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={icon.title} style={{ color }}>
         <path fill="currentColor" d={icon.path} />
       </svg>
     );
   }
 
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      role="img"
-      aria-label={id}
-      focusable="false"
-    >
+    <svg viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={id} focusable="false">
       {CUSTOM[id] ?? CUSTOM.opencode}
     </svg>
   );

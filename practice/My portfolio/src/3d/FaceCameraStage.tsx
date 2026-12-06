@@ -1,11 +1,11 @@
-﻿import { Component, Suspense, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+﻿import { Component, Suspense, useEffect, useMemo, useRef, type ErrorInfo, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme, type Theme } from '../theme/ThemeContext';
 import { cloneScene } from './cloneScene';
 
-export const LENS_PX = 120;
+export const LENS_PX = 62; // tight precision lens (~1.6cm)
 
 /** Height the face study is normalised to, in world units. */
 const FACE_HEIGHT = 2.45;
@@ -22,7 +22,7 @@ class FaceErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
     if (this.state.failed) {
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <p className="text-xs uppercase tracking-[0.2em] px-6 text-center" style={{ color: 'var(--muted)' }}>
+          <p className="px-6 text-center text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
             3D engine unavailable - fallback view engaged
           </p>
         </div>
@@ -65,7 +65,7 @@ function attachLensMask(material: THREE.Material, uniforms: LensUniforms) {
         `#include <dithering_fragment>
         if (uEnabled > 0.5) {
           float d = distance(gl_FragCoord.xy, uPointer);
-          float edge = max(2.0, uRadius * 0.12);
+          float edge = max(1.5, uRadius * 0.18);
           float mask = 1.0 - smoothstep(uRadius - edge, uRadius + edge, d);
           gl_FragColor.a *= mask;
           if (gl_FragColor.a < 0.01) discard;
@@ -91,13 +91,14 @@ function FaceRig({ theme }: { theme: Theme }) {
   const rotXRef = useRef(0);
   const rotZRef = useRef(0);
   const hoveredRef = useRef(false);
-  
+  const pointerRef = useRef(new THREE.Vector2(-9999, -9999));
+
   const { camera, gl } = useThree();
   const isLight = theme === 'light';
 
   const uniformsRef = useRef<LensUniforms>({
     uPointer: { value: new THREE.Vector2(-9999, -9999) },
-    uRadius: { value: 120 },
+    uRadius: { value: LENS_PX },
     uEnabled: { value: 0 },
   });
 
@@ -219,10 +220,11 @@ function FaceRig({ theme }: { theme: Theme }) {
     g.rotation.x = rotXRef.current;
     g.rotation.z = rotZRef.current;
 
-    // keep lens radius responsive to canvas size/dpr
+    // Zero-react hover path: pointer ref -> GPU uniform in frame loop.
     const dpr = gl.getPixelRatio();
-    uniformsRef.current.uRadius.value = 120 * dpr;
+    uniformsRef.current.uRadius.value = LENS_PX * dpr;
     uniformsRef.current.uEnabled.value = hoveredRef.current ? 1 : 0;
+    uniformsRef.current.uPointer.value.copy(pointerRef.current);
   });
 
   const updatePointer = (event: any) => {
@@ -232,7 +234,7 @@ function FaceRig({ theme }: { theme: Theme }) {
     if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
     const x = ((clientX - rect.left) / rect.width) * gl.domElement.width;
     const y = ((rect.height - (clientY - rect.top)) / rect.height) * gl.domElement.height;
-    uniformsRef.current.uPointer.value.set(x, y);
+    pointerRef.current.set(x, y);
   };
 
   return (
@@ -280,8 +282,8 @@ export function FaceCameraStage({
     <FaceErrorBoundary>
       <Canvas
         camera={{ position: [0, 0, 4.2], fov: 36 }}
-        gl={{ antialias: true, alpha: true }}
-        dpr={compact ? [1, 1.5] : [1, 2]}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        dpr={[1, 1.5]}
         frameloop={active ? 'always' : 'never'}
         style={{ touchAction: controls ? 'none' : 'pan-y', background: 'transparent' }}
       >
@@ -304,4 +306,3 @@ export function FaceCameraStage({
     </FaceErrorBoundary>
   );
 }
-

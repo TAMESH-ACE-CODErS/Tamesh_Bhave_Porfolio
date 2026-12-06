@@ -1,54 +1,64 @@
-import { useGitHub } from '../../hooks/useGitHub';
-import { GITHUB_FALLBACK } from '../../lib/fallbacks';
+﻿import { useGitHub } from '../../hooks/useGitHub';
 
 export default function GitHubPanel() {
-  const { loading, user, commits, repos } = useGitHub();
+  const { loading, user, commits, repos, source } = useGitHub();
 
-  if (loading || !user) {
-    return <div className="border-t py-8 text-sm" style={{ borderColor: 'var(--border)' }}>Loading GitHub telemetry…</div>;
+  if (loading && !user) {
+    return <div className="border-t py-8 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>Loading GitHub telemetry…</div>;
   }
+  if (!user) return null;
 
-  const fallback = !user || user.login === GITHUB_FALLBACK.user.login;
+  const label = source === 'live' ? 'Live GitHub telemetry' : source === 'cache' ? 'Cached GitHub telemetry (auto-refreshes)' : 'Fallback GitHub telemetry';
 
   return (
-    <div className="border-t py-8 space-y-6" style={{ borderColor: 'var(--border)' }}>
-      <div className="flex items-center gap-4">
-        <img src={user.avatar} alt={user.login} className="h-16 w-16 rounded-full" />
+    <div className="space-y-6 border-t py-8" style={{ borderColor: 'var(--border)' }}>
+      <div className="flex flex-wrap items-center gap-4">
+        <img src={user.avatar} alt={user.login} className="h-16 w-16 rounded-full border" style={{ borderColor: 'var(--border)' }} />
         <div>
-          <p className="font-display text-3xl" style={{ color: 'var(--accent)' }}>
-            {user.login}
-          </p>
+          <p className="font-display text-3xl" style={{ color: 'var(--accent)' }}>{user.login}</p>
           <p className="text-xs" style={{ color: 'var(--muted)' }}>
-            {fallback ? 'Cached fallback telemetry — live GitHub API unreachable' : 'Live GitHub telemetry'}
+            {label} · {user.publicRepos} public repos · {user.followers} followers
           </p>
         </div>
+        <a href={`https://github.com/${user.login}`} target="_blank" rel="noopener noreferrer" className="ml-auto rounded-full border px-3 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
+          Open GitHub ↗
+        </a>
       </div>
+
+      <div>
+        <h4 className="mb-3 text-xs uppercase tracking-[0.25em]" style={{ color: 'var(--muted)' }}>Contribution heatmap</h4>
+        <img
+          src={`https://ghchart.rshah.org/2dd4bf/${user.login}`}
+          alt={`${user.login} GitHub contribution heatmap`}
+          className="w-full max-w-3xl rounded-sm border p-2"
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          loading="lazy"
+        />
+      </div>
+
       {commits.length > 0 && (
         <div>
-          <h4 className="text-xs uppercase tracking-[0.25em] mb-3" style={{ color: 'var(--muted)' }}>
-            Recent Commits
-          </h4>
+          <h4 className="mb-3 text-xs uppercase tracking-[0.25em]" style={{ color: 'var(--muted)' }}>Recent commits</h4>
           <ul className="space-y-2">
-            {commits.map((c) => (
-              <li key={c.sha} className="flex justify-between text-xs" style={{ color: 'var(--text)' }}>
-                <span className="font-mono">{c.sha}</span>
-                <span>{c.message}</span>
-                <span style={{ color: 'var(--muted)' }}>{c.date}</span>
+            {commits.slice(0, 6).map((c) => (
+              <li key={`${c.repo}-${c.sha}-${c.date}`} className="flex flex-wrap items-baseline justify-between gap-3 text-xs" style={{ color: 'var(--text)' }}>
+                <span className="font-mono" style={{ color: 'var(--accent)' }}>{c.sha}</span>
+                <span className="min-w-0 flex-1">{c.message}</span>
+                <span style={{ color: 'var(--muted)' }}>{c.repo} · {c.date}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
+
       {repos.length > 0 && (
         <div>
-          <h4 className="text-xs uppercase tracking-[0.25em] mb-3" style={{ color: 'var(--muted)' }}>
-            Public Repos
-          </h4>
+          <h4 className="mb-3 text-xs uppercase tracking-[0.25em]" style={{ color: 'var(--muted)' }}>Recent public repos</h4>
           <div className="flex flex-wrap gap-2">
             {repos.map((r) => (
-              <span key={r.name} className="px-3 py-1.5 rounded-full border text-xs" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
-                {r.name} · {r.language} · {r.stars}★
-              </span>
+              <a key={r.name} href={r.url} target="_blank" rel="noopener noreferrer" className="rounded-full border px-3 py-1.5 text-xs transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}>
+                {r.name} <span style={{ color: 'var(--muted)' }}>· {r.language} · ★ {r.stars}</span>
+              </a>
             ))}
           </div>
         </div>
