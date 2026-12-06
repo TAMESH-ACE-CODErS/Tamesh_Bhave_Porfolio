@@ -164,13 +164,13 @@ export default function Credentials() {
                       type="button"
                       tabIndex={copy === 1 ? -1 : undefined}
                       onClick={() => handleOpen(cert.id)}
-                      whileHover={{ y: -5 }}
-                      className="w-72 shrink-0 select-none border p-4 text-left"
+                      whileHover={{ y: -5, scale: 1.01 }}
+                      className="group w-72 shrink-0 select-none border p-4 text-left transition-colors duration-300 hover:border-[var(--accent)]"
                       style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
                       aria-label={`${cert.title} — open certificate`}
                     >
                       <div className="relative h-40 overflow-hidden border" style={{ borderColor: 'var(--border)', background: 'var(--bg-elev)' }}>
-                        <img src={cert.src} alt={cert.title} loading="lazy" draggable={false} className="h-full w-full object-cover" />
+                        <img src={cert.src} alt={cert.title} loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                         <span
                           className="absolute left-2 top-2 rounded-full border px-2 py-0.5 font-telemetry text-[8px] uppercase tracking-[0.16em] backdrop-blur-sm"
                           style={{ borderColor: 'var(--border)', background: 'var(--nav-bg)', color: 'var(--accent)' }}

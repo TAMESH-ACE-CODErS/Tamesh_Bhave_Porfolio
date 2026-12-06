@@ -47,8 +47,8 @@ export default function ResumeViewer({ open, onClose }: { open: boolean; onClose
           </div>
         ) : (
           <iframe
-            src={RESUME_PUBLIC_PATH}
-            title="Tamesh Bhave resume PDF"
+            src={`${RESUME_PUBLIC_PATH}#view=FitH`}
+            title="Tamesh Bhave resume PDF — live view with embedded links"
             className="w-full h-[68vh] rounded-xl border"
             style={{ background: '#fff', borderColor: 'var(--border)' }}
             onError={() => setPdfError(true)}
@@ -73,8 +73,9 @@ export default function ResumeViewer({ open, onClose }: { open: boolean; onClose
         <a
           href={RESUME_PUBLIC_PATH}
           download="Tamesh-Bhave-Resume.pdf"
-          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
-          style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
+          type="application/pdf"
+          className="inline-block rounded-full px-5 py-3 text-xs uppercase tracking-[0.2em] transition-transform hover:-translate-y-0.5 hover:opacity-90"
+          style={{ background: 'var(--accent)', border: '1px solid var(--accent)', color: 'var(--bg)' }}
         >
           Download PDF
         </a>
@@ -82,7 +83,7 @@ export default function ResumeViewer({ open, onClose }: { open: boolean; onClose
           href={RESUME_PUBLIC_PATH}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
+          className="inline-block rounded-full border px-5 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
           Open in new tab ↗
@@ -90,7 +91,7 @@ export default function ResumeViewer({ open, onClose }: { open: boolean; onClose
         <a
           href={RESUME_IMAGE_PUBLIC_PATH}
           download="Tamesh-Bhave-Resume.jpg"
-          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
+          className="inline-block rounded-full border px-5 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
           Download image

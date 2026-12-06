@@ -46,10 +46,11 @@ export default function TechStackDock() {
                 }}
               >
                 <span
-                  className="grid h-11 w-11 place-items-center border transition-colors"
+                  className="grid h-11 w-11 place-items-center border transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
                   style={{
                     borderColor: selected ? t.color : 'var(--border)',
                     background: 'var(--badge-bg)',
+                    boxShadow: selected ? `0 0 18px ${t.color}33` : undefined,
                   }}
                 >
                   <TechMark id={t.id} size={26} />

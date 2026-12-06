@@ -1,23 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DARK APEX — silver onyx diamond">
   <defs>
-    <linearGradient id="apex-gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e6c98c" />
-      <stop offset="55%" stop-color="#c8a15a" />
-      <stop offset="100%" stop-color="#96702f" />
+    <linearGradient id="onyx-core" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#1a1a24" />
+      <stop offset="52%" stop-color="#08080d" />
+      <stop offset="100%" stop-color="#14141c" />
     </linearGradient>
-    <linearGradient id="apex-silver" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="silver-edge" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#f4f2ec" />
-      <stop offset="100%" stop-color="#b9b5aa" />
+      <stop offset="45%" stop-color="#c9c6bd" />
+      <stop offset="100%" stop-color="#8f8c84" />
     </linearGradient>
   </defs>
 
-  <rect width="64" height="64" rx="14" fill="#08080d" />
-  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#c9c6bd" stroke-opacity="0.22" />
-
-  <!-- Apex monogram: silver shell, gold facet, onyx crossbar. -->
-  <path d="M32 10 51.5 52H12.5Z" fill="#0f0f16" stroke="url(#apex-silver)" stroke-width="2" stroke-linejoin="round" />
-  <path d="M32 20 44.5 46H19.5Z" fill="url(#apex-gold)" />
-  <path d="M21.5 40.5H42.5" stroke="#08080d" stroke-width="3.6" />
-  <path d="M12.5 52H51.5" stroke="#c8a15a" stroke-width="1.4" stroke-linecap="round" />
-  <circle cx="32" cy="9.4" r="2.2" fill="#f4f2ec" />
+  <!-- 5.5mm-proportioned square rotated 45° into a diamond. -->
+  <g transform="rotate(45 32 32)">
+    <rect x="15.2" y="15.2" width="33.6" height="33.6" rx="1.2" fill="url(#onyx-core)" stroke="url(#silver-edge)" stroke-width="2.4" />
+    <rect x="20.4" y="20.4" width="23.2" height="23.2" rx="0.6" fill="none" stroke="#c9c6bd" stroke-opacity="0.32" stroke-width="0.9" />
+    <path d="M32 24.5 39.5 39.5h-15Z" fill="#050507" stroke="#c9c6bd" stroke-opacity="0.55" stroke-width="0.9" stroke-linejoin="round" />
+  </g>
 </svg>

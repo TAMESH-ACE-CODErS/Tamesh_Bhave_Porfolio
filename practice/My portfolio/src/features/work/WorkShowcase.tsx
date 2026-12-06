@@ -12,13 +12,12 @@ function ProjectCard({ project }: { project: Project }) {
       href={project.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col gap-3 border-t py-6"
-      style={{ borderColor: 'var(--border)' }}
+      className="group -mx-3 flex flex-col gap-3 rounded-sm border-t border-[color:var(--border)] px-3 py-6 transition-colors duration-300 hover:border-[color:var(--accent)] hover:bg-[var(--surface)]"
       whileHover={{ y: -6 }}
       whileTap={{ scale: 0.98 }}
     >
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-display text-2xl" style={{ color: 'var(--accent)' }}>
+        <h3 className="font-display text-2xl transition-colors duration-300 group-hover:text-[var(--accent)]" style={{ color: 'var(--text)' }}>
           {project.name}
         </h3>
         <span className="text-xs" style={{ color: 'var(--muted)' }}>
@@ -28,8 +27,8 @@ function ProjectCard({ project }: { project: Project }) {
       <p className="text-sm" style={{ color: 'var(--muted)' }}>
         {project.description}
       </p>
-      <span className="mt-2 text-xs uppercase tracking-[0.25em]" style={{ color: 'var(--text)' }}>
-        Launch site ↗
+      <span className="mt-2 inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] transition-all duration-300 group-hover:gap-3" style={{ color: 'var(--accent)' }}>
+        Launch site <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
       </span>
     </motion.a>
   );
@@ -50,8 +49,8 @@ export default function WorkShowcase() {
         <button
           type="button"
           onClick={() => setResumeOpen(true)}
-          className="px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
-          style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
+          className="rounded-full px-5 py-3 text-xs uppercase tracking-[0.2em] transition-transform hover:-translate-y-0.5 hover:opacity-90"
+          style={{ background: 'var(--accent)', border: '1px solid var(--accent)', color: 'var(--bg)' }}
         >
           View / Download Resume
         </button>

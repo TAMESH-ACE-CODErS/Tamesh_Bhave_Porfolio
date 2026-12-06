@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
+import { ThemeReel } from './components/reels/ThemeReel';
 import TopNav from './components/layout/TopNav';
 import { Footer } from './components/layout/Footer';
+import SocialDock from './components/layout/SocialDock';
 import Hero from './components/hero/Hero';
+import HeroCompanion from './components/hero/HeroCompanion';
 import WorkShowcase from './features/work/WorkShowcase';
 import Credentials from './features/credentials/Credentials';
 import Bookshelf from './features/bookshelf/Bookshelf';
@@ -70,6 +73,9 @@ function Shell() {
         <QuotesWall />
       </main>
       <Footer />
+      <SocialDock />
+      <HeroCompanion />
+      <ThemeReel />
       <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
     </div>
   );

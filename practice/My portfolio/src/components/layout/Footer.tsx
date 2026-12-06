@@ -12,7 +12,7 @@ const SECTIONS = [
 export function Footer() {
   return (
     <footer className="border-t" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
-      <div className="mx-auto max-w-7xl px-6 py-16">
+      <div className="mx-auto max-w-7xl px-6 pt-16 pb-28">
         <div className="flex flex-wrap items-start justify-between gap-10">
           <div className="min-w-0 max-w-xl">
             <p className="font-display text-3xl" style={{ color: 'var(--accent)' }}>

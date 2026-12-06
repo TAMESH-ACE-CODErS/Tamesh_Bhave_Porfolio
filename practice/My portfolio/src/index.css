@@ -23,30 +23,32 @@
   --cobalt: #8fa6c4;
   --badge-bg: linear-gradient(145deg, #15151f 0%, #08080d 100%);
   --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  --shine: rgba(255, 255, 255, 0.38);
 }
 
 [data-theme='light'] {
-  /* CONQUEROR: Imperial ivory, obsidian ink, antique gold, cobalt rule. */
-  --bg: #f7f3ea;
-  --bg-elev: #fffdfa;
-  --surface: rgba(20, 26, 36, 0.035);
-  --border: rgba(20, 26, 36, 0.16);
-  --text: #141a24;
-  --muted: #4f5b6d;
-  --accent: #9a6a1f;
-  --accent-soft: rgba(154, 106, 31, 0.11);
-  --card: #fffdf8;
-  --nav-bg: rgba(247, 243, 234, 0.86);
-  --beam: rgba(31, 58, 138, 0.18);
-  --overlay: rgba(20, 26, 36, 0.42);
-  --silver: #5f6b7d;
-  --silver-dim: rgba(20, 26, 36, 0.2);
-  --onyx: #ece6d8;
-  --ink: #141a24;
-  --metal: #5f6b7d;
-  --cobalt: #1f3a8a;
-  --badge-bg: linear-gradient(145deg, #fffdf8 0%, #ece6d8 100%);
-  --shadow: 0 16px 40px rgba(20, 26, 36, 0.08);
+  /* CONQUEROR: editorial ivory paper, obsidian ink, ROYAL PURPLE accents. */
+  --bg: #faf9f6;
+  --bg-elev: #ffffff;
+  --surface: rgba(17, 17, 23, 0.03);
+  --border: rgba(17, 17, 23, 0.12);
+  --text: #111117;
+  --muted: #555562;
+  --accent: #6d28d9;
+  --accent-soft: rgba(109, 40, 217, 0.09);
+  --card: #ffffff;
+  --nav-bg: rgba(250, 249, 246, 0.82);
+  --beam: rgba(109, 40, 217, 0.16);
+  --overlay: rgba(17, 17, 23, 0.38);
+  --silver: #6b7280;
+  --silver-dim: rgba(17, 17, 23, 0.16);
+  --onyx: #efece5;
+  --ink: #111117;
+  --metal: #6b7280;
+  --cobalt: #7c3aed;
+  --badge-bg: linear-gradient(145deg, #ffffff 0%, #f1ede4 100%);
+  --shadow: 0 18px 44px rgba(17, 17, 23, 0.08);
+  --shine: rgba(109, 40, 217, 0.18);
 }
 
 @layer base {
@@ -58,20 +60,26 @@
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
   }
+  [data-theme='light'] body {
+    /* Faint ledger grid — craft, not noise. */
+    background-image: radial-gradient(rgba(17, 17, 23, 0.045) 0.5px, transparent 0.5px);
+    background-size: 18px 18px;
+    background-attachment: fixed;
+  }
   ::selection { background: var(--accent); color: var(--bg); }
 }
 
 @layer base {
   [data-theme='light'] input,
   [data-theme='light'] textarea {
-    background-color: #fffdfa;
-    color: #141a24;
-    border-color: rgba(20, 26, 36, 0.18) !important;
+    background-color: #ffffff;
+    color: #111117;
+    border-color: rgba(17, 17, 23, 0.16) !important;
   }
   [data-theme='light'] input::placeholder,
-  [data-theme='light'] textarea::placeholder { color: #7a8596; }
+  [data-theme='light'] textarea::placeholder { color: #80808d; }
   [data-theme='light'] select,
-  [data-theme='light'] option { background-color: #fffdfa; color: #141a24; }
+  [data-theme='light'] option { background-color: #ffffff; color: #111117; }
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -79,6 +87,30 @@
 
 @keyframes reel-scan { 0% { transform: translateY(-20%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(120%); opacity: 0; } }
 .animate-reel-scan { animation: reel-scan 2.6s ease-in-out infinite; }
+
+/* Recurring shine wave across the bottom social dock. */
+@keyframes social-shine {
+  0% { transform: translateX(-180%) skewX(-18deg); opacity: 0; }
+  8% { opacity: 1; }
+  38% { transform: translateX(760%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(760%) skewX(-18deg); opacity: 0; }
+}
+
+.social-dock { background: var(--nav-bg); border-color: var(--border); box-shadow: var(--shadow); scrollbar-width: none; }
+.social-dock::-webkit-scrollbar { display: none; }
+.social-dock-shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 18%;
+  background: linear-gradient(100deg, transparent 0%, var(--shine) 45%, rgba(255,255,255,0.5) 50%, var(--shine) 55%, transparent 100%);
+  filter: blur(4px);
+  pointer-events: none;
+  animation: social-shine 5.8s ease-in-out infinite;
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @layer utilities {
   /* Editorial primitives — hairlines instead of boxed cards. */
@@ -88,5 +120,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-marquee, .animate-reel-scan { animation: none; }
+  .animate-marquee, .animate-reel-scan, .social-dock-shine { animation: none; }
 }

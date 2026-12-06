@@ -16,6 +16,7 @@ class AudioEngine {
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private reel: ReelHandle | null = null;
+  private transition: ReelHandle | null = null;
   private pendingTheme: ReelTheme | null = null;
   private unlockBound = false;
 
@@ -317,13 +318,16 @@ class AudioEngine {
       void ctx.resume().then(() => this.playThemeTransition(theme)).catch(() => undefined);
       return;
     }
+    this.stopTransitionSources();
     const now = ctx.currentTime;
     const master = this.master;
+    const sources: AudioScheduledSourceNode[] = [];
+    const track = <T extends AudioScheduledSourceNode>(node: T) => this.track(sources, node);
 
     if (theme === 'dark') {
       const DUR = 3.4;
       // Fundamental sub-bass sweep, sustained above audibility for > 3s.
-      const sub = ctx.createOscillator();
+      const sub = track(ctx.createOscillator());
       sub.type = 'sine';
       sub.frequency.setValueAtTime(68, now);
       sub.frequency.exponentialRampToValueAtTime(38, now + 1.6);
@@ -338,7 +342,7 @@ class AudioEngine {
       sub.start(now); sub.stop(now + DUR + 0.05);
 
       // Octave body, one octave up, kept quiet so it reads as weight not tone.
-      const body = ctx.createOscillator();
+      const body = track(ctx.createOscillator());
       body.type = 'triangle';
       body.frequency.setValueAtTime(110, now);
       body.frequency.exponentialRampToValueAtTime(55, now + DUR);
@@ -351,7 +355,7 @@ class AudioEngine {
 
       // Dark air under 70Hz for the full transition.
       if (this.noiseBuffer) {
-        const noise = ctx.createBufferSource();
+        const noise = track(ctx.createBufferSource());
         noise.buffer = this.noiseBuffer; noise.loop = true;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 70;
         const ng = ctx.createGain();
@@ -373,7 +377,7 @@ class AudioEngine {
           { ratio: 5.4, gain: 0.018 },
         ];
         partials.forEach(({ ratio, gain }) => {
-          const osc = ctx.createOscillator();
+          const osc = track(ctx.createOscillator());
           osc.type = 'sine';
           osc.frequency.value = freq * ratio;
           const g = ctx.createGain();
@@ -385,6 +389,29 @@ class AudioEngine {
         });
       });
     }
+
+    this.transition = {
+      stop: () => {
+        sources.forEach((source) => {
+          try { source.stop(); } catch { /* noop */ }
+          try { source.disconnect(); } catch { /* noop */ }
+        });
+      },
+    };
+  }
+
+  private stopTransitionSources(): void {
+    if (!this.transition) return;
+    try {
+      this.transition.stop();
+    } catch {
+      /* noop */
+    }
+    this.transition = null;
+  }
+
+  stopTransition(): void {
+    this.stopTransitionSources();
   }
 
   /** Backwards-compatible alias. */

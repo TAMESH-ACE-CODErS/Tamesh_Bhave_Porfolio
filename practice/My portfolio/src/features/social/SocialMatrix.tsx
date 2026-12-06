@@ -25,12 +25,12 @@ function SocialRow({ social }: { social: Social }) {
       className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-t py-4 transition-colors last:border-b hover:bg-[var(--surface)] sm:gap-5 sm:px-3"
       style={{ borderColor: 'var(--border)' }}
     >
-      <span className="grid h-11 w-11 place-items-center border" style={{ borderColor: 'var(--border)', background: 'var(--badge-bg)' }}>
+      <span className="grid h-11 w-11 place-items-center border transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" style={{ borderColor: 'var(--border)', background: 'var(--badge-bg)' }}>
         <SocialMark id={social.id} size={20} />
       </span>
       <span className="min-w-0">
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="font-display text-xl leading-none" style={{ color: 'var(--text)' }}>{social.name}</span>
+          <span className="font-display text-xl leading-none transition-colors duration-300 group-hover:text-[var(--accent)]" style={{ color: 'var(--text)' }}>{social.name}</span>
           <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{social.category}</span>
         </span>
         <span className="mt-1 block truncate text-xs" style={{ color: 'var(--muted)' }}>

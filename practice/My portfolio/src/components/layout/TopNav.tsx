@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
-import { audioEngine } from '../../audio/AudioEngine';
 
 const LINKS = [
   { id: 'hero', href: '#hero', label: 'Apex', code: '00' },
@@ -78,13 +77,10 @@ export default function TopNav() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              const next = theme === 'dark' ? 'light' : 'dark';
-              audioEngine.playThemeTransition(next);
-              toggleTheme();
-            }}
-            aria-label="Toggle color theme"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to ivory light theme' : 'Switch to DARK APEX theme'}
+            title={theme === 'dark' ? 'Light theme · chimes' : 'Dark theme · sub-bass'}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm transition-transform hover:scale-105 active:scale-95"
             style={{ background: 'var(--card)', borderColor: 'var(--border)', color: 'var(--accent)' }}
           >
             <motion.span

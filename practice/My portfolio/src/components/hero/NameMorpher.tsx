@@ -2,14 +2,26 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IDENTITY_NAME } from '../../data/identity';
 
-const CYCLE = [
-  { id: 'english', text: IDENTITY_NAME.latin },
-  { id: 'devanagari', text: IDENTITY_NAME.devanagari },
-  { id: 'greek', text: IDENTITY_NAME.greek },
-  { id: 'english-2', text: IDENTITY_NAME.latin },
-  { id: 'marathi', text: IDENTITY_NAME.marathi },
-  { id: 'english-3', text: IDENTITY_NAME.latin },
+interface NameCycleEntry {
+  id: string;
+  text: string;
+  /** Pet name (Samadhnya) rendered in the same script as the main name. */
+  pet: string;
+  devanagari?: boolean;
+  greek?: boolean;
+}
+
+const CYCLE: NameCycleEntry[] = [
+  { id: 'english-1', text: IDENTITY_NAME.latin, pet: IDENTITY_NAME.petLatinShort },
+  { id: 'devanagari-1', text: IDENTITY_NAME.devanagari, pet: IDENTITY_NAME.petDevanagariShort, devanagari: true },
+  { id: 'greek-1', text: IDENTITY_NAME.greek, pet: IDENTITY_NAME.petGreek, greek: true },
+  { id: 'english-2', text: IDENTITY_NAME.latin, pet: IDENTITY_NAME.petLatinAlt },
+  { id: 'marathi-1', text: IDENTITY_NAME.marathi, pet: IDENTITY_NAME.petDevanagariAlt, devanagari: true },
+  { id: 'english-3', text: IDENTITY_NAME.latin, pet: IDENTITY_NAME.petLatinShort },
 ];
+
+const DEVANAGARI_STACK = '"Noto Sans Devanagari", "Mukta", sans-serif';
+const GREEK_STACK = '"Times New Roman", "Noto Serif", serif';
 
 export default function NameMorpher() {
   const [index, setIndex] = useState(0);
@@ -30,28 +42,33 @@ export default function NameMorpher() {
   }, []);
 
   const entry = CYCLE[index];
+  const scriptStyle = entry.devanagari ? { fontFamily: DEVANAGARI_STACK } : entry.greek ? { fontFamily: GREEK_STACK } : undefined;
 
   return (
     <div>
-      <h1 className="font-display font-bold leading-[0.95] tracking-tight text-[clamp(2.5rem,4.8vw,4.8rem)]">
+      <div className="relative min-h-[clamp(2.6rem,5vw,5rem)]">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span
+          <motion.div
             key={entry.id}
             initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: -24, filter: 'blur(6px)' }}
             transition={{ duration: 0.7, ease: 'easeOut' }}
-            style={entry.id.includes('devanagari') || entry.id.includes('marathi') ? { fontFamily: '"Noto Sans Devanagari", "Mukta", sans-serif' } : undefined}
           >
-            {entry.text}
-          </motion.span>
+            <h1
+              className="font-display font-bold leading-[0.95] tracking-tight text-[clamp(2.5rem,4.8vw,4.8rem)]"
+              style={scriptStyle}
+            >
+              {entry.text}
+            </h1>
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-2 font-telemetry text-[10px] uppercase tracking-[0.24em]" style={{ color: 'var(--muted)' }}>
+              <span style={{ color: 'var(--accent)', ...scriptStyle }}>{entry.pet}</span>
+              <span aria-hidden style={{ color: 'var(--silver-dim)' }}>•</span>
+              <span>Samadhnya</span>
+            </p>
+          </motion.div>
         </AnimatePresence>
-      </h1>
-      <p className="mt-3 font-telemetry text-[10px] uppercase tracking-[0.24em]" style={{ color: 'var(--muted)' }}>
-        <span className="font-devanagari" style={{ color: 'var(--accent)', fontFamily: '"Noto Sans Devanagari", sans-serif' }}>{IDENTITY_NAME.petDevanagari}</span>
-        <span className="mx-2" style={{ color: 'var(--silver-dim)' }}>•</span>
-        <span>{IDENTITY_NAME.petLatin}</span>
-      </p>
+      </div>
     </div>
   );
 }

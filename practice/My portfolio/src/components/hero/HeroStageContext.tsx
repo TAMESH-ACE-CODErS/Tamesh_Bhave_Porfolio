@@ -1,23 +1,29 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-export type ModelMode = 'face' | 'body';
+export type ModelMode = 'photo' | 'face' | 'body';
+
+const CYCLE: ModelMode[] = ['photo', 'face', 'body'];
 
 interface HeroStageValue {
   mode: ModelMode;
-  /** Tapping the portrait image is the ONLY way to switch Face <-> Body. */
+  /** Tapping the fixed portrait is the ONLY way to cycle Photo -> Face -> Body. */
   toggleMode: () => void;
   setMode: (mode: ModelMode) => void;
 }
 
 const HeroStageContext = createContext<HeroStageValue>({
-  mode: 'face',
+  mode: 'photo',
   toggleMode: () => undefined,
   setMode: () => undefined,
 });
 
 export function HeroStageProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ModelMode>('face');
-  const toggleMode = useCallback(() => setMode((m) => (m === 'face' ? 'body' : 'face')), []);
+  // The fixed first-frame portrait is the entry state; the 3D study only
+  // takes over after the user deliberately toggles.
+  const [mode, setMode] = useState<ModelMode>('photo');
+  const toggleMode = useCallback(() => {
+    setMode((current) => CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length]);
+  }, []);
   const value = useMemo(() => ({ mode, toggleMode, setMode }), [mode, toggleMode]);
   return <HeroStageContext.Provider value={value}>{children}</HeroStageContext.Provider>;
 }

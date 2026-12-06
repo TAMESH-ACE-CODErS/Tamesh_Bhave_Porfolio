@@ -83,8 +83,8 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
   const ink = isDark ? '#eceae6' : '#141a24';
   const muted = isDark ? '#9a97a3' : '#4f5b6d';
   const silver = isDark ? '#c9c6bd' : '#5f6b7d';
-  const accent = isDark ? '#c8a15a' : '#9a6a1f';
-  const cobalt = isDark ? '#8fa6c4' : '#1f3a8a';
+  const accent = isDark ? '#c8a15a' : '#6d28d9';
+  const cobalt = isDark ? '#8fa6c4' : '#7c3aed';
   const copy = STAGES[stage];
   const title = copy.title;
   const fontFamily = FONT_STACKS[stage] ?? FONT_STACKS[0];
@@ -128,11 +128,11 @@ export function IntroReel({ theme, open, onDone }: IntroReelProps) {
               borderColor: silver,
               boxShadow: isDark
                 ? `0 0 0 1px rgba(201,198,189,0.18), 0 30px 90px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 18px rgba(0,0,0,0.22)`
-                : `0 0 0 1px rgba(20,26,36,0.14), 0 24px 70px rgba(20,26,36,0.14), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 18px rgba(154,106,31,0.04)`,
+                : `0 0 0 1px rgba(17,17,23,0.14), 0 24px 70px rgba(17,17,23,0.14), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 18px rgba(109,40,217,0.05)`,
             }}
           />
           <div className="absolute inset-[18px] border" style={{ borderColor: isDark ? 'rgba(201,198,189,0.18)' : 'rgba(20,26,36,0.14)' }} />
-          <div className="absolute inset-[34px] border" style={{ borderColor: isDark ? 'rgba(200,161,90,0.2)' : 'rgba(31,58,138,0.18)' }} />
+          <div className="absolute inset-[34px] border" style={{ borderColor: isDark ? 'rgba(200,161,90,0.2)' : 'rgba(109,40,217,0.2)' }} />
           {[
             'left-0 top-0 border-l-2 border-t-2',
             'right-0 top-0 border-r-2 border-t-2',
