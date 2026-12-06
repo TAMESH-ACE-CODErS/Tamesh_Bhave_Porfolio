@@ -79,23 +79,39 @@ export function BodyCameraStage({
   action = 'idle',
   compact = false,
   active = true,
+  enableZoom = true,
+  minDistance,
+  maxDistance,
 }: {
   action?: BodyAction;
   compact?: boolean;
   /** Pause the render loop while the canvas is offscreen. */
   active?: boolean;
+  enableZoom?: boolean;
+  minDistance?: number;
+  maxDistance?: number;
 }) {
+  const dist = compact ? 2.2 : 1.85;
   return (
     <Canvas
-      camera={{ position: [0, 0.2, compact ? 2.1 : 1.7], fov: 40 }}
-      gl={{ antialias: true }}
+      camera={{ position: [0, 0.2, dist], fov: 40 }}
+      gl={{ antialias: true, alpha: true }}
       dpr={[1, 2]}
       frameloop={active ? 'always' : 'never'}
-      style={{ touchAction: 'none' }}
+      style={{ touchAction: 'none', background: 'transparent' }}
     >
       <Suspense fallback={null}>
         <BodyRig action={action} />
-        <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={Math.PI / 3} maxPolarAngle={Math.PI / 1.7} />
+        <OrbitControls
+          enablePan={false}
+          enableZoom={enableZoom}
+          enableDamping
+          dampingFactor={0.08}
+          minDistance={minDistance ?? (compact ? 1.4 : 1.2)}
+          maxDistance={maxDistance ?? (compact ? 3.4 : 3.2)}
+          minPolarAngle={Math.PI / 3.2}
+          maxPolarAngle={Math.PI / 1.7}
+        />
       </Suspense>
     </Canvas>
   );

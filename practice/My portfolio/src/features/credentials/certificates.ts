@@ -7,39 +7,14 @@ export interface Certificate {
 }
 
 /**
- * Certificate vault.
- *
- * Both folders are unioned and auto-discovered, so dropping images into either
- * location is enough — no code edits required:
- *
- *   src/images/certificate , acknoledgement , offer , etc letters/   (legacy)
- *   src/assets/certificates/                                        (preferred)
+ * Certificate vault — single canonical folder, auto-discovered.
+ * Drop images into src/assets/certificates/ (clean slugs) to populate the ledger.
  */
-const legacy = import.meta.glob(
-  '/src/images/certificate , acknoledgement , offer , etc letters/*.{png,jpg,jpeg,webp,gif}',
-  { eager: true, query: '?url', import: 'default' },
-) as Record<string, string>;
-
-const vault = import.meta.glob('/src/assets/certificates/*.{png,jpg,jpeg,webp,gif}', {
+const MODULES = import.meta.glob('/src/assets/certificates/*.{png,jpg,jpeg,webp,gif}', {
   eager: true,
   query: '?url',
   import: 'default',
 }) as Record<string, string>;
-
-/**
- * Union the folders, prefer the new vault on filename collisions, and skip
- * non-credential images (a resume JPEG can live in the legacy folder).
- */
-const seen = new Set<string>();
-const MODULES: Record<string, string> = Object.fromEntries(
-  Object.entries({ ...legacy, ...vault }).filter(([path]) => {
-    const base = fileName(path).toLowerCase();
-    if (/(^|[-_ ])(resume|cv)([-_ .]|$)/.test(base)) return false;
-    if (seen.has(base)) return false;
-    seen.add(base);
-    return true;
-  }),
-);
 
 const MONTHS = [
   'January',

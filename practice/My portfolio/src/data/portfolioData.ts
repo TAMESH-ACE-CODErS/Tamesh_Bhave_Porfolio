@@ -55,47 +55,47 @@ export const PROJECTS: Project[] = [
   { id: 'aurel', name: 'Aurel — Ultra-Premium Cafe Demo', url: 'https://aurel-pink.vercel.app/', tagline: '3D model + immersive commerce', description: 'Immersive ultra-premium cafe experience with real-time 3D presentation.', accent: '#e879a9' },
   { id: 'sacred-circle', name: 'Sacred Circle — Client Website', url: 'https://sacred-circle-six.vercel.app/', tagline: 'Client launch site', description: 'Production client website delivered end to end.', accent: '#8f7bd8' },
   { id: 'pulsegym', name: 'PulseGym — Fitness Demo Website', url: 'https://gym-demo-lilac-psi.vercel.app/', tagline: 'Fitness demo build', description: 'High-energy fitness studio demo with booking-style UI.', accent: '#5aa9e6' },
-  { id: 'shaanvi', name: 'Shaanvi Aanand Tiwari — Custom Portfolio', url: 'https://vercel.com/tas-projects-d88d4624/shaanvi-aanand-tiwari-portfolio', tagline: 'Collaboration', description: 'Custom creative portfolio collaboration.', accent: '#f0a35e' },
+  { id: 'shaanvi', name: 'Shaanvi Aanand Tiwari — Custom Portfolio', url: 'https://shaanvi-aanand-tiwari-portfolio.vercel.app', tagline: 'Collaboration', description: 'Custom creative portfolio collaboration.', accent: '#f0a35e' },
   { id: 'pratham', name: 'Pratham Telang — Portfolio Collaboration', url: 'https://prathamtelang-portfolio.vercel.app/', tagline: 'Collaboration', description: 'Technical collaboration on personal portfolio stack.', accent: '#57b57d' },
 ];
 
-export interface TechItem { label: string; href: string; }
+export interface TechItem { label: string; href: string; icon: string; }
 export interface TechGroup { group: string; items: TechItem[]; }
 
 export const TECH_GROUPS: TechGroup[] = [
   { group: 'Core & AI / CV', items: [
-    { label: 'Python', href: 'https://www.python.org/' },
-    { label: 'OpenCV', href: 'https://opencv.org/' },
-    { label: 'NumPy', href: 'https://numpy.org/' },
-    { label: 'Pandas', href: 'https://pandas.pydata.org/' },
-    { label: 'Scikit-Learn', href: 'https://scikit-learn.org/' },
-    { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/' },
-    { label: 'Django', href: 'https://www.djangoproject.com/' },
-    { label: 'Flask (upcoming)', href: 'https://flask.palletsprojects.com/' },
+    { label: 'Python', href: 'https://www.python.org/', icon: 'python' },
+    { label: 'OpenCV', href: 'https://opencv.org/', icon: 'opencv' },
+    { label: 'NumPy', href: 'https://numpy.org/', icon: 'numpy' },
+    { label: 'Pandas', href: 'https://pandas.pydata.org/', icon: 'pandas' },
+    { label: 'Scikit-Learn', href: 'https://scikit-learn.org/', icon: 'sklearn' },
+    { label: 'FastAPI', href: 'https://fastapi.tiangolo.com/', icon: 'fastapi' },
+    { label: 'Django', href: 'https://www.djangoproject.com/', icon: 'django' },
+    { label: 'Flask (upcoming)', href: 'https://flask.palletsprojects.com/', icon: 'flask' },
   ]},
   { group: 'Web & Tooling', items: [
-    { label: 'React / MERN', href: 'https://react.dev/' },
-    { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
-    { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
-    { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/' },
-    { label: 'Git/GitHub', href: 'https://github.com/' },
-    { label: 'VS Code', href: 'https://code.visualstudio.com/' },
-    { label: 'Vercel', href: 'https://vercel.com/' },
-    { label: 'Claude CLI', href: 'https://claude.ai/' },
-    { label: 'OpenCode CLI', href: 'https://opencode.ai/' },
-    { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/' },
-    { label: 'Agent Skills Setup', href: 'https://agentskills.io/' },
-    { label: 'LeetCode (150+ DSA)', href: 'https://leetcode.com/u/Tamesh-1/' },
+    { label: 'React / MERN', href: 'https://react.dev/', icon: 'react' },
+    { label: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML', icon: 'html5' },
+    { label: 'CSS3', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS', icon: 'css3' },
+    { label: 'JavaScript / TypeScript', href: 'https://www.typescriptlang.org/', icon: 'javascript-typescript' },
+    { label: 'Git/GitHub', href: 'https://github.com/', icon: 'git' },
+    { label: 'VS Code', href: 'https://code.visualstudio.com/', icon: 'vscode' },
+    { label: 'Vercel', href: 'https://vercel.com/', icon: 'vercel' },
+    { label: 'Claude CLI', href: 'https://claude.ai/', icon: 'claude' },
+    { label: 'OpenCode CLI', href: 'https://opencode.ai/', icon: 'opencode' },
+    { label: '.mcp Setup', href: 'https://modelcontextprotocol.io/', icon: 'mcp' },
+    { label: 'Agent Skills Setup', href: 'https://agentskills.io/', icon: 'agentskills' },
+    { label: 'LeetCode (150+ DSA)', href: 'https://leetcode.com/u/Tamesh-1/', icon: 'leetcode' },
   ]},
   { group: 'Non-Technical & Execution', items: [
-    { label: 'Sales & Cold Calling', href: '#contact' },
-    { label: 'Market Research', href: '#contact' },
-    { label: 'Communication & Public Speaking', href: '#contact' },
-    { label: 'Leadership & Team Execution', href: '#contact' },
-    { label: 'Problem Solving', href: '#contact' },
-    { label: 'Aptitude', href: '#contact' },
-    { label: 'Time & Planning Systems', href: '#contact' },
-    { label: 'AEO / SEO / GEO & Prompt Engineering', href: '#contact' },
+    { label: 'Sales & Cold Calling', href: '#contact', icon: 'sales' },
+    { label: 'Market Research', href: '#contact', icon: 'research' },
+    { label: 'Communication & Public Speaking', href: '#contact', icon: 'speaking' },
+    { label: 'Leadership & Team Execution', href: '#contact', icon: 'leadership' },
+    { label: 'Problem Solving', href: '#contact', icon: 'problem' },
+    { label: 'Aptitude', href: '#contact', icon: 'aptitude' },
+    { label: 'Time & Planning Systems', href: '#contact', icon: 'planning' },
+    { label: 'AEO / SEO / GEO & Prompt Engineering', href: '#contact', icon: 'seo' },
   ]},
 ];
 
@@ -155,3 +155,4 @@ export const NAME_MEANING = {
 export const ADMIN_PIN = '2026';
 export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';
 export const RESUME_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.pdf';
+export const RESUME_IMAGE_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.jpg';

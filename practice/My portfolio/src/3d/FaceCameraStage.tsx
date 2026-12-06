@@ -165,18 +165,38 @@ function FaceRig() {
   );
 }
 
-export function FaceCameraStage({ active = true }: { active?: boolean }) {
+export function FaceCameraStage({
+  active = true,
+  enableZoom = true,
+  minDistance = 2.2,
+  maxDistance = 5.2,
+}: {
+  active?: boolean;
+  enableZoom?: boolean;
+  minDistance?: number;
+  maxDistance?: number;
+}) {
   return (
     <FaceErrorBoundary>
       <Canvas
-        camera={{ position: [0, 0.15, 3.4], fov: 40 }}
-        gl={{ antialias: true }}
+        camera={{ position: [0, 0.12, 3.1], fov: 38 }}
+        gl={{ antialias: true, alpha: true }}
         dpr={[1, 2]}
         frameloop={active ? 'always' : 'never'}
+        style={{ touchAction: 'none', background: 'transparent' }}
       >
         <Suspense fallback={null}>
           <FaceRig />
-          <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={Math.PI / 2.6} maxPolarAngle={Math.PI / 1.8} />
+          <OrbitControls
+            enablePan={false}
+            enableZoom={enableZoom}
+            enableDamping
+            dampingFactor={0.08}
+            minDistance={minDistance}
+            maxDistance={maxDistance}
+            minPolarAngle={Math.PI / 3.2}
+            maxPolarAngle={Math.PI / 1.75}
+          />
         </Suspense>
       </Canvas>
     </FaceErrorBoundary>

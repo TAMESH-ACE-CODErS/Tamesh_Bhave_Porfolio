@@ -4,6 +4,7 @@ import { FUTURE_BADGES, PROJECTS, RESUME_PUBLIC_PATH, TECH_GROUPS, type Project 
 import TechStackDock from './TechStackDock';
 import GitHubPanel from './GitHubPanel';
 import ResumeViewer from './ResumeViewer';
+import { SkillMark } from '../../components/tech/SkillMark';
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -11,8 +12,8 @@ function ProjectCard({ project }: { project: Project }) {
       href={project.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group rounded-3xl border p-6 flex flex-col gap-3"
-      style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+      className="group flex flex-col gap-3 border-t py-6"
+      style={{ borderColor: 'var(--border)' }}
       whileHover={{ y: -6 }}
       whileTap={{ scale: 0.98 }}
     >
@@ -82,7 +83,7 @@ export default function WorkShowcase() {
         </div>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {TECH_GROUPS.map((g, groupIndex) => (
-            <div key={g.group} className="rounded-3xl border p-6" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+            <div key={g.group} className="border-t py-6" style={{ borderColor: 'var(--border)' }}>
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <p className="font-telemetry text-[9px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
@@ -104,10 +105,12 @@ export default function WorkShowcase() {
                     href={item.href}
                     target={item.href.startsWith('http') ? '_blank' : undefined}
                     rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="rounded-full border px-3 py-1.5 text-[11px] transition-colors hover:border-[var(--accent)]"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] transition-colors hover:border-[var(--accent)]"
                     style={{ borderColor: 'var(--border)', color: 'var(--text)', background: 'var(--surface)' }}
+                    aria-label={`${item.label} skill`}
                   >
-                    {item.label}
+                    <SkillMark id={item.icon} size={16} />
+                    <span>{item.label}</span>
                   </a>
                 ))}
               </div>

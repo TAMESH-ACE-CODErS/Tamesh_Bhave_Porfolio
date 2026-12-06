@@ -30,7 +30,7 @@ export default function Modal({ open, onClose, children }: ModalProps) {
           onClick={onClose}
         >
           <motion.div
-            className="w-full max-w-2xl rounded-3xl border p-6 max-h-[85vh] overflow-y-auto"
+            className="w-full max-w-2xl border p-6 max-h-[85vh] overflow-y-auto"
             style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

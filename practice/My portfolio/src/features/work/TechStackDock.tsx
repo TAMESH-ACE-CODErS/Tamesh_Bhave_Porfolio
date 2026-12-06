@@ -46,24 +46,13 @@ export default function TechStackDock() {
                 }}
               >
                 <span
-                  className="relative grid h-11 w-11 place-items-center rounded-2xl border transition-colors"
+                  className="grid h-11 w-11 place-items-center border transition-colors"
                   style={{
                     borderColor: selected ? t.color : 'var(--border)',
-                    background: 'linear-gradient(145deg, #15151f 0%, #08080d 100%)',
-                    boxShadow: selected ? `0 0 18px ${t.color}44` : 'none',
+                    background: 'var(--badge-bg)',
                   }}
                 >
-                  <span
-                    aria-hidden
-                    className="animate-tech-pulse absolute inset-1 rounded-full"
-                    style={{ background: `${t.color}22`, animationDelay: `${(i % LOOP.length) * 0.22}s` }}
-                  />
-                  <span
-                    className="animate-tech-float relative grid place-items-center"
-                    style={{ animationDelay: `${(i % LOOP.length) * 0.18}s` }}
-                  >
-                    <TechMark id={t.id} size={26} />
-                  </span>
+                  <TechMark id={t.id} size={26} />
                 </span>
                 <span className="font-display text-lg whitespace-nowrap" style={{ color: 'var(--text)' }}>
                   {t.label}
@@ -76,7 +65,7 @@ export default function TechStackDock() {
 
       <div className="mt-5 min-h-[132px] px-6" aria-live="polite">
         <div
-          className="relative mx-auto flex max-w-3xl gap-4 rounded-2xl border p-4"
+          className="relative mx-auto flex max-w-3xl gap-4 border-t py-5"
           style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
         >
           <button
@@ -91,10 +80,10 @@ export default function TechStackDock() {
 
           <div className="shrink-0">
             <span
-              className="grid h-12 w-12 place-items-center rounded-2xl border"
+              className="grid h-12 w-12 place-items-center border"
               style={{
                 borderColor: active.color,
-                background: 'linear-gradient(145deg, #15151f 0%, #08080d 100%)',
+                background: 'var(--badge-bg)',
                 boxShadow: `0 0 18px ${active.color}33`,
               }}
             >

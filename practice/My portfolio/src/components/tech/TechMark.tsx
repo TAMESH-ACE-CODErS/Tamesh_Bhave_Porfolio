@@ -113,7 +113,6 @@ export function TechMark({ id, size = 26 }: { id: string; size?: number }) {
         height={size}
         role="img"
         aria-label={icon.title}
-        className="tech-glow"
         style={{ color }}
       >
         <path fill="currentColor" d={icon.path} />
@@ -128,7 +127,6 @@ export function TechMark({ id, size = 26 }: { id: string; size?: number }) {
       height={size}
       role="img"
       aria-label={id}
-      className="tech-glow"
       focusable="false"
     >
       {CUSTOM[id] ?? CUSTOM.opencode}

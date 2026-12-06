@@ -8,6 +8,7 @@ module.exports = {
         script: ['"Great Vibes"', '"Dancing Script"', 'cursive'],
         editorial: ['Italiana', "'Times New Roman'", 'serif'],
         telemetry: ['"Space Grotesk"', 'Calibri', 'system-ui', 'sans-serif'],
+        devanagari: ['"Noto Sans Devanagari"', 'Mangal', 'sans-serif'],
       },
     },
   },

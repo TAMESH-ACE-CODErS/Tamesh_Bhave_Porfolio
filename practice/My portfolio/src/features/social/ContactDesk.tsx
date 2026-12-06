@@ -37,8 +37,8 @@ export default function ContactDesk() {
       <h2 className="font-display text-5xl mb-14">Let’s Architect Something</h2>
       <div className="grid lg:grid-cols-2 gap-12">
         <form
-          className="rounded-3xl border p-8 space-y-5"
-          style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+          className="border-t py-8 space-y-5"
+          style={{ borderColor: 'var(--border)' }}
           onSubmit={handleSubmit}
         >
           {status === 'done' && (
@@ -77,7 +77,7 @@ export default function ContactDesk() {
         </form>
 
         <div className="space-y-6">
-          <div className="rounded-3xl border p-8" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+          <div className="border-t py-8" style={{ borderColor: 'var(--border)' }}>
             <h3 className="font-display text-3xl mb-4">Direct Lines</h3>
             <a href={`mailto:${CONTACT.email}`} className="block text-sm mb-2" style={{ color: 'var(--text)' }}>{CONTACT.email}</a>
             <a href={`mailto:${CONTACT.emailSecondary}`} className="block text-sm mb-4" style={{ color: 'var(--muted)' }}>{CONTACT.emailSecondary}</a>
@@ -85,7 +85,7 @@ export default function ContactDesk() {
               WhatsApp {CONTACT.whatsappDisplay}
             </a>
           </div>
-          <div className="rounded-3xl border p-8" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+          <div className="border-t py-8" style={{ borderColor: 'var(--border)' }}>
             <h3 className="font-display text-3xl mb-2">Moderated Quotes Wall</h3>
             <p className="text-sm mb-4" style={{ color: 'var(--muted)' }}>Share a word from builders, clients and gym-goers.</p>
           </div>

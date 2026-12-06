@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { IntroReel } from './components/reels/IntroReel';
 import TopNav from './components/layout/TopNav';
-import { AmbientDock } from './components/layout/AmbientDock';
 import { Footer } from './components/layout/Footer';
 import Hero from './components/hero/Hero';
 import WorkShowcase from './features/work/WorkShowcase';
@@ -11,7 +10,6 @@ import Bookshelf from './features/bookshelf/Bookshelf';
 import SocialMatrix from './features/social/SocialMatrix';
 import ContactDesk from './features/social/ContactDesk';
 import QuotesWall from './features/social/QuotesWall';
-import BodyCompanion from './components/hero/BodyCompanion';
 import { HeroStageProvider } from './components/hero/HeroStageContext';
 import { JsonLd } from './seo/JsonLd';
 import { audioEngine } from './audio/AudioEngine';
@@ -71,8 +69,6 @@ function Shell() {
         <ContactDesk />
         <QuotesWall />
       </main>
-      <BodyCompanion />
-      <AmbientDock />
       <Footer />
       <IntroReel theme={theme} open={reelOpen} onDone={handleReelDone} />
     </div>

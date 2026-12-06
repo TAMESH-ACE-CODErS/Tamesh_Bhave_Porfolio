@@ -5,13 +5,13 @@ export default function GitHubPanel() {
   const { loading, user, commits, repos } = useGitHub();
 
   if (loading || !user) {
-    return <div className="rounded-3xl border p-8 text-sm" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>Loading GitHub telemetry…</div>;
+    return <div className="border-t py-8 text-sm" style={{ borderColor: 'var(--border)' }}>Loading GitHub telemetry…</div>;
   }
 
   const fallback = !user || user.login === GITHUB_FALLBACK.user.login;
 
   return (
-    <div className="rounded-3xl border p-8 space-y-6" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
+    <div className="border-t py-8 space-y-6" style={{ borderColor: 'var(--border)' }}>
       <div className="flex items-center gap-4">
         <img src={user.avatar} alt={user.login} className="h-16 w-16 rounded-full" />
         <div>

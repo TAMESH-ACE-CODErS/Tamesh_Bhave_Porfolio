@@ -1,56 +1,77 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { SOCIALS, type Social } from '../../data/portfolioData';
+import { SocialMark } from '../../components/ui/SocialMark';
+
+const GROUPS: Array<{ label: string; filter: Social['category'] }> = [
+  { label: 'Developer', filter: 'Developer' },
+  { label: 'Learning', filter: 'Learning' },
+  { label: 'Social', filter: 'Social' },
+];
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+function SocialRow({ social }: { social: Social }) {
+  return (
+    <a
+      href={social.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${social.name} — ${social.handle} — ${hostOf(social.url)}`}
+      className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-t py-4 transition-colors last:border-b hover:bg-[var(--surface)] sm:gap-5 sm:px-3"
+      style={{ borderColor: 'var(--border)' }}
+    >
+      <span className="grid h-11 w-11 place-items-center border" style={{ borderColor: 'var(--border)', background: 'var(--badge-bg)' }}>
+        <SocialMark id={social.id} size={20} />
+      </span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <span className="font-display text-xl leading-none" style={{ color: 'var(--text)' }}>{social.name}</span>
+          <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{social.category}</span>
+        </span>
+        <span className="mt-1 block truncate text-xs" style={{ color: 'var(--muted)' }}>
+          {social.handle} · {hostOf(social.url)}
+        </span>
+        <span className="mt-1 hidden text-xs sm:block" style={{ color: 'var(--muted)' }}>{social.preview}</span>
+      </span>
+      <span className="font-telemetry text-sm transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--accent)' }} aria-hidden>↗</span>
+    </a>
+  );
+}
 
 export default function SocialMatrix() {
-  const [preview, setPreview] = useState<Social | null>(null);
-
   return (
-    <section id="social" className="max-w-7xl mx-auto px-6 py-28 scroll-mt-24">
-      <p className="text-xs uppercase tracking-[0.35em] mb-3" style={{ color: 'var(--accent)' }}>
-        04 — Social Matrix & Contact Desk
+    <section id="social" className="mx-auto max-w-7xl scroll-mt-28 px-6 py-28">
+      <p className="mb-3 font-telemetry text-xs uppercase tracking-[0.35em]" style={{ color: 'var(--accent)' }}>
+        04 — Index of Platforms
       </p>
-      <h2 className="font-display text-5xl mb-14">Connections</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {SOCIALS.map((s) => (
-          <div
-            key={s.id}
-            className="relative rounded-3xl border p-5 transition-colors"
-            style={{ background: 'var(--card)', borderColor: preview?.id === s.id ? 'var(--accent)' : 'var(--border)' }}
-            onMouseEnter={() => setPreview(s)}
-            onMouseLeave={() => setPreview(null)}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl" style={{ color: 'var(--accent)' }}>{s.handle}</h3>
-              <span
-                className="text-[10px] uppercase tracking-[0.2em] px-2 py-1 rounded-full border"
-                style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-              >
-                {s.category}
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>{s.preview}</p>
-            {preview?.id === s.id && (
-              <motion.p
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-3 text-xs"
-                style={{ color: 'var(--text)' }}
-              >
-                Previewing live activity via the ambient dock — hover the orb below, click to open {s.name}.
-              </motion.p>
-            )}
-            <button
-              type="button"
-              onClick={() => window.open(s.url, '_blank', 'noopener,noreferrer')}
-              className="mt-4 w-full px-3 py-2 rounded-full text-xs uppercase tracking-[0.2em] border transition-transform hover:scale-105"
-              style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
-            >
-              Connect / Follow ↗
-            </button>
-          </div>
-        ))}
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-display text-5xl">Connections</h2>
+        <p className="max-w-sm text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+          Every entry names its platform outright — icon, platform, handle, and destination — before you click.
+        </p>
       </div>
+
+      {GROUPS.map((group) => {
+        const items = SOCIALS.filter((s) => s.category === group.filter);
+        if (items.length === 0) return null;
+        return (
+          <div key={group.label} className="mb-10 last:mb-0">
+            <p className="mb-2 font-telemetry text-[10px] uppercase tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
+              {group.label} — {items.length}
+            </p>
+            <div>
+              {items.map((social) => (
+                <SocialRow key={social.id} social={social} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </section>
   );
 }

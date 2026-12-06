@@ -1,33 +1,101 @@
 import { useState } from 'react';
 import Modal from '../../components/ui/Modal';
-import { RESUME_PUBLIC_PATH } from '../../data/portfolioData';
+import { RESUME_IMAGE_PUBLIC_PATH, RESUME_PUBLIC_PATH } from '../../data/portfolioData';
+
+type ResumeTab = 'pdf' | 'image';
 
 export default function ResumeViewer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [error, setError] = useState(false);
+  const [tab, setTab] = useState<ResumeTab>('pdf');
+  const [pdfError, setPdfError] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   return (
     <Modal open={open} onClose={onClose}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display text-2xl">Resume — Tamesh Bhave</h3>
-        <button type="button" onClick={onClose} className="text-xs uppercase tracking-[0.2em]">
-          Close
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 className="font-display text-2xl">Resume — Tamesh Bhave</h3>
+          <p className="mt-1 font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+            Live view · PDF download keeps embedded links
+          </p>
+        </div>
+        <button type="button" onClick={onClose} className="text-xs uppercase tracking-[0.2em]">Close</button>
       </div>
-      {error ? (
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Resume PDF is not deployed yet — download will be available after upload to <code>{RESUME_PUBLIC_PATH}</code>.
-        </p>
+
+      <div className="mb-4 flex gap-1 rounded-full border p-1" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }} role="tablist" aria-label="Resume format">
+        {(['pdf', 'image'] as const).map((value) => {
+          const active = tab === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(value)}
+              className="flex-1 rounded-full px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em]"
+              style={{ background: active ? 'var(--accent-soft)' : 'transparent', color: active ? 'var(--text)' : 'var(--muted)', border: active ? '1px solid var(--accent)' : '1px solid transparent' }}
+            >
+              {value === 'pdf' ? 'PDF document' : 'Image view'}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'pdf' ? (
+        pdfError ? (
+          <div className="border p-6 text-center" style={{ borderColor: 'var(--border)' }}>
+            <p className="text-sm" style={{ color: 'var(--muted)' }}>The inline PDF viewer is blocked in this browser. Use Download PDF or Open in new tab below.</p>
+          </div>
+        ) : (
+          <iframe
+            src={RESUME_PUBLIC_PATH}
+            title="Tamesh Bhave resume PDF"
+            className="w-full h-[68vh] rounded-xl border"
+            style={{ background: '#fff', borderColor: 'var(--border)' }}
+            onError={() => setPdfError(true)}
+          />
+        )
+      ) : imgError ? (
+        <div className="border p-6 text-center" style={{ borderColor: 'var(--border)' }}>
+          <p className="text-sm" style={{ color: 'var(--muted)' }}>Resume image is not deployed yet at <code>{RESUME_IMAGE_PUBLIC_PATH}</code>.</p>
+        </div>
       ) : (
-        <iframe src={RESUME_PUBLIC_PATH} title="Tamesh Bhave resume" className="w-full h-[70vh] rounded-xl border" style={{ background: '#fff' }} />
+        <div className="max-h-[68vh] overflow-y-auto rounded-xl border" style={{ borderColor: 'var(--border)', background: '#fff' }}>
+          <img
+            src={RESUME_IMAGE_PUBLIC_PATH}
+            alt="Tamesh Bhave resume"
+            className="w-full"
+            onError={() => setImgError(true)}
+          />
+        </div>
       )}
-      <a
-        href={RESUME_PUBLIC_PATH}
-        download
-        className="inline-block mt-4 px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
-        style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
-      >
-        Download PDF
-      </a>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a
+          href={RESUME_PUBLIC_PATH}
+          download="Tamesh-Bhave-Resume.pdf"
+          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
+          style={{ borderColor: 'var(--accent)', color: 'var(--text)' }}
+        >
+          Download PDF
+        </a>
+        <a
+          href={RESUME_PUBLIC_PATH}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
+          style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          Open in new tab ↗
+        </a>
+        <a
+          href={RESUME_IMAGE_PUBLIC_PATH}
+          download="Tamesh-Bhave-Resume.jpg"
+          className="inline-block px-5 py-3 rounded-full border text-xs uppercase tracking-[0.2em]"
+          style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          Download image
+        </a>
+      </div>
     </Modal>
   );
 }

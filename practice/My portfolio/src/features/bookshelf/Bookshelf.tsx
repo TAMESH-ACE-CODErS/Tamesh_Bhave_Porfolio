@@ -151,8 +151,8 @@ export default function Bookshelf() {
         {BOOKS.map((book, i) => (
           <motion.article
             key={book.slug}
-            className="rounded-3xl border p-5"
-            style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+            className="border-t py-5"
+            style={{ borderColor: 'var(--border)' }}
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
