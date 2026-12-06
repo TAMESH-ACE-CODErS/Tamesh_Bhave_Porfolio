@@ -1,9 +1,31 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { type Book, type BookCategory } from '../../data/portfolioData';
 import { coverCandidates } from './bookCovers';
 import { parseBooksLedger, ledgerToBooks } from './bookLedger';
-import booksRaw from '../../assets/books i have read.txt?raw';
+
+const README_MODULES = {
+  ...import.meta.glob('/readme/**/*.{txt,md}', { eager: true, query: '?raw', import: 'default' }),
+  ...import.meta.glob('/readme folder/**/*.{txt,md}', { eager: true, query: '?raw', import: 'default' }),
+  ...import.meta.glob('/src/assets/**/*.{txt,md}', { eager: true, query: '?raw', import: 'default' }),
+} as Record<string, string>;
+
+function scoreReadmePath(path: string): number {
+  const p = path.toLowerCase();
+  if (p.includes('/readme folder/')) return 0;
+  if (p.includes('/readme/')) return 1;
+  if (p.includes('/src/assets/')) return 2;
+  return 3;
+}
+
+function pickReadmeText(match: RegExp): string {
+  const entries = Object.entries(README_MODULES).filter(([path]) => match.test(path.toLowerCase()));
+  entries.sort(([a], [b]) => scoreReadmePath(a) - scoreReadmePath(b));
+  const value = entries[0]?.[1];
+  return typeof value === 'string' ? value : '';
+}
+
+const booksRaw = pickReadmeText(/books?.*read|reading.*ledger|book.*\.txt$/);
 
 function BookCover({ book }: { book: Book }) {
   const candidates = useMemo(() => coverCandidates(book), [book]);
@@ -29,7 +51,6 @@ function BookCover({ book }: { book: Book }) {
         whileHover={{ rotateY: -9, rotateX: 2, x: 2 }}
         transition={{ type: 'spring', stiffness: 220, damping: 24 }}
       >
-        {/* Real cover image, when one is available. */}
         {src && (
           <img
             key={src}
@@ -39,14 +60,11 @@ function BookCover({ book }: { book: Book }) {
             draggable={false}
             onLoad={() => setLoadedSrc(src)}
             onError={nextCandidate}
-            // Hide the browser's broken-image glyph while candidates are
-            // being probed; the typographic cover is already underneath.
             style={{ visibility: loaded ? 'visible' : 'hidden' }}
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
 
-        {/* Typographic composition — the default when no cover file exists. */}
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 pl-7">
             <div className="flex items-start justify-between gap-2 pr-16">
@@ -75,12 +93,11 @@ function BookCover({ book }: { book: Book }) {
             </div>
 
             <span className="font-telemetry text-[7px] uppercase tracking-[0.26em] text-white/55">
-              DARK APEX · 2026
+              DARK APEX • 2026
             </span>
           </div>
         )}
 
-        {/* Readability scrim. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -90,7 +107,6 @@ function BookCover({ book }: { book: Book }) {
           }}
         />
 
-        {/* Spine + hinge. */}
         <div
           aria-hidden
           className="absolute inset-y-0 left-0 w-3"
@@ -100,14 +116,12 @@ function BookCover({ book }: { book: Book }) {
         />
         <div aria-hidden className="absolute inset-y-0 left-3 w-px bg-white/20" />
 
-        {/* Foil frame. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-3 left-6 rounded-[2px] border"
           style={{ borderColor: `${book.accent}66` }}
         />
 
-        {/* Paper grain. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.10] mix-blend-overlay"
@@ -117,7 +131,6 @@ function BookCover({ book }: { book: Book }) {
           }}
         />
 
-        {/* Status stamp. */}
         <span
           className="absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-telemetry text-[7px] uppercase tracking-[0.18em] backdrop-blur-sm"
           style={{
@@ -126,7 +139,7 @@ function BookCover({ book }: { book: Book }) {
             color: 'rgba(255,255,255,0.88)',
           }}
         >
-          <span aria-hidden>{book.status === 'Completed' ? '●' : '◐'}</span>
+          <span aria-hidden>{book.status === 'Completed' ? '●' : '◌'}</span>
           {book.status === 'Completed' ? 'Read' : 'Reading'}
         </span>
       </motion.div>
@@ -135,7 +148,10 @@ function BookCover({ book }: { book: Book }) {
 }
 
 export default function Bookshelf() {
-  const ledgerBooks = useMemo(() => ledgerToBooks(parseBooksLedger(booksRaw)), []);
+  const ledgerBooks = useMemo(() => {
+    const parsed = ledgerToBooks(parseBooksLedger(booksRaw));
+    return parsed;
+  }, []);
 
   return (
     <section id="mindset" className="mx-auto max-w-7xl scroll-mt-28 px-6 py-28">
@@ -150,6 +166,10 @@ export default function Bookshelf() {
           Drop a real cover into <span style={{ color: 'var(--text)' }}>src/images/books/&lt;slug&gt;.jpg</span> — the typographic edition steps aside automatically.
         </p>
       </div>
+
+      {ledgerBooks.length === 0 ? (
+        <p className="text-sm" style={{ color: 'var(--muted)' }}>Reading ledger will appear here once a books file is added to <code>readme folder/</code>.</p>
+      ) : null}
 
       {(['self-development', 'comic-story'] as BookCategory[]).map((category) => {
         const books = ledgerBooks.filter((b) => b.category === category);
@@ -209,7 +229,7 @@ export default function Bookshelf() {
                     style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
                   >
                     <span>Takeaway</span>
-                    <span>Ledger {String(i + 1).padStart(2, '0')} / {String(ledgerBooks.length).padStart(2, '0')}</span>
+                    <span>Ledger {String(i + 1).padStart(2, '0')} / {String(books.length).padStart(2, '0')}</span>
                   </div>
 
                   <a
@@ -228,3 +248,5 @@ export default function Bookshelf() {
     </section>
   );
 }
+
+
