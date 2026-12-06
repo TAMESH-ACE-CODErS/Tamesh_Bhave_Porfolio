@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
+﻿import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  base: '/',
   plugins: [react()],
   server: {
     watch: {
@@ -10,5 +11,8 @@ export default defineConfig({
       // app, so the watcher does not need to hold a handle on it.
       ignored: ['**/Tamesh resume.jpeg'],
     },
+  },
+  build: {
+    outDir: 'dist',
   },
 });
