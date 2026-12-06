@@ -1,4 +1,5 @@
 ﻿import { useGitHub } from '../../hooks/useGitHub';
+import GitHubHeatmap from '../../components/github/GitHubHeatmap';
 
 export default function GitHubPanel() {
   const { loading, user, commits, repos, source } = useGitHub();
@@ -25,16 +26,7 @@ export default function GitHubPanel() {
         </a>
       </div>
 
-      <div>
-        <h4 className="mb-3 text-xs uppercase tracking-[0.25em]" style={{ color: 'var(--muted)' }}>Contribution heatmap</h4>
-        <img
-          src={`https://ghchart.rshah.org/2dd4bf/${user.login}`}
-          alt={`${user.login} GitHub contribution heatmap`}
-          className="w-full max-w-3xl rounded-sm border p-2"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
-          loading="lazy"
-        />
-      </div>
+      <GitHubHeatmap login={user.login} />
 
       {commits.length > 0 && (
         <div>

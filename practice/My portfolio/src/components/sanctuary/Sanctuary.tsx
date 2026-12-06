@@ -84,7 +84,10 @@ const DEFAULT_TECH_META: ItemMeta[] = [
   { label: 'Pandas', glyph: '▥', description: 'Data analysis and tabular workflows.', usage: 'Tamesh uses Pandas to clean and explore datasets for ML/analysis.', href: 'https://pandas.pydata.org/' },
   { label: 'Claude CLI', glyph: '>_', description: 'AI coding assistant CLI workflow.', usage: 'Tamesh uses Claude CLI to accelerate coding and structured problem-solving.', href: 'https://claude.ai/' },
   { label: 'OpenCode CLI', glyph: '>_', description: 'Agentic coding CLI for development workflows.', usage: 'Tamesh uses OpenCode CLI to ship complex UI/3D changes efficiently.', href: 'https://opencode.ai/' },
-  { label: 'Ponytail (Pythonic tooling)', glyph: '⌁', description: 'Modern Pythonic developer tooling / ORM-style workflow (and Python ecosystem craft).', usage: 'Tamesh explores Pythonic tooling patterns to write cleaner, more productive Python systems.', href: 'https://docs.python.org/3/' },
+  { label: 'Ponytail (Pythonic tooling)', glyph: '🧰', description: 'Modern Pythonic data/dev tooling approach for clean Python systems.', usage: 'Tamesh explores Pythonic tooling patterns to write cleaner, more productive Python systems.', href: 'https://docs.python.org/3/' },
+  { label: 'Postman / REST APIs', glyph: '📮', description: 'API testing and REST workflow tooling.', usage: 'Tamesh uses Postman/REST workflows to debug and validate endpoints and integrations.', href: 'https://www.postman.com/' },
+  { label: 'Linux / Bash', glyph: '🐧', description: 'Command-line and shell workflow fundamentals.', usage: 'Tamesh uses Linux/Bash for developer productivity, automation, and environment control.', href: 'https://www.gnu.org/software/bash/' },
+  { label: 'Git / GitHub Actions', glyph: '⚙️', description: 'Version control and CI automation workflows.', usage: 'Tamesh uses Git/GitHub and CI-minded automation to ship reliably.', href: 'https://github.com/features/actions' },
   { label: 'Playwright', glyph: '▶', description: 'End-to-end browser automation and testing.', usage: 'Tamesh uses Playwright to validate real UI flows and prevent regressions.', href: 'https://playwright.dev/' },
   { label: 'Three.js / R3F', glyph: '△', description: 'Web 3D rendering and React Three Fiber ecosystems.', usage: 'Tamesh builds interactive 3D hero/model experiences with Three.js and R3F.', href: 'https://threejs.org/' },
   { label: 'Framer Motion', glyph: '〰', description: 'Production-grade animation library for React.', usage: 'Tamesh uses Framer Motion for premium micro-interactions and cinematic UI motion.', href: 'https://www.framer.com/motion/' },
@@ -164,7 +167,7 @@ export default function Sanctuary({ onBack }: { onBack?: () => void }) {
   const techSkills = extractList(PROMPT_RAW, /tech skills/i).map(cleanLabel).filter(Boolean);
 
   const interestList = (interests.length > 0 ? interests : DEFAULT_INTERESTS).map(cleanLabel).filter(Boolean);
-  const techList = Array.from(new Set([...(techSkills.length > 0 ? techSkills : DEFAULT_TECH), 'Ponytail (Pythonic tooling)', 'Playwright', 'Three.js / R3F', 'Framer Motion', 'Web Audio API', 'Docker', 'Taste / Product Design'].map(cleanLabel))).filter(Boolean);
+  const techList = Array.from(new Set([...(techSkills.length > 0 ? techSkills : DEFAULT_TECH), 'Ponytail (Pythonic tooling)', 'Playwright', 'Three.js / R3F', 'Framer Motion', 'Web Audio API', 'Docker', 'Postman / REST APIs', 'Linux / Bash', 'Vite', 'Git / GitHub Actions', 'Taste / Product Design'].map(cleanLabel))).filter(Boolean);
 
   const interestMeta = useMemo(() => interestList.map((l) => metaFor(l, 'interest')), [interestList.join('|')]);
   const techMeta = useMemo(() => techList.map((l) => metaFor(l, 'tech')), [techList.join('|')]);
@@ -248,3 +251,5 @@ export default function Sanctuary({ onBack }: { onBack?: () => void }) {
     </section>
   );
 }
+
+

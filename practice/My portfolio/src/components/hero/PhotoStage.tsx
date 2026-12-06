@@ -1,4 +1,4 @@
-﻿import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+﻿import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTheme } from '../../theme/ThemeContext';
 import { useHeroStage } from './HeroStageContext';
 import { HERO_PORTRAIT } from '../../data/heroAssets';
@@ -17,6 +17,78 @@ const STAGE_LABEL = {
   face: '3D Face',
   body: '3D Body',
 } as const;
+
+const alphaCache = new Map<string, string>();
+
+function useAlphaKey(src: string | undefined, threshold = 242) {
+  const [out, setOut] = useState<string | undefined>(() => (src && alphaCache.has(src) ? alphaCache.get(src) : undefined));
+  useEffect(() => {
+    if (!src) { setOut(undefined); return; }
+    const cached = alphaCache.get(src);
+    if (cached) { setOut(cached); return; }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) { if (!cancelled) setOut(src); return; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) { if (!cancelled) setOut(src); return; }
+        ctx.drawImage(img, 0, 0);
+        const image = ctx.getImageData(0, 0, w, h);
+        const d = image.data;
+        const soft = 18; // feather edge to avoid harsh halos
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const maxc = Math.max(r, g, b);
+          const minc = Math.min(r, g, b);
+          // remove near-white/very-light background pixels baked into the cutout
+          if (r >= threshold && g >= threshold && b >= threshold && (maxc - minc) <= 28) {
+            const whiteness = (r + g + b) / 3;
+            if (whiteness >= threshold + soft) {
+              d[i + 3] = 0;
+            } else {
+              const t = (whiteness - threshold) / soft; // 0..1
+              d[i + 3] = Math.min(d[i + 3], Math.round((1 - t) * 255));
+            }
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const url = canvas.toDataURL('image/png');
+        alphaCache.set(src, url);
+        if (!cancelled) setOut(url);
+      } catch {
+        if (!cancelled) setOut(src);
+      }
+    };
+    img.onerror = () => { if (!cancelled) setOut(src); };
+    img.src = src;
+    return () => { cancelled = true; };
+  }, [src, threshold]);
+  return out ?? src;
+}
+
+function CutoutPortrait({ src, alt, hovered }: { src?: string; alt: string; hovered: boolean }) {
+  const keyed = useAlphaKey(src, 242);
+  return (
+    <img
+      src={keyed || src}
+      alt={alt}
+      draggable={false}
+      className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-[900ms] ease-out"
+      style={{
+        filter: 'drop-shadow(0 18px 40px rgba(0,0,0,0.62)) saturate(0.96) contrast(1.02)',
+        transform: hovered ? 'scale(1.02)' : 'scale(1)',
+      }}
+    />
+  );
+}
 
 export default function PhotoStage({ className = '' }: { className?: string }) {
   const { theme } = useTheme();
@@ -70,59 +142,51 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
         onPointerCancel={() => { origin.current = null; }}
         onKeyDown={onKeyDown}
       >
-        {/* Original-background photo behind cutout (subtle transparency, no white box). */}
+        {/* Full-bleed original background behind cutout (soft atmospheric transparency, no white box). */}
         {bg ? (
           <SmartImage
             candidates={[bg]}
             alt=""
             aria-hidden
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ opacity: isDark ? 0.34 : 0.28, filter: isDark ? 'saturate(0.72) brightness(0.72)' : 'saturate(0.72) brightness(0.98)', transform: 'scale(1.03)' }}
+            style={{ opacity: isDark ? 0.42 : 0.38, filter: isDark ? 'saturate(0.72) brightness(0.62) contrast(1.02)' : 'saturate(0.72) brightness(0.96)', transform: 'scale(1.04)' }}
             fallback={null}
           />
         ) : null}
 
-        {/* Soft radial edge fade so background blends into page. */}
+        {/* Feathered radial vignette so the background blends naturally behind the cutout. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{ background: isDark
-            ? 'radial-gradient(circle at 50% 45%, rgba(5,5,7,0.02) 0%, rgba(5,5,7,0.14) 48%, rgba(5,5,7,0.62) 100%)'
-            : 'radial-gradient(circle at 50% 45%, rgba(250,249,246,0.02) 0%, rgba(250,249,246,0.10) 48%, rgba(250,249,246,0.52) 100%)' }}
+            ? 'radial-gradient(ellipse at 50% 48%, rgba(5,5,7,0.00) 0%, rgba(5,5,7,0.10) 34%, rgba(5,5,7,0.46) 68%, rgba(5,5,7,0.82) 100%)'
+            : 'radial-gradient(ellipse at 50% 48%, rgba(230,250,245,0.00) 0%, rgba(204,251,241,0.06) 34%, rgba(13,148,136,0.10) 68%, rgba(11,37,35,0.20) 100%)' }}
         />
 
-        {/* Coin-flip portrait (front = BEFORE FLIP, back = AFTER FLIP). */}
+        {/* Coin-flip portrait (front = BEFORE FLIP, back = AFTER FLIP). White pixels are alpha-keyed at runtime. */}
         <div className="absolute inset-0" style={{ perspective: '1400px' }}>
           <div
             className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transformStyle: 'preserve-3d', transform: hovered ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
           >
             <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
-              <SmartImage
-                candidates={[front, back, bg].filter(Boolean)}
-                alt="Tamesh Bhave portrait"
-                className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-[900ms] ease-out group-hover:scale-[1.02]"
-                style={{ filter: isDark ? 'drop-shadow(0 18px 40px rgba(0,0,0,0.65)) saturate(0.96) contrast(1.02)' : 'drop-shadow(0 18px 30px rgba(0,0,0,0.22)) saturate(0.96)' }}
-                fallback={<div className="absolute inset-0 flex items-center justify-center"><span className="font-editorial text-[9rem] leading-none" style={{ color: 'var(--silver-dim)' }}>TB</span></div>}
-              />
+              {front ? <CutoutPortrait src={front} alt="Tamesh Bhave portrait" hovered={hovered} /> : (
+                <SmartImage candidates={[bg].filter(Boolean) as string[]} alt="Tamesh Bhave portrait" className="absolute inset-0 h-full w-full object-contain object-bottom" fallback={<div className="absolute inset-0 flex items-center justify-center"><span className="font-editorial text-[9rem] leading-none" style={{ color: 'var(--silver-dim)' }}>TB</span></div>} />
+              )}
             </div>
             <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
-              <SmartImage
-                candidates={[back, front, bg].filter(Boolean)}
-                alt="Tamesh Bhave AI portrait"
-                className="absolute inset-0 h-full w-full object-contain object-bottom"
-                style={{ filter: isDark ? 'drop-shadow(0 18px 40px rgba(0,0,0,0.65)) saturate(0.9) contrast(1.02)' : 'drop-shadow(0 18px 30px rgba(0,0,0,0.22)) saturate(0.95)' }}
-                fallback={<div className="absolute inset-0 flex items-center justify-center"><span className="font-editorial text-[9rem] leading-none" style={{ color: 'var(--silver-dim)' }}>TB</span></div>}
-              />
+              {back ? <CutoutPortrait src={back} alt="Tamesh Bhave AI portrait" hovered={false} /> : (
+                <SmartImage candidates={[front, bg].filter(Boolean) as string[]} alt="Tamesh Bhave portrait" className="absolute inset-0 h-full w-full object-contain object-bottom" fallback={<div className="absolute inset-0 flex items-center justify-center"><span className="font-editorial text-[9rem] leading-none" style={{ color: 'var(--silver-dim)' }}>TB</span></div>} />
+              )}
             </div>
           </div>
         </div>
 
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <span className="absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.24),transparent)] opacity-0 transition-all duration-700 ease-out group-hover:left-[120%] group-hover:opacity-100" />
+          <span className="absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.20),transparent)] opacity-0 transition-all duration-700 ease-out group-hover:left-[120%] group-hover:opacity-100" />
         </span>
 
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'linear-gradient(180deg, rgba(5,5,7,0.06) 0%, transparent 28%, transparent 54%, rgba(5,5,7,0.80) 100%)' : 'linear-gradient(180deg, rgba(250,249,246,0.03) 0%, transparent 28%, transparent 54%, rgba(250,249,246,0.84) 100%)' }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'linear-gradient(180deg, rgba(5,5,7,0.02) 0%, transparent 28%, transparent 54%, rgba(5,5,7,0.78) 100%)' : 'linear-gradient(180deg, rgba(230,250,245,0.01) 0%, transparent 28%, transparent 54%, rgba(230,250,245,0.68) 100%)' }} />
         <div aria-hidden className="pointer-events-none absolute inset-4 border transition-all duration-500 group-hover:inset-3" style={{ borderColor: 'var(--silver-dim)', opacity: 0.45 }} />
         <div aria-hidden className="pointer-events-none absolute inset-0 border-0 transition-all duration-500 group-hover:border" style={{ borderColor: 'var(--accent)' }} />
 
@@ -137,14 +201,14 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
           })}
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-10 translate-y-2 p-6 pt-16 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" style={{ background: isDark ? 'linear-gradient(180deg, transparent, rgba(5,5,7,0.92) 42%)' : 'linear-gradient(180deg, transparent, rgba(250,249,246,0.95) 42%)' }}>
-          <p className="font-display text-2xl leading-none" style={{ color: isDark ? '#eceae6' : '#111117' }}>Tamesh Bhave</p>
+        <div className="absolute inset-x-0 bottom-0 z-10 translate-y-2 p-6 pt-16 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" style={{ background: isDark ? 'linear-gradient(180deg, transparent, rgba(5,5,7,0.92) 42%)' : 'linear-gradient(180deg, transparent, rgba(230,250,245,0.94) 42%)' }}>
+          <p className="font-display text-2xl leading-none" style={{ color: isDark ? '#eceae6' : '#0b2523' }}>Tamesh Bhave</p>
           <p className="mt-1 font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: 'var(--accent)' }}>
             Samadhnya · <span style={{ fontFamily: '"Noto Sans Devanagari", sans-serif' }}>{IDENTITY_NAME.petDevanagariShort}</span>
           </p>
           <ul className="mt-3 space-y-1">
             {POINTS.map((point) => (
-              <li key={point} className="flex items-baseline gap-2 text-xs" style={{ color: isDark ? '#d6d3cd' : '#4b4b58' }}>
+              <li key={point} className="flex items-baseline gap-2 text-xs" style={{ color: isDark ? '#d6d3cd' : '#134e4a' }}>
                 <span aria-hidden style={{ color: 'var(--accent)' }}>-</span>
                 <span>{point}</span>
               </li>
@@ -169,3 +233,4 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
     </div>
   );
 }
+

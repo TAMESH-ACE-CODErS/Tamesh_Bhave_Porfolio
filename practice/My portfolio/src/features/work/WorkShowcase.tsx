@@ -47,6 +47,9 @@ export default function WorkShowcase() {
     [],
   );
 
+  const isNonTech = (group: string) => group.toLowerCase().includes('non-technical');
+  const googleSkillUrl = (label: string) => `https://www.google.com/search?q=`;
+
   const hovered = useMemo(() => allSkills.find((s) => s.label === hoveredSkill) ?? null, [allSkills, hoveredSkill]);
 
   return (
@@ -120,7 +123,7 @@ export default function WorkShowcase() {
                         onMouseLeave={() => setHoveredSkill((cur) => (cur === item.label ? null : cur))}
                         onFocus={() => setHoveredSkill(item.label)}
                         onBlur={() => setHoveredSkill((cur) => (cur === item.label ? null : cur))}
-                        onClick={() => setSelectedSkill({ ...item, group: g.group })}
+                        onClick={() => { if (isNonTech(g.group)) { window.open(googleSkillUrl(item.label), '_blank', 'noopener,noreferrer'); return; } setSelectedSkill({ ...item, group: g.group }); }}
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2"
                         style={{ borderColor: active ? 'var(--accent)' : 'var(--border)', color: 'var(--text)', background: active ? 'var(--accent-soft)' : 'var(--surface)', boxShadow: active ? '0 8px 24px rgba(0,0,0,0.12)' : 'none' }}
                         aria-label={`${item.label} skill details`}
@@ -247,3 +250,6 @@ export default function WorkShowcase() {
     </section>
   );
 }
+
+
+

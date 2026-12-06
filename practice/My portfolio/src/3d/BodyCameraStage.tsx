@@ -127,8 +127,8 @@ export function BodyCameraStage({
   return (
     <Canvas
       camera={{ position: [0, 0, 4.7], fov: 40 }}
-      gl={{ antialias: true, alpha: true }}
-      dpr={compact ? [1, 1.5] : [1, 2]}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      dpr={[1, 1.25]}
       frameloop={active ? 'always' : 'never'}
       style={{ touchAction: controls ? 'none' : 'pan-y', background: 'transparent' }}
     >

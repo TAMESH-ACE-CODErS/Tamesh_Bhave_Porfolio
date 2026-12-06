@@ -26,6 +26,10 @@ export const TECH_STACK: TechItem[] = [
   { id: 'webaudio', label: 'Web Audio API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API', color: '#22d3ee', blurb: 'Native browser audio synthesis and control.', builtWith: 'Theme-reel sub-bass/chime sound design with gesture-safe playback' },
   { id: 'playwright', label: 'Playwright', href: 'https://playwright.dev/', color: '#45ba4b', blurb: 'End-to-end browser automation and testing.', builtWith: 'UI flow verification, regression checks, and interaction smoke tests' },
   { id: 'docker', label: 'Docker', href: 'https://www.docker.com/', color: '#2496ed', blurb: 'Containerization for consistent dev and deploy environments.', builtWith: 'Reproducible local setups and deployment-ready workflows' },
+  { id: 'postman', label: 'Postman / REST APIs', href: 'https://www.postman.com/', color: '#ff6c37', blurb: 'API design, testing, and documentation for REST workflows.', builtWith: 'Endpoint testing, request debugging, and integration validation' },
+  { id: 'linux', label: 'Linux / Bash', href: 'https://www.gnu.org/software/bash/', color: '#89e051', blurb: 'Command-line workflows and shell scripting fundamentals.', builtWith: 'Dev environment control, automation, and daily engineering workflows' },
+  { id: 'githubactions', label: 'Git / GitHub Actions', href: 'https://github.com/features/actions', color: '#2088ff', blurb: 'Version control and CI automation for reliable delivery.', builtWith: 'Source control, CI-minded checks, and shipping workflows' },
+  { id: 'vite', label: 'Vite', href: 'https://vite.dev/', color: '#646cff', blurb: 'Fast frontend build tool and dev server.', builtWith: 'This portfolio dev/build pipeline with instant HMR' },
   { id: 'mongodb', label: 'MongoDB', href: 'https://www.mongodb.com/', color: '#47a248', blurb: 'Document-oriented NoSQL database.', builtWith: 'Rapid iteration and flexible schemas' },
   { id: 'postgresql', label: 'PostgreSQL', href: 'https://www.postgresql.org/', color: '#336791', blurb: 'Advanced open-source relational database.', builtWith: 'Transactional backends and ledgers' },
   { id: 'git', label: 'Git / GitHub', href: 'https://github.com/TAMESH-ACE-CODErS', color: '#eceae6', blurb: 'Version control and collaborative workflow.', builtWith: 'Daily commits, branching, PR reviews, public proof of work' },
@@ -37,3 +41,4 @@ export const TECH_STACK: TechItem[] = [
   { id: 'mcp', label: 'MCP', href: 'https://modelcontextprotocol.io/', color: '#8b5cf6', blurb: 'Model Context Protocol for tool integration.', builtWith: 'Agent toolchains and context servers' },
   { id: 'taste', label: 'Taste / Design Sense', href: '#work', color: '#c8a15a', blurb: 'High-craft UI/UX discernment: typography, spacing, motion, and aesthetic judgment.', builtWith: 'Premium visual direction, micro-interactions, and product feel across shipped builds' },
 ];
+

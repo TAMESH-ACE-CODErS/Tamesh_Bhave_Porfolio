@@ -1,5 +1,6 @@
 ﻿import { useGitHub } from '../../hooks/useGitHub';
 import type { Social } from '../../data/portfolioData';
+import GitHubHeatmap from '../github/GitHubHeatmap';
 
 export default function SocialTelemetry({ social }: { social: Social }) {
   const { loading, user, commits, repos, source } = useGitHub();
@@ -12,13 +13,7 @@ export default function SocialTelemetry({ social }: { social: Social }) {
     <div className="space-y-3">
       {isGithub && (
         <>
-          <img
-            src={`https://ghchart.rshah.org/2dd4bf/${user?.login ?? 'TAMESH-ACE-CODErS'}`}
-            alt="GitHub contribution heatmap"
-            className="w-full rounded-xl border p-2"
-            style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
-            loading="lazy"
-          />
+          <GitHubHeatmap login={user?.login ?? 'TAMESH-ACE-CODErS'} />
           <div>
             <p className="text-[10px] uppercase tracking-[0.25em]" style={{ color: 'var(--muted)' }}>
               Recent Commits

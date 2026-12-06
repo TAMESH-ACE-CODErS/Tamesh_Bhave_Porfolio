@@ -143,7 +143,7 @@ export default function Bookshelf() {
     window.addEventListener('resize', measure);
     let raf = 0;
     let last = performance.now();
-    const speed = 22; // slow continuous drift
+    const speed = 32; // brisk continuous drift (~45% faster)
     const tick = (now: number) => {
       const delta = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -288,3 +288,5 @@ export default function Bookshelf() {
     </section>
   );
 }
+
+

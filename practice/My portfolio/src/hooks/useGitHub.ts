@@ -23,9 +23,11 @@ export interface GitHubRepo {
   url: string;
 }
 
+export interface GitHubHeatmapDay { date: string; count: number; level?: number }
+export interface GitHubHeatmapWeek { contributionDays: GitHubHeatmapDay[] }
 export interface GitHubHeatmap {
   total: number;
-  weeks: Array<{ contributionDays: Array<{ date: string; count: number; level: number }> }>;
+  weeks: GitHubHeatmapWeek[];
 }
 
 export interface GitHubState {
@@ -38,7 +40,7 @@ export interface GitHubState {
   source: 'live' | 'cache' | 'fallback';
 }
 
-const CACHE_KEY = 'tamesh_github_live_v1';
+const CACHE_KEY = 'tamesh_github_live_v2';
 const CACHE_TTL = 1000 * 60 * 30; // 30 min
 
 const FALLBACK_STATE: GitHubState = {
@@ -65,11 +67,38 @@ function readCache(): GitHubState | null {
 }
 
 function writeCache(data: Omit<GitHubState, 'loading'>) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
-  } catch {
-    /* ignore */
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* ignore */ }
+}
+
+function normalizeHeatmap(heatmapRes: any): GitHubHeatmap | null {
+  if (!heatmapRes) return null;
+  // jogruber format: { total: {lastYear: n, ...}, contributions: [ {date,count,level} ... ] }
+  if (Array.isArray(heatmapRes.contributions)) {
+    const days: GitHubHeatmapDay[] = heatmapRes.contributions
+      .filter((d: any) => d?.date)
+      .map((d: any) => ({ date: String(d.date), count: Number(d.count || 0), level: typeof d.level === 'number' ? d.level : undefined }));
+    const weeks: GitHubHeatmapWeek[] = [];
+    for (let i = 0; i < days.length; i += 7) weeks.push({ contributionDays: days.slice(i, i + 7) });
+    let total = 0;
+    if (heatmapRes.total && typeof heatmapRes.total === 'object') {
+      const vals = Object.values(heatmapRes.total as Record<string, number>).map((v) => Number(v) || 0);
+      total = vals.length ? (heatmapRes.total.lastYear ?? vals[vals.length - 1]) : 0;
+    } else {
+      total = days.reduce((a, d) => a + d.count, 0);
+    }
+    return { total: Number(total) || 0, weeks };
   }
+  // Graph-like shape: { weeks: [{ contributionDays:[{date,count}]}], total }
+  if (Array.isArray(heatmapRes.weeks)) {
+    const weeks: GitHubHeatmapWeek[] = heatmapRes.weeks.map((w: any) => ({
+      contributionDays: Array.isArray(w?.contributionDays)
+        ? w.contributionDays.map((d: any) => ({ date: String(d.date), count: Number(d.contributionCount ?? d.count ?? 0) }))
+        : [],
+    }));
+    const total = Number(heatmapRes.total) || weeks.flatMap((w) => w.contributionDays).reduce((a, d) => a + d.count, 0);
+    return { total, weeks };
+  }
+  return null;
 }
 
 export function useGitHub(): GitHubState {
@@ -124,17 +153,7 @@ export function useGitHub(): GitHubState {
             }))
           : FALLBACK_STATE.repos;
 
-        const heatmap: GitHubHeatmap | null = heatmapRes?.contributions
-          ? {
-              total: Object.values(heatmapRes.total || {}).reduce((a: number, b: any) => a + (Number(b) || 0), 0) || heatmapRes?.total?.lastYear || 0,
-              weeks: Array.isArray(heatmapRes.contributions) ? [] : [], // keep simple; image heatmap is primary
-            }
-          : (FALLBACK_STATE.heatmap ?? null);
-        // Store a simple total if present
-        if (heatmapRes?.total && typeof heatmapRes.total === 'object') {
-          const vals = Object.values(heatmapRes.total as Record<string, number>);
-          (heatmap as any).total = vals.length ? vals[vals.length - 1] : (heatmap as any)?.total ?? 0;
-        }
+        const heatmap = normalizeHeatmap(heatmapRes) ?? FALLBACK_STATE.heatmap ?? null;
 
         const next: GitHubState = {
           loading: false,
@@ -168,4 +187,3 @@ export function useGitHub(): GitHubState {
 
   return state;
 }
-

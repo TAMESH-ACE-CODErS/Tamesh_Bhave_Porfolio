@@ -283,7 +283,7 @@ export function FaceCameraStage({
       <Canvas
         camera={{ position: [0, 0, 4.2], fov: 36 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
         frameloop={active ? 'always' : 'never'}
         style={{ touchAction: controls ? 'none' : 'pan-y', background: 'transparent' }}
       >
@@ -306,3 +306,4 @@ export function FaceCameraStage({
     </FaceErrorBoundary>
   );
 }
+
