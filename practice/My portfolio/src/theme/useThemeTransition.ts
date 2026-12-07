@@ -8,7 +8,7 @@ export interface ThemeTransition {
   from: Theme;
 }
 
-export function useThemeTransition(theme: Theme) {
+export function useThemeTransition() {
   const [transition, setTransition] = useState<ThemeTransition | null>(null);
   const isTransitioningRef = useRef(false);
   const timerRef = useRef<number | null>(null);

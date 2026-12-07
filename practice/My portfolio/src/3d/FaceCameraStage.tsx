@@ -147,14 +147,12 @@ function FaceRig({ theme }: { theme: Theme }) {
 
 export function FaceCameraStage({
   active = true,
-  compact = false,
   controls = true,
   enableZoom = true,
   minDistance,
   maxDistance,
 }: {
   active?: boolean;
-  compact?: boolean;
   controls?: boolean;
   enableZoom?: boolean;
   minDistance?: number;

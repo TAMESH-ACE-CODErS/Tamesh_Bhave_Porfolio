@@ -1,4 +1,4 @@
-export type ReelTheme = 'dark' | 'light';
+type ReelTheme = 'dark' | 'light';
 
 interface ReelHandle {
   stop: () => void;

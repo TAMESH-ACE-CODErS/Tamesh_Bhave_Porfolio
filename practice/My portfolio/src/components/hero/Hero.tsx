@@ -7,8 +7,7 @@ import PortraitTelemetry from './PortraitTelemetry';
 import HeroModelStage from './HeroModelStage';
 import MagneticCta from '../ui/MagneticCta';
 import ResumeViewer from '../../features/work/ResumeViewer';
-import { IDENTITY } from '../../data/portfolioData';
-import { IDENTITY_NAME } from '../../data/identity';
+import { IDENTITY, IDENTITY_NAME } from '../../data/portfolioData';
 
 const SUMMARY = [
   'Full-Stack & Applied AI Engineer',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext';
-import { IDENTITY_NAME } from '../../data/identity';
+import { IDENTITY_NAME } from '../../data/portfolioData';
 import { audioEngine } from '../../audio/AudioEngine';
 
 const FONTS = [

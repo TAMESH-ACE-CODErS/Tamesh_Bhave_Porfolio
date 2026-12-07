@@ -1,5 +1,5 @@
 import { CONTACT, SOCIALS } from '../../data/portfolioData';
-import { SocialMark } from '../ui/SocialMark';
+import { SocialMark } from '../ui/MarkRegistry';
 
 const SECTIONS = [
   { href: '#hero', label: 'Apex' },

@@ -1,5 +1,5 @@
 import { SOCIALS } from '../../data/readmeSocials';
-import { SocialMark } from '../ui/SocialMark';
+import { SocialMark } from '../ui/MarkRegistry';
 
 /**
  * Bottom-centre social dock: every platform, one recurring shine wave.

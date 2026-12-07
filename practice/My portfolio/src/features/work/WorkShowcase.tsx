@@ -5,7 +5,7 @@ import type { SkillRow } from '../../lib/types';
 import TechStackDock from './TechStackDock';
 import GitHubPanel from './GitHubPanel';
 import ResumeViewer from './ResumeViewer';
-import { SkillMark } from '../../components/tech/SkillMark';
+import { SkillMark } from '../../components/ui/MarkRegistry';
 import Modal from '../../components/ui/Modal';
 import { useSheetTab } from '../../hooks/useSheetsDatabase';
 

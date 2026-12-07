@@ -36,8 +36,8 @@ export default function HeroModelStage() {
         >
           <div className="pointer-events-none absolute inset-0" style={{ background: isDark ? 'radial-gradient(circle at 50% 62%, rgba(200,161,90,0.10), transparent 68%)' : 'radial-gradient(circle at 50% 62%, rgba(15,118,110,0.10), transparent 68%)' }} />
           <div className="absolute inset-0">
-            {mode === 'face' && <FaceCameraStage active={inView} controls={true} enableZoom={true} compact />}
-            {mode === 'body' && <BodyCameraStage active={inView} controls={true} enableZoom={true} compact />}
+            {mode === 'face' && <FaceCameraStage active={inView} controls={true} enableZoom={true} />}
+            {mode === 'body' && <BodyCameraStage active={inView} controls={true} enableZoom={true} />}
           </div>
 
           <div className="pointer-events-none absolute left-2 top-2 max-w-[calc(100%-88px)] truncate rounded-full border px-2 py-1 font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ borderColor: 'var(--border)', color: 'var(--muted)', background: 'var(--nav-bg)' }}>
@@ -98,8 +98,8 @@ export default function HeroModelStage() {
               </div>
 
               <div className="absolute inset-0 pt-28 sm:pt-20">
-                {mode === 'face' && <FaceCameraStage active={open} controls={true} enableZoom={true} compact={false} minDistance={1.8} maxDistance={8} />}
-                {mode === 'body' && <BodyCameraStage active={open} controls={true} enableZoom={true} compact={false} minDistance={2.2} maxDistance={9} />}
+                {mode === 'face' && <FaceCameraStage active={open} controls={true} enableZoom={true} minDistance={1.8} maxDistance={8} />}
+                {mode === 'body' && <BodyCameraStage active={open} controls={true} enableZoom={true} minDistance={2.2} maxDistance={9} />}
               </div>
 
               <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3">

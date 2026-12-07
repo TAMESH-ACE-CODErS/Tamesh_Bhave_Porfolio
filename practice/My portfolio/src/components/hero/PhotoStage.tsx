@@ -3,7 +3,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { useHeroStage } from './HeroStageContext';
 import { HERO_PORTRAIT } from '../../data/heroAssets';
 import SmartImage from './SmartImage';
-import { IDENTITY_NAME } from '../../data/identity';
+import { IDENTITY_NAME } from '../../data/portfolioData';
 
 const POINTS = [
   'Full-Stack & Applied AI Engineer',

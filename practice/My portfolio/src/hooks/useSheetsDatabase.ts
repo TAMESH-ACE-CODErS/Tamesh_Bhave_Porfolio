@@ -279,7 +279,7 @@ async function fetchAll(): Promise<SheetData> {
  * - Never more than one network request at a time (module singleton).
  * - Respects the localStorage cache + sessionStorage timestamp TTL.
  */
-export async function refreshSheets(force = false): Promise<void> {
+async function refreshSheets(force = false): Promise<void> {
   if (inflight) return inflight;
   if (!force) {
     const lastKnown = Math.max(memory?.at ?? 0, readSessionTs());
@@ -407,10 +407,4 @@ export function clearSheetsCache(): void {
   } catch { /* storage unavailable */ }
   memory = null;
   notify();
-}
-
-export function sheetsStatusLabel(source: 'cache' | 'sheets' | 'fallback') {
-  if (source === 'sheets') return 'Live Google Sheets sync';
-  if (source === 'cache') return 'Cached Sheets data';
-  return 'Local fallback data';
 }

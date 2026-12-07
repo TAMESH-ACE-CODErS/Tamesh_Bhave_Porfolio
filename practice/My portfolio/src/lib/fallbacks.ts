@@ -6,27 +6,6 @@ export interface FallbackGitHubUser {
   avatar: string;
 }
 
-export interface FallbackGitHubEvent {
-  id: number | string;
-  type: string;
-  repo: string;
-  created_at: string;
-}
-
-export interface FallbackCommit {
-  sha: string;
-  message: string;
-  date: string;
-  repo: string;
-}
-
-export interface FallbackRepo {
-  name: string;
-  description: string;
-  language: string;
-  stars: number;
-}
-
 export const GITHUB_FALLBACK = {
   user: {
     login: 'TAMESH-ACE-CODErS',

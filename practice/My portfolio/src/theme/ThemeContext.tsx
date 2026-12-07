@@ -26,7 +26,7 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(readInitialTheme);
-  const { transition, startTransition, clearTransition } = useThemeTransition(theme);
+  const { transition, startTransition, clearTransition } = useThemeTransition();
   const isTransitioning = transition !== null;
 
   useEffect(() => {

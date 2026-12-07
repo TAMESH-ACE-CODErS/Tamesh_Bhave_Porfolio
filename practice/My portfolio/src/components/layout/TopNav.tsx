@@ -15,6 +15,35 @@ const LINKS = [
 
 const SECTION_IDS = LINKS.map((link) => link.id);
 
+const ROUTES = [
+  { id: 'inquire', label: 'Inquire' },
+  { id: 'sanctuary', label: 'Sanctuary' },
+] as const;
+
+const ROUTE_STATUS: Record<Exclude<AppRoute, 'home'>, string> = {
+  inquire: 'INQUIRE · CONNECT',
+  sanctuary: 'SANCTUARY · PRIVATE',
+  admin: 'ADMIN · CONSOLE',
+};
+
+function RouteButton({ id, label, route, onClick, className }: { id: AppRoute; label: string; route: AppRoute; onClick: () => void; className: string }) {
+  const active = route === id;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full border font-telemetry uppercase transition-colors hover:border-[var(--accent)] ${className}`}
+      style={{
+        borderColor: active ? 'var(--accent)' : 'var(--border)',
+        color: active ? 'var(--text)' : 'var(--muted)',
+        background: active ? 'var(--accent-soft)' : 'transparent',
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
 export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (route: AppRoute, hash?: string) => void; route?: AppRoute } = {}) {
   const { theme, toggleTheme, isTransitioning } = useTheme();
   const { active, progress } = useScrollSpy(SECTION_IDS);
@@ -87,22 +116,16 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
               </a>
             );
           })}
-          <button
-            type="button"
-            onClick={() => onNavigate?.('inquire')}
-            className="shrink-0 rounded-full border px-2.5 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.16em] transition-colors hover:border-[var(--accent)] lg:px-3 lg:text-[10px] lg:tracking-[0.18em]"
-            style={{ borderColor: route === 'inquire' ? 'var(--accent)' : 'var(--border)', color: route === 'inquire' ? 'var(--text)' : 'var(--muted)', background: route === 'inquire' ? 'var(--accent-soft)' : 'transparent' }}
-          >
-            Inquire
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('sanctuary')}
-            className="shrink-0 rounded-full border px-2.5 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.16em] transition-colors hover:border-[var(--accent)] lg:px-3 lg:text-[10px] lg:tracking-[0.18em]"
-            style={{ borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)', color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent' }}
-          >
-            Sanctuary
-          </button>
+          {ROUTES.map((r) => (
+            <RouteButton
+              key={r.id}
+              id={r.id}
+              label={r.label}
+              route={route}
+              onClick={() => onNavigate?.(r.id)}
+              className="shrink-0 px-2.5 py-1.5 text-[9px] tracking-[0.16em] lg:px-3 lg:text-[10px] lg:tracking-[0.18em]"
+            />
+          ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2.5">
@@ -112,7 +135,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
               style={{ background: 'var(--accent)', boxShadow: '0 0 10px var(--accent)' }}
             />
             <span className="font-telemetry text-[8px] uppercase tracking-[0.18em] lg:text-[9px] lg:tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
-              {route === 'home' ? `${activeLink.code} - ${activeLink.label} · ${percent}%` : route === 'sanctuary' ? 'SANCTUARY · PRIVATE' : route === 'inquire' ? 'INQUIRE · CONNECT' : 'ADMIN · CONSOLE'}
+              {route === 'home' ? `${activeLink.code} - ${activeLink.label} · ${percent}%` : ROUTE_STATUS[route]}
             </span>
           </div>
           <CosmicToggle onToggle={toggleTheme} theme={theme} disabled={isTransitioning} />
@@ -155,22 +178,16 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
                 </a>
               );
             })}
-            <button
-              type="button"
-              onClick={() => { setMobileOpen(false); onNavigate?.('inquire'); }}
-              className="rounded-full border px-3 py-2 font-telemetry text-[9px] uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
-              style={{ color: route === 'inquire' ? 'var(--text)' : 'var(--muted)', background: route === 'inquire' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'inquire' ? 'var(--accent)' : 'var(--border)' }}
-            >
-              Inquire
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMobileOpen(false); onNavigate?.('sanctuary'); }}
-              className="rounded-full border px-3 py-2 font-telemetry text-[9px] uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
-              style={{ color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)' }}
-            >
-              Sanctuary
-            </button>
+            {ROUTES.map((r) => (
+              <RouteButton
+                key={r.id}
+                id={r.id}
+                label={r.label}
+                route={route}
+                onClick={() => { setMobileOpen(false); onNavigate?.(r.id); }}
+                className="px-3 py-2 text-[9px] tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
+              />
+            ))}
           </div>
         </nav>
       )}

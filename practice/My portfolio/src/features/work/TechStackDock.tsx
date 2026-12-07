@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TECH_STACK, type TechItem } from '../../data/techStack';
-import { TechMark } from '../../components/tech/TechMark';
+import { TechMark } from '../../components/ui/MarkRegistry';
 
 const LOOP = [...TECH_STACK];
 

@@ -2,17 +2,6 @@
 // Loads portraits from /src/images and /public/images/portraits via Vite.
 // NOTE: avoid block comments containing glob stars to prevent esbuild comment termination.
 
-export interface PortraitAsset {
-  id: string;
-  label: string;
-  code: string;
-  accent: string;
-  // Full-frame / primary image candidates (tried in order).
-  cutout: string[];
-  // Support/backdrop candidates.
-  support: string[];
-}
-
 const modules = {
   ...import.meta.glob('/src/images/*.{png,jpg,jpeg,webp,avif}', { eager: true, query: '?url', import: 'default' }),
   ...import.meta.glob('/public/images/portraits/*.{png,jpg,jpeg,webp,avif}', { eager: true, query: '?url', import: 'default' }),
@@ -52,30 +41,10 @@ function pickMany(...needles: string[]): string[] {
 }
 
 // Deterministic hero assets (new pipeline). Gemini image is optional/support only.
-export const HERO_BACKGROUND = pick('use this as background.jpg', 'use this as background');
-export const HERO_BEFORE = pick('before flip.jpg', 'before flip');
-export const HERO_AFTER = pick('after flip.png', 'after flip');
-export const HERO_GEMINI = pick('gemini_generated_image_lz1joulz1joulz1j.png (1).png', 'gemini_generated_image');
-
-// Back-compat export: some code may still read PORTRAITS. Keep it deterministic.
-export const PORTRAITS: PortraitAsset[] = [
-  {
-    id: 'before',
-    label: 'Portrait Before Flip',
-    code: 'before',
-    accent: '#c8a15a',
-    cutout: [HERO_BEFORE].filter(Boolean),
-    support: [HERO_BACKGROUND, HERO_BEFORE].filter(Boolean),
-  },
-  {
-    id: 'after',
-    label: 'Portrait After Flip',
-    code: 'after',
-    accent: '#8fa6c4',
-    cutout: [HERO_AFTER].filter(Boolean),
-    support: [HERO_BACKGROUND, HERO_AFTER].filter(Boolean),
-  },
-];
+const HERO_BACKGROUND = pick('use this as background.jpg', 'use this as background');
+const HERO_BEFORE = pick('before flip.jpg', 'before flip');
+const HERO_AFTER = pick('after flip.png', 'after flip');
+const HERO_GEMINI = pick('gemini_generated_image_lz1joulz1joulz1j.png (1).png', 'gemini_generated_image');
 
 export const HERO_PORTRAIT = {
   background: HERO_BACKGROUND,

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-export type ModelMode = 'photo' | 'face' | 'body';
+type ModelMode = 'photo' | 'face' | 'body';
 
 const CYCLE: ModelMode[] = ['photo', 'face', 'body'];
 

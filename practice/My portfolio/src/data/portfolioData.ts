@@ -8,6 +8,22 @@ export const IDENTITY = {
   focus: 'Full-Stack & Applied AI Development',
 } as const;
 
+/** Multiscript name system used by the hero, theme reel and meaning badge. */
+export const IDENTITY_NAME = {
+  latin: 'TAMESH BHAVE',
+  display: 'Tamesh Bhave',
+  petLatin: 'SAMADHNYA · SAMADHANAYA',
+  petLatinShort: 'SAMADHNYA',
+  petLatinAlt: 'SAMADHANAYA',
+  petDevanagari: 'समाधन्या · समाधानाय',
+  petDevanagariShort: 'समाधन्या',
+  petDevanagariAlt: 'समाधानाय',
+  petGreek: 'ΣΑΜΑΔΧΝΥΑ',
+  devanagari: 'तमेश भावे',
+  greek: 'ΤΑΜΕΣ ΜΠΑΒΕ',
+  marathi: 'तमेश भावे',
+} as const;
+
 export const CONTACT = {
   email: 'tameshbhave1@gmail.com',
   emailSecondary: 'tameshbhave@gmail.com',
@@ -68,7 +84,7 @@ export interface TechItem {
   proof: string;
 }
 
-export interface TechGroup { group: string; items: TechItem[]; }
+interface TechGroup { group: string; items: TechItem[]; }
 
 export const TECH_GROUPS: TechGroup[] = [
   { group: 'Core & AI / CV', items: [
@@ -182,7 +198,6 @@ export const NAME_MEANING = {
 } as const;
 
 export const ADMIN_PIN = '200516';
-export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';
 /**
  * Deployed `Tamesh Portfolio` Apps Script Web App.
  * Overridable through VITE_SHEETS_API_URL (or at runtime in /admin).

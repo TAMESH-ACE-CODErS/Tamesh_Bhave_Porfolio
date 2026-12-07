@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import { GITHUB_FALLBACK, type FallbackGitHubUser } from '../lib/fallbacks';
 
-export interface GitHubEvent {
+interface GitHubEvent {
   id: number | string;
   type: string;
   repo: string;
   created_at: string;
 }
 
-export interface GitHubCommit {
+interface GitHubCommit {
   sha: string;
   message: string;
   date: string;
   repo: string;
 }
 
-export interface GitHubRepo {
+interface GitHubRepo {
   name: string;
   description: string;
   language: string;
@@ -23,14 +23,14 @@ export interface GitHubRepo {
   url: string;
 }
 
-export interface GitHubHeatmapDay { date: string; count: number; level?: number }
-export interface GitHubHeatmapWeek { contributionDays: GitHubHeatmapDay[] }
+interface GitHubHeatmapDay { date: string; count: number; level?: number }
+interface GitHubHeatmapWeek { contributionDays: GitHubHeatmapDay[] }
 export interface GitHubHeatmap {
   total: number;
   weeks: GitHubHeatmapWeek[];
 }
 
-export interface GitHubState {
+interface GitHubState {
   loading: boolean;
   user: FallbackGitHubUser | null;
   events: GitHubEvent[];

@@ -1,6 +1,6 @@
 import type { Book, BookCategory } from '../../data/portfolioData';
 
-export interface LedgerBook {
+interface LedgerBook {
   /** Ledger sequence such as "1.4" or "2.1". */
   seq: string;
   category: BookCategory;

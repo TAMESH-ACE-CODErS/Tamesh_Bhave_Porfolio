@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export interface ScrollSpyState {
+interface ScrollSpyState {
   active: string;
   progress: number;
 }

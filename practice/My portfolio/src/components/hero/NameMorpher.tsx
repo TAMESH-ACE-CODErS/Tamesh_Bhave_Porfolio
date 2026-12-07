@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { IDENTITY_NAME } from '../../data/identity';
+import { IDENTITY_NAME } from '../../data/portfolioData';
 
 interface NameCycleEntry {
   id: string;

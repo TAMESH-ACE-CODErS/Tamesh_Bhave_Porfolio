@@ -88,17 +88,3 @@ export interface InquireRow {
   status?: string;
 }
 
-export interface ProjectRow {
-  id?: string;
-  name: string;
-  url?: string;
-  tagline?: string;
-  description?: string;
-  accent?: string;
-  status?: string;
-}
-
-export interface AdminConfigRow {
-  key: string;
-  value: string;
-}

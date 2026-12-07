@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { CONTACT, RESUME_IMAGE_PUBLIC_PATH, type Social } from '../../data/portfolioData';
 import { SOCIALS } from '../../data/readmeSocials';
-import { SocialMark } from '../../components/ui/SocialMark';
+import { SocialMark } from '../../components/ui/MarkRegistry';
 import ArrowUpRight from '../../components/ui/ArrowUpRight';
 import ResumeViewer from '../work/ResumeViewer';
 

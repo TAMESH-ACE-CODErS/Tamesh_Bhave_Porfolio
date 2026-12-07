@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { NAME_MEANING } from '../../data/portfolioData';
-import { IDENTITY_NAME } from '../../data/identity';
+import { IDENTITY_NAME, NAME_MEANING } from '../../data/portfolioData';
 import ScriptText from '../ui/ScriptText';
 
 export default function MeaningBadge() {

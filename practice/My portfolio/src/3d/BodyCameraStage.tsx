@@ -6,7 +6,7 @@ import { useTheme, type Theme } from '../theme/ThemeContext';
 import { cloneScene } from './cloneScene';
 import { attachContextRecovery } from './contextRecovery';
 
-export type BodyAction = 'idle' | 'wave' | 'salute';
+type BodyAction = 'idle' | 'wave' | 'salute';
 
 /** Height the full-body study is normalised to, in world units. */
 const BODY_HEIGHT = 3.0;
@@ -107,7 +107,6 @@ function BodyRig({ action = 'idle', theme }: { action?: BodyAction; theme: Theme
 
 export function BodyCameraStage({
   action = 'idle',
-  compact = false,
   controls = true,
   active = true,
   enableZoom = true,
@@ -115,7 +114,6 @@ export function BodyCameraStage({
   maxDistance,
 }: {
   action?: BodyAction;
-  compact?: boolean;
   /** Disable orbit controls for the scroll-following companion. */
   controls?: boolean;
   /** Pause the render loop while the canvas is offscreen. */
