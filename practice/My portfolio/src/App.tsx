@@ -15,6 +15,7 @@ import Bookshelf from './features/bookshelf/Bookshelf';
 import SocialMatrix from './features/social/SocialMatrix';
 import ContactDesk from './features/social/ContactDesk';
 import QuotesWall from './features/social/QuotesWall';
+import InquirePage from './features/inquire/InquirePage';
 import { HeroStageProvider } from './components/hero/HeroStageContext';
 import { JsonLd } from './seo/JsonLd';
 import { audioEngine } from './audio/AudioEngine';
@@ -26,6 +27,7 @@ function readRoute(): Route {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/sanctuary') return 'sanctuary';
   if (path === '/admin') return 'admin';
+  if (path === '/inquire') return 'inquire';
   return 'home';
 }
 
@@ -135,7 +137,7 @@ function Shell() {
                 <Credentials />
                 <Bookshelf />
                 <SocialMatrix />
-                <ContactDesk />
+                <ContactDesk onInquire={() => onNavigate('inquire')} />
                 <QuotesWall />
               </main>
             </HeroStageProvider>
@@ -147,6 +149,10 @@ function Shell() {
         ) : route === 'sanctuary' ? (
           <main className="pt-20">
             <Sanctuary onBack={() => onNavigate('home', 'contact')} />
+          </main>
+        ) : route === 'inquire' ? (
+          <main className="pt-20">
+            <InquirePage onBack={() => onNavigate('home', 'contact')} />
           </main>
         ) : (
           <main className="pt-20">

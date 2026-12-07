@@ -4,14 +4,14 @@ import type { Quote } from '../../lib/types';
 import { postToSheets, useSheetTab } from '../../hooks/useSheetsDatabase';
 
 export default function QuotesWall() {
-  const { rows } = useSheetTab('Quotes_Ticker');
+  const { rows } = useSheetTab('Quotes');
   const [localQuotes, setLocalQuotes] = useState<Quote[]>(() => readJSON<Quote[]>(STORAGE_KEYS.quotes, []));
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const quotes = useMemo(() => {
-    const sheet: Quote[] = (rows || []).filter((q) => q.quote && q.approved !== false).map((q, i) => ({ id: q.id || `sq-${i}`, author: q.author || 'Anonymous', quote: q.quote, createdAt: q.createdAt || new Date().toISOString(), approved: q.approved !== false, source: 'sheet' }));
+    const sheet: Quote[] = (rows || []).filter((q) => q.quote && q.approved === true).map((q, i) => ({ id: q.id || `sq-${i}`, author: q.author || 'Anonymous', quote: q.quote, createdAt: q.createdAt || new Date().toISOString(), approved: true, source: 'sheet' }));
     return sheet.length > 0 ? sheet : localQuotes;
   }, [rows, localQuotes]);
 

@@ -1,29 +1,42 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SHEETS_API_URL } from '../data/portfolioData';
-import type { AdminConfigRow, BookRow, ProjectRow, QuoteRow, SanctuaryLogRow, SheetTab } from '../lib/types';
+import { useEffect, useState } from 'react';
+import { SHEETS_API_URL, SHEETS_WRITE_TOKEN } from '../data/portfolioData';
+import type {
+  BookRow,
+  InquireRow,
+  QuoteRow,
+  SanctuaryLogRow,
+  SheetTab,
+  SkillRow,
+} from '../lib/types';
 
 type Row = Record<string, unknown>;
+
+/** Hydrated shape of the unified `Tamesh Portfolio` sheet. */
 type SheetData = {
-  Quotes_Ticker: QuoteRow[];
-  Books_Library: BookRow[];
-  Sanctuary_Logs: SanctuaryLogRow[];
-  Projects_Shipped: ProjectRow[];
-  Admin_Config: AdminConfigRow[];
+  Inquire: InquireRow[];
+  Quotes: QuoteRow[];
+  Books: BookRow[];
+  Hobbies_Interests: SanctuaryLogRow[];
+  Tech_Skills: SkillRow[];
+  Non_Tech_Skills: SkillRow[];
 };
 
-const TABS: SheetTab[] = ['Quotes_Ticker', 'Books_Library', 'Sanctuary_Logs', 'Projects_Shipped', 'Admin_Config'];
-const CACHE_KEY = 'tamesh_sheets_db_v1';
+const TABS: SheetTab[] = ['Inquire', 'Quotes', 'Books', 'Hobbies_Interests', 'Tech_Skills', 'Non_Tech_Skills'];
+const CACHE_KEY = 'tamesh_sheets_db_v2';
+const LEGACY_CACHE_KEYS = ['tamesh_sheets_db_v1'];
+const SESSION_KEY = 'tamesh_sheets_session_ts';
 const CACHE_TTL = 5 * 60 * 1000;
 const POLL_MS = 60 * 1000;
 const API_URL_KEY = 'tamesh_sheets_api_url';
 const TOKEN_KEY = 'tamesh_sheets_write_token';
 
 const EMPTY: SheetData = {
-  Quotes_Ticker: [],
-  Books_Library: [],
-  Sanctuary_Logs: [],
-  Projects_Shipped: [],
-  Admin_Config: [],
+  Inquire: [],
+  Quotes: [],
+  Books: [],
+  Hobbies_Interests: [],
+  Tech_Skills: [],
+  Non_Tech_Skills: [],
 };
 
 let memory: { at: number; data: SheetData; source: 'cache' | 'sheets' | 'fallback' } | null = null;
@@ -32,9 +45,9 @@ let poller: number | null = null;
 let inflight: Promise<void> | null = null;
 
 function readLocalConfig() {
-  if (typeof window === 'undefined') return { apiUrl: SHEETS_API_URL, token: '' };
+  if (typeof window === 'undefined') return { apiUrl: SHEETS_API_URL, token: SHEETS_WRITE_TOKEN };
   const apiUrl = (localStorage.getItem(API_URL_KEY) || SHEETS_API_URL || '').trim();
-  const token = (localStorage.getItem(TOKEN_KEY) || '').trim();
+  const token = (localStorage.getItem(TOKEN_KEY) || SHEETS_WRITE_TOKEN || '').trim();
   return { apiUrl, token };
 }
 
@@ -58,7 +71,18 @@ function readCache(): { at: number; data: SheetData } | null {
 }
 
 function writeCache(data: SheetData) {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* noop */ }
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+    LEGACY_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
+  } catch { /* storage unavailable */ }
+}
+
+function readSessionTs(): number {
+  try { return Number(sessionStorage.getItem(SESSION_KEY) || 0) || 0; } catch { return 0; }
+}
+
+function writeSessionTs() {
+  try { sessionStorage.setItem(SESSION_KEY, String(Date.now())); } catch { /* storage unavailable */ }
 }
 
 function normKey(key: string) {
@@ -85,18 +109,18 @@ function asText(v: unknown) { return String(v ?? '').trim(); }
  * redirect is followed because Apps Script answers with a 302 to
  * script.googleusercontent.com.
  */
-async function fetchApiAll(apiUrl: string): Promise<Partial<SheetData> | null> {
+async function fetchApiAll(apiUrl: string): Promise<Record<string, unknown> | null> {
   const clean = apiUrl.trim().replace(/\/+$/, '');
   if (!clean) return null;
   try {
     const url = `${clean}${clean.includes('?') ? '&' : '?'}tab=all`;
     const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
     if (!res.ok) return null;
-    const json = await res.json() as any;
-    // Accept either {ok,data:{...}} or direct tab map
+    const json = await res.json() as Record<string, unknown>;
+    // Accept either {ok,data:{...}} or a direct tab map.
     const data = (json?.data && typeof json.data === 'object') ? json.data : json;
     if (!data || typeof data !== 'object') return null;
-    return data as Partial<SheetData>;
+    return data as Record<string, unknown>;
   } catch {
     return null;
   }
@@ -109,7 +133,8 @@ function mapQuotes(rows: Row[]): QuoteRow[] {
       id: asText(n.id || n.quote_id || `q-${i}`),
       author: asText(n.author || n.name || n.by || 'Anonymous'),
       quote: asText(n.quote || n.text || n.message || n.content),
-      approved: asBool(n.approved ?? n.status === 'approved' ?? true),
+      // Only an explicit TRUE/yes/1 counts as approved.
+      approved: asBool(n.approved ?? n.status),
       featured: asBool(n.featured),
       createdAt: asText(n.created_at || n.date || n.timestamp) || undefined,
     };
@@ -129,17 +154,17 @@ function mapBooks(rows: Row[]): BookRow[] {
       significance: asText(n.significance || n.why || n.impact),
       coverUrl: asText(n.cover_url || n.cover || n.image || n.image_url),
       readerUrl: asText(n.reader_content_or_pdf_url || n.reader_url || n.pdf_url || n.url || n.link),
-      order: asText(n.order || n.index || n.no || n.number),
+      order: asText(n.order || n.no || n.number || n.index || n.seq || n.s_no),
     };
   }).filter((b) => b.title.length > 0);
 }
 
-function mapLogs(rows: Row[]): SanctuaryLogRow[] {
+function mapInterests(rows: Row[]): SanctuaryLogRow[] {
   return rows.map((r, i) => {
     const n = normalizeRow(r);
     return {
       id: asText(n.id || `s-${i}`),
-      title: asText(n.title || n.name || n.item),
+      title: asText(n.title || n.name || n.item || n.interest || n.hobby),
       category: asText(n.category || n.type || n.section),
       description: asText(n.description || n.note || n.notes || n.details),
       url: asText(n.url || n.link || n.href),
@@ -149,35 +174,46 @@ function mapLogs(rows: Row[]): SanctuaryLogRow[] {
   }).filter((x) => x.title.length > 0);
 }
 
-function mapProjects(rows: Row[]): ProjectRow[] {
+function mapSkills(rows: Row[]): SkillRow[] {
   return rows.map((r, i) => {
     const n = normalizeRow(r);
     return {
-      id: asText(n.id || `p-${i}`),
-      name: asText(n.name || n.title || n.project),
-      url: asText(n.url || n.link || n.href),
-      tagline: asText(n.tagline || n.subtitle),
-      description: asText(n.description || n.summary || n.details),
-      accent: asText(n.accent || n.color),
-      status: asText(n.status),
+      id: asText(n.id || `sk-${i}`),
+      name: asText(n.name || n.skill || n.title || n.tech || n.skill_name),
+      level: asText(n.level || n.proficiency || n.rating),
+      category: asText(n.category || n.group || n.type),
+      description: asText(n.description || n.details || n.desc),
+      usage: asText(n.usage || n.use_case || n.production_use_case),
+      proof: asText(n.proof || n.applied_in || n.evidence),
+      url: asText(n.url || n.link || n.official_url || n.href),
     };
-  }).filter((x) => x.name.length > 0);
+  }).filter((s) => s.name.length > 0);
 }
 
-function mapConfig(rows: Row[]): AdminConfigRow[] {
-  return rows.map((r) => {
+function mapInquire(rows: Row[]): InquireRow[] {
+  return rows.map((r, i) => {
     const n = normalizeRow(r);
-    return { key: asText(n.key || n.name || n.setting), value: asText(n.value || n.val || n.config) };
-  }).filter((x) => x.key.length > 0);
+    return {
+      id: asText(n.id || `inq-${i}`),
+      name: asText(n.name || n.full_name),
+      phone: asText(n.phone || n.phone_number || n.mobile || n.contact),
+      email: asText(n.email || n.email_address),
+      socialLinks: asText(n.social_links || n.social_media || n.social_media_links || n.social || n.links),
+      queries: asText(n.queries || n.queries_business || n.business || n.message || n.query || n.details),
+      createdAt: asText(n.created_at || n.timestamp || n.date || n.time),
+      status: asText(n.status),
+    };
+  }).filter((x) => x.name || x.phone || x.queries);
 }
 
 function coerceData(input: Partial<Record<SheetTab, Row[]>>): SheetData {
   return {
-    Quotes_Ticker: mapQuotes(input.Quotes_Ticker || []),
-    Books_Library: mapBooks(input.Books_Library || []),
-    Sanctuary_Logs: mapLogs(input.Sanctuary_Logs || []),
-    Projects_Shipped: mapProjects(input.Projects_Shipped || []),
-    Admin_Config: mapConfig(input.Admin_Config || []),
+    Inquire: mapInquire(input.Inquire || []),
+    Quotes: mapQuotes(input.Quotes || []),
+    Books: mapBooks(input.Books || []),
+    Hobbies_Interests: mapInterests(input.Hobbies_Interests || []),
+    Tech_Skills: mapSkills(input.Tech_Skills || []),
+    Non_Tech_Skills: mapSkills(input.Non_Tech_Skills || []),
   };
 }
 
@@ -187,22 +223,48 @@ async function fetchAll(): Promise<SheetData> {
   if (!clean) throw new Error('No Apps Script endpoint configured');
   const api = await fetchApiAll(clean);
   if (!api) throw new Error('Apps Script sync unavailable');
-  const base: Partial<Record<SheetTab, Row[]>> = {};
-  for (const tab of TABS) {
-    const v = (api as any)[tab];
-    if (Array.isArray(v)) base[tab] = v as Row[];
+
+  const byNorm = new Map<string, unknown>();
+  const byCompact = new Map<string, unknown>();
+  const compact = (key: string) => normKey(key).replace(/_/g, '');
+  for (const [key, value] of Object.entries(api)) {
+    byNorm.set(normKey(key), value);
+    byCompact.set(compact(key), value);
   }
+
+  const base: Partial<Record<SheetTab, Row[]>> = {};
+  let recognized = 0;
+  for (const tab of TABS) {
+    // Tolerate Tech_Skills / TechSkills / tech skills header spellings.
+    const value = byNorm.get(normKey(tab)) ?? byCompact.get(compact(tab));
+    if (Array.isArray(value)) {
+      base[tab] = value as Row[];
+      recognized += 1;
+    }
+  }
+  // Keep the previous cache rather than blanking the site on an unexpected payload.
+  if (recognized === 0) throw new Error('Apps Script response missing expected tabs');
   return coerceData(base);
 }
 
+/**
+ * Stale-while-revalidate refresh.
+ * - Never more than one network request at a time (module singleton).
+ * - Respects the localStorage cache + sessionStorage timestamp TTL.
+ */
 export async function refreshSheets(force = false): Promise<void> {
   if (inflight) return inflight;
-  if (!force && memory && Date.now() - memory.at < CACHE_TTL) return;
+  if (!force) {
+    const lastKnown = Math.max(memory?.at ?? 0, readSessionTs());
+    const fresh = Date.now() - lastKnown < CACHE_TTL;
+    if (memory && memory.source !== 'fallback' && fresh) return;
+  }
   inflight = (async () => {
     try {
       const data = await fetchAll();
       memory = { at: Date.now(), data, source: 'sheets' };
       writeCache(data);
+      writeSessionTs();
     } catch {
       if (!memory) {
         const cached = readCache();
@@ -216,12 +278,17 @@ export async function refreshSheets(force = false): Promise<void> {
   return inflight;
 }
 
+/** Synchronously seed memory from localStorage so the first paint is 0ms. */
+function ensureMemory(): void {
+  if (memory) return;
+  const cached = readCache();
+  memory = cached
+    ? { at: cached.at, data: cached.data, source: 'cache' }
+    : { at: 0, data: EMPTY, source: 'fallback' };
+}
+
 function ensureBoot() {
-  if (!memory) {
-    const cached = readCache();
-    if (cached) memory = { at: cached.at, data: cached.data, source: 'cache' };
-    else memory = { at: 0, data: EMPTY, source: 'fallback' };
-  }
+  ensureMemory();
   if (typeof window !== 'undefined' && poller === null) {
     void refreshSheets(false);
     poller = window.setInterval(() => { void refreshSheets(false); }, POLL_MS);
@@ -229,6 +296,8 @@ function ensureBoot() {
 }
 
 export function useSheetsDatabase() {
+  // Runs during render: cached rows are available immediately (no skeleton flash).
+  ensureMemory();
   const [, tick] = useState(0);
   useEffect(() => {
     ensureBoot();
@@ -252,13 +321,16 @@ export async function postToSheets(action: string, payload: Record<string, unkno
   try {
     const res = await fetch(clean, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
     if (res.ok) {
-      // best effort parse
-      try { const j = await res.json(); if (j && j.ok === false) return { ok: false, error: String(j.error || 'Request rejected') }; } catch { /* ok */ }
+      // Best-effort parse: Apps Script answers {ok:true} / {ok:false,error}.
+      try {
+        const j = await res.json() as { ok?: boolean; error?: string };
+        if (j && j.ok === false) return { ok: false, error: String(j.error || 'Request rejected') };
+      } catch { /* opaque response body */ }
       void refreshSheets(true);
       return { ok: true };
     }
   } catch {
-    // fall through to no-cors
+    // Opaque redirect/CORS answer: fall through to a no-cors retry.
   }
   try {
     await fetch(clean, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });

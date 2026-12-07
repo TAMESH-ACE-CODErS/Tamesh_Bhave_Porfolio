@@ -14,16 +14,17 @@ const FALLBACK_QUOTES: Quote[] = [
 ];
 
 function useQuotes(): Quote[] {
-  const { rows } = useSheetTab('Quotes_Ticker');
+  const { rows } = useSheetTab('Quotes');
   return useMemo(() => {
     const fromSheet: Quote[] = (rows || [])
-      .filter((q) => cleanText(q.quote) && q.approved !== false)
+      // Only rows explicitly approved in the sheet reach the ticker.
+      .filter((q) => cleanText(q.quote) && q.approved === true)
       .map((q, i) => ({
         id: q.id || `sheet-q-${i}`,
         author: cleanText(q.author) || 'Anonymous',
         quote: cleanText(q.quote),
         createdAt: q.createdAt || new Date().toISOString(),
-        approved: q.approved !== false,
+        approved: q.approved === true,
         featured: q.featured,
         source: 'sheet' as const,
       }));

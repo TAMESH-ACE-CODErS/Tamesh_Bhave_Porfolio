@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FUTURE_BADGES, PROJECTS, TECH_GROUPS, type Project, type TechItem } from '../../data/portfolioData';
+import type { SkillRow } from '../../lib/types';
 import TechStackDock from './TechStackDock';
 import GitHubPanel from './GitHubPanel';
 import ResumeViewer from './ResumeViewer';
@@ -38,30 +39,48 @@ function ProjectCard({ project }: { project: Project }) {
 
 type SkillInfo = TechItem & { group: string };
 
+function guessIcon(name: string): string {
+  const hit = TECH_GROUPS.flatMap((g) => g.items).find(
+    (item) => item.label.toLowerCase() === name.toLowerCase(),
+  );
+  return hit?.icon ?? 'sheet-skill';
+}
+
+function sheetSkillToItem(row: SkillRow, group: string): SkillInfo {
+  return {
+    label: row.name,
+    href: row.url || `https://www.google.com/search?q=${encodeURIComponent(`${row.name} official docs`)}`,
+    icon: guessIcon(row.name),
+    description: row.description || `${row.name} synced live from the skills sheet.`,
+    usage: row.usage || `Production use case: ${row.name} applied in real builds, experiments, and delivery workflows.`,
+    proof: row.proof || 'Synced from the Tamesh Portfolio sheet.',
+    group,
+  };
+}
+
 export default function WorkShowcase() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<SkillInfo | null>(null);
-  const { rows: shippedRows } = useSheetTab('Projects_Shipped');
+  const { rows: techSkillRows } = useSheetTab('Tech_Skills');
+  const { rows: nonTechSkillRows } = useSheetTab('Non_Tech_Skills');
 
-  const projects = useMemo(() => {
-    const live: Project[] = (shippedRows || []).map((r, i) => ({
-      id: r.id || `sheet-p-${i}`,
-      name: r.name,
-      url: r.url || '#',
-      tagline: r.tagline || r.status || 'Shipped',
-      description: r.description || 'Live project synced from Google Sheets.',
-      accent: r.accent || '#c8a15a',
-    })).filter((p) => p.name && p.url);
-    if (!live.length) return PROJECTS;
-    const seen = new Set(live.map((p) => p.url.toLowerCase()));
-    return [...live, ...PROJECTS.filter((p) => !seen.has(p.url.toLowerCase()))];
-  }, [shippedRows]);
+  const projects = PROJECTS;
 
-  const allSkills = useMemo(
-    () => TECH_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: g.group }))),
-    [],
-  );
+  const skillGroups = useMemo(() => {
+    const existing = new Set(TECH_GROUPS.flatMap((g) => g.items.map((item) => item.label.toLowerCase())));
+    const techLive = techSkillRows
+      .filter((row) => !existing.has(row.name.toLowerCase()))
+      .map((row) => sheetSkillToItem(row, 'Tech Skills (Live)'));
+    const nonTechLive = nonTechSkillRows
+      .filter((row) => !existing.has(row.name.toLowerCase()))
+      .map((row) => sheetSkillToItem(row, 'Non-Technical & Execution (Live)'));
+    return [
+      ...TECH_GROUPS,
+      ...(techLive.length ? [{ group: 'Tech Skills (Live)', items: techLive }] : []),
+      ...(nonTechLive.length ? [{ group: 'Non-Technical & Execution (Live)', items: nonTechLive }] : []),
+    ];
+  }, [techSkillRows, nonTechSkillRows]);
 
   const isNonTech = (group: string) => group.toLowerCase().includes('non-technical');
 
@@ -114,7 +133,7 @@ export default function WorkShowcase() {
       <div className="mt-16">
         <p className="text-xs uppercase tracking-[0.25em] mb-4" style={{ color: 'var(--muted)' }}>Engineering & Applied AI Systems</p>
         <div className="grid md:grid-cols-2 gap-6">
-          {TECH_GROUPS.map((g) => (
+          {skillGroups.map((g) => (
             <div key={g.group} className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
               <p className="text-xs uppercase tracking-[0.2em] mb-2" style={{ color: 'var(--accent)' }}>{g.group}</p>
               <p className="mb-3 text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--muted)' }}>

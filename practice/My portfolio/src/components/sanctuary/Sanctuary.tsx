@@ -173,11 +173,14 @@ function ItemCard({ meta, kind }: { meta: ItemMeta; kind: 'interest' | 'tech' })
 }
 
 export default function Sanctuary({ onBack }: { onBack?: () => void }) {
-  const { rows: sheetLogs } = useSheetTab('Sanctuary_Logs');
+  const { rows: sheetInterests } = useSheetTab('Hobbies_Interests');
   const interests = extractList(PROMPT_RAW, /interests|hobbies/i).map(cleanLabel).filter(Boolean);
   const techSkills = extractList(PROMPT_RAW, /tech skills/i).map(cleanLabel).filter(Boolean);
 
-  const interestList = (interests.length > 0 ? interests : DEFAULT_INTERESTS).map(cleanLabel).filter(Boolean);
+  const interestList = Array.from(new Set([
+    ...(interests.length > 0 ? interests : DEFAULT_INTERESTS).map(cleanLabel).filter(Boolean),
+    ...sheetInterests.map((row) => cleanLabel(row.title)).filter(Boolean),
+  ]));
   const techList = Array.from(new Set([...(techSkills.length > 0 ? techSkills : DEFAULT_TECH), 'Ponytail (Pythonic tooling)', 'Playwright', 'Three.js / R3F', 'Framer Motion', 'Web Audio API', 'Docker', 'Postman / REST APIs', 'Linux / Bash', 'Vite', 'Git / GitHub Actions', 'Taste / Product Design'].map(cleanLabel))).filter(Boolean);
 
   const interestMeta = useMemo(() => interestList.map((l) => metaFor(l, 'interest')), [interestList.join('|')]);
@@ -218,11 +221,11 @@ export default function Sanctuary({ onBack }: { onBack?: () => void }) {
         ))}
       </div>
 
-      {sheetLogs.length > 0 && (
+      {sheetInterests.length > 0 && (
         <div className="mt-10 border-t pt-8" style={{ borderColor: 'var(--border)' }}>
-          <p className="font-telemetry text-[10px] uppercase tracking-[0.3em] mb-4" style={{ color: 'var(--accent)' }}>Live Sanctuary Logs (Google Sheets)</p>
+          <p className="font-telemetry text-[10px] uppercase tracking-[0.3em] mb-4" style={{ color: 'var(--accent)' }}>Live Hobbies & Interests (Google Sheets)</p>
           <div className="grid gap-3 md:grid-cols-2">
-            {sheetLogs.slice(0, 8).map((log, i) => (
+            {sheetInterests.slice(0, 8).map((log, i) => (
               <a key={log.id || i} href={log.url || '#'} target={log.url ? '_blank' : undefined} rel={log.url ? 'noopener noreferrer' : undefined} className="border p-4 transition-colors hover:border-[var(--accent)]" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
                 <p className="font-telemetry text-[8px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>{log.category || 'Log'}{log.date ? ` • ${log.date}` : ''}</p>
                 <p className="mt-2 font-display text-xl" style={{ color: 'var(--text)' }}>{log.title}</p>

@@ -209,7 +209,7 @@ function BookMarquee({ books, direction, onOpen, label }: { books: Book[]; direc
 export default function Bookshelf() {
   const [active, setActive] = useState<Book | null>(null);
   const [filter, setFilter] = useState<'all' | BookCategory>('all');
-  const { rows: sheetRows } = useSheetTab('Books_Library');
+  const { rows: sheetRows } = useSheetTab('Books');
 
   const localBooks = useMemo(() => {
     const text = getBooksLedgerText();
@@ -221,10 +221,17 @@ export default function Bookshelf() {
   const books = useMemo(() => {
     const fromSheet: Book[] = (sheetRows || []).map((r, i) => {
       const title = cleanText(r.title) || `Untitled ${i + 1}`;
-      const category: BookCategory = /comic|manga|story/i.test(String(r.category || '')) ? 'comic-story' : 'self-development';
+      const seq = String(r.order ?? '').trim();
+      const seqCategory: BookCategory | null = /^1\./.test(seq)
+        ? 'self-development'
+        : /^2\./.test(seq)
+          ? 'comic-story'
+          : null;
+      const category: BookCategory = seqCategory ?? (/comic|manga|story/i.test(String(r.category || '')) ? 'comic-story' : 'self-development');
       const status: Book['status'] = /progress/i.test(String(r.status || '')) ? 'In Progress' : 'Completed';
       const accent = i % 2 === 0 ? '#d6b36a' : '#7dd3c7';
       return {
+        seq: seq || undefined,
         title,
         author: cleanText(r.author) || 'Unknown',
         slug: slugify(title),
@@ -239,7 +246,13 @@ export default function Bookshelf() {
         significance: cleanText(r.significance) || undefined,
         readerUrl: r.readerUrl || undefined,
       };
-    }).filter((b) => b.title);
+    }).filter((b) => b.title).sort((a, b) => {
+      // Keep the 1.xx (learning) ledger ahead of 2.xx (stories) when both carry a sequence.
+      const na = Number.parseFloat(a.seq || '');
+      const nb = Number.parseFloat(b.seq || '');
+      if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+      return 0;
+    });
     // Merge: sheet first (live), then local entries not present in sheet (by title)
     const seen = new Set(fromSheet.map((b) => b.title.toLowerCase().trim()));
     const merged = [...fromSheet, ...localBooks.filter((b) => !seen.has(b.title.toLowerCase().trim()))];

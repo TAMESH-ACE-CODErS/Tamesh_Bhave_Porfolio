@@ -18,9 +18,16 @@ export interface Quote {
   source?: 'local' | 'sheet';
 }
 
-export type AppRoute = 'home' | 'sanctuary' | 'admin';
+export type AppRoute = 'home' | 'inquire' | 'sanctuary' | 'admin';
 
-export type SheetTab = 'Quotes_Ticker' | 'Books_Library' | 'Sanctuary_Logs' | 'Projects_Shipped' | 'Admin_Config';
+/** Unified tabs of the `Tamesh Portfolio` Google Sheet. */
+export type SheetTab =
+  | 'Inquire'
+  | 'Quotes'
+  | 'Books'
+  | 'Hobbies_Interests'
+  | 'Tech_Skills'
+  | 'Non_Tech_Skills';
 
 export interface QuoteRow {
   id?: string;
@@ -40,8 +47,11 @@ export interface BookRow {
   takeaway?: string;
   significance?: string;
   coverUrl?: string;
+  /** Reader_Content_Or_PDF_URL */
   readerUrl?: string;
+  /** Ledger sequence such as "1.4" / "2.1" (or a plain index). */
   order?: string | number;
+  seq?: string;
 }
 
 export interface SanctuaryLogRow {
@@ -52,6 +62,28 @@ export interface SanctuaryLogRow {
   url?: string;
   date?: string;
   image?: string;
+}
+
+export interface SkillRow {
+  id?: string;
+  name: string;
+  level?: string;
+  category?: string;
+  description?: string;
+  usage?: string;
+  proof?: string;
+  url?: string;
+}
+
+export interface InquireRow {
+  id?: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  socialLinks?: string;
+  queries?: string;
+  createdAt?: string;
+  status?: string;
 }
 
 export interface ProjectRow {
