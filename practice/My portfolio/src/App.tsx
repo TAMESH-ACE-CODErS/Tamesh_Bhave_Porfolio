@@ -132,7 +132,7 @@ function Shell() {
             <HeroStageProvider>
               <main className="pt-24">
                 <QuoteTicker />
-                <Hero />
+                <Hero onInquire={() => onNavigate('inquire')} />
                 <WorkShowcase />
                 <Credentials />
                 <Bookshelf />

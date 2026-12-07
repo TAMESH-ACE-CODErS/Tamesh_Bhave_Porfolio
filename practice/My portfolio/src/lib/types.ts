@@ -82,6 +82,8 @@ export interface InquireRow {
   email?: string;
   socialLinks?: string;
   queries?: string;
+  approachType?: string;
+  otherReason?: string;
   createdAt?: string;
   status?: string;
 }

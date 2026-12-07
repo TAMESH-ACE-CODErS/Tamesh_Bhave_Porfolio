@@ -189,7 +189,7 @@ export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_U
  */
 export const SHEETS_API_URL: string =
   (import.meta.env.VITE_SHEETS_API_URL as string) ||
-  'https://script.google.com/macros/s/AKfycbxpFLFtPChZBwMNySmEAYeW3xhsKMiKFvhEzUEO-WgdNG8dO5ezuRvvK0ei-CD5-ohebg/exec';
+  'https://script.google.com/macros/s/AKfycbxVphCU6u0TZayClWsh2qTsZ187EwjvRismta-vQuqPjExPTGM2cN2jfoF7hKhpSdAc/exec';
 /** Admin write token for the same Web App (overridable through VITE_SHEETS_WRITE_TOKEN). */
 export const SHEETS_WRITE_TOKEN: string =
   (import.meta.env.VITE_SHEETS_WRITE_TOKEN as string) || 'DARK_APEX_200516_SYNC';

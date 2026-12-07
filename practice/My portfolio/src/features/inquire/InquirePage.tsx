@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CONTACT, type Social } from '../../data/portfolioData';
 import { SOCIALS } from '../../data/readmeSocials';
 import { SocialMark } from '../../components/ui/SocialMark';
@@ -10,7 +10,17 @@ import { readJSON, STORAGE_KEYS, writeJSON } from '../../lib/storage';
 type Tab = 'inquire' | 'connections';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-const EMPTY_FORM = { name: '', phone: '', email: '', socialLinks: '', queries: '' };
+const EMPTY_FORM = { name: '', phone: '', email: '', socialLinks: '', queries: '', approachType: '', customReason: '' };
+
+const APPROACH_OPTIONS = [
+  'Custom Software / AI / 3D Solution',
+  'Freelancing / Website & Automation Build',
+  'Business / Client Partnership',
+  'Startup Venture / Collaboration (Co-building with Pratham)',
+  'Full-Time Role / Engineering Job',
+  'Internship Opportunity',
+  'Other',
+] as const;
 
 const GROUPS: Array<{ label: string; filter: Social['category'] }> = [
   { label: 'Developer & Code', filter: 'Developer' },
@@ -84,9 +94,23 @@ export default function InquirePage({ onBack }: { onBack?: () => void }) {
       setStatus('error');
       return;
     }
+    if (form.approachType === 'Other' && !form.customReason.trim()) {
+      setError('Please specify why you are reaching out.');
+      setStatus('error');
+      return;
+    }
     setStatus('sending');
     setError('');
-    const inquiry = { ...form, createdAt: new Date().toISOString() };
+    const inquiry = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      socialLinks: form.socialLinks.trim(),
+      queries: form.queries.trim(),
+      approachType: form.approachType,
+      customReason: form.approachType === 'Other' ? form.customReason.trim() : '',
+      createdAt: new Date().toISOString(),
+    };
     const res = await postToSheets('inquire', inquiry);
     if (res.ok) {
       const stored = readJSON<Array<typeof inquiry>>(STORAGE_KEYS.inquiries, []);
@@ -168,6 +192,34 @@ export default function InquirePage({ onBack }: { onBack?: () => void }) {
                 <FieldLabel required>Phone Number</FieldLabel>
                 <input required type="tel" inputMode="tel" value={form.phone} onChange={update('phone')} autoComplete="tel" className="w-full rounded-xl border px-4 py-3 text-sm" style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)', color: 'var(--text)' }} />
               </label>
+
+              <label className="block sm:col-span-2">
+                <FieldLabel>Purpose / Approach</FieldLabel>
+                <select value={form.approachType} onChange={update('approachType')} className="w-full rounded-xl border px-4 py-3 text-sm" style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)', color: 'var(--text)' }}>
+                  <option value="">Select purpose / approach</option>
+                  {APPROACH_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </label>
+
+              <AnimatePresence initial={false}>
+                {form.approachType === 'Other' && (
+                  <motion.div
+                    key="other-reason"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden sm:col-span-2"
+                  >
+                    <label className="block pt-1">
+                      <FieldLabel required>Specify why you are reaching out</FieldLabel>
+                      <textarea rows={3} value={form.customReason} onChange={update('customReason')} placeholder="A short reason helps route your inquiry" className="w-full rounded-xl border px-4 py-3 text-sm" style={{ background: 'var(--bg-elev)', borderColor: 'var(--border)', color: 'var(--text)' }} />
+                    </label>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <label className="block sm:col-span-2">
                 <FieldLabel>Email</FieldLabel>

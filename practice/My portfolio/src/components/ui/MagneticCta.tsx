@@ -5,6 +5,7 @@ interface MagneticCtaProps {
   onClick?: () => void;
   label?: string;
   hint?: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export default function MagneticCta({
   onClick,
   label = 'Inquire & Connect',
   hint = 'Start a conversation',
+  compact = false,
   className = '',
 }: MagneticCtaProps) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -96,7 +98,7 @@ export default function MagneticCta({
           onClick={onClickInner}
           whileTap={{ scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 520, damping: 17 }}
-          className="relative isolate overflow-hidden rounded-full px-7 py-3.5 text-left sm:px-9 sm:py-4"
+          className={`relative isolate overflow-hidden rounded-full text-left ${compact ? 'px-5 py-2.5 sm:px-6 sm:py-3' : 'px-7 py-3.5 sm:px-9 sm:py-4'}`}
           style={{
             background: 'linear-gradient(135deg, color-mix(in srgb, var(--bg-elev) 92%, black), var(--bg-elev))',
             color: 'var(--text)',
@@ -125,18 +127,18 @@ export default function MagneticCta({
             />
           ))}
 
-          <span className="flex items-center gap-4">
+          <span className={`flex items-center ${compact ? 'gap-3' : 'gap-4'}`}>
             <span className="flex flex-col gap-1">
-              <span className="font-display text-sm uppercase tracking-[0.16em] sm:text-base sm:tracking-[0.18em]">
+              <span className={`font-display uppercase tracking-[0.16em] ${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base sm:tracking-[0.18em]'}`}>
                 {label}
               </span>
-              <span className="font-telemetry text-[8px] uppercase tracking-[0.24em] sm:text-[9px] sm:tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
+              <span className={`font-telemetry uppercase tracking-[0.24em] ${compact ? 'text-[7px] sm:text-[8px]' : 'text-[8px] sm:text-[9px] sm:tracking-[0.3em]'}`} style={{ color: 'var(--muted)' }}>
                 {hint}
               </span>
             </span>
             <motion.span
               aria-hidden
-              className="text-lg"
+              className={compact ? 'text-base' : 'text-lg'}
               style={{ color: 'var(--accent)' }}
               animate={{ x: [0, 3, 0] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}

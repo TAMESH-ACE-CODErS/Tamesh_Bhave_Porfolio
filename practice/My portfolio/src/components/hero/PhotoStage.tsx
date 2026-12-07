@@ -92,7 +92,7 @@ function CutoutPortrait({ src, alt, hovered }: { src?: string; alt: string; hove
   );
 }
 
-export default function PhotoStage({ className = '' }: { className?: string }) {
+export default function PhotoStage({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { theme } = useTheme();
   const { toggleMode, mode } = useHeroStage();
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -137,7 +137,7 @@ export default function PhotoStage({ className = '' }: { className?: string }) {
         role="button"
         tabIndex={0}
         aria-label={`Hero portrait of Tamesh Bhave. Hover to flip. Tap to ${nextAction}. Currently showing ${STAGE_LABEL[mode]}.`}
-        className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden outline-none transition-shadow duration-500 focus-visible:ring-2"
+        className={`relative ${compact ? 'aspect-[4/4.4]' : 'aspect-[4/5]'} w-full cursor-pointer overflow-hidden outline-none transition-shadow duration-500 focus-visible:ring-2`}
         style={{ background: 'transparent', boxShadow: isDark ? '0 26px 70px -34px rgba(0,0,0,0.9)' : '0 26px 60px -38px rgba(17,17,23,0.35)' }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}

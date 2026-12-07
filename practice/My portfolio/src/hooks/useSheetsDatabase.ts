@@ -200,6 +200,8 @@ function mapInquire(rows: Row[]): InquireRow[] {
       email: asText(n.email || n.email_address),
       socialLinks: asText(n.social_links || n.social_media || n.social_media_links || n.social || n.links),
       queries: asText(n.queries || n.queries_business || n.business || n.message || n.query || n.details),
+      approachType: asText(n.approach_type || n.approachtype || n.purpose || n.approach),
+      otherReason: asText(n.other_reason || n.otherreason || n.custom_reason || n.customreason),
       createdAt: asText(n.created_at || n.timestamp || n.date || n.time),
       status: asText(n.status),
     };

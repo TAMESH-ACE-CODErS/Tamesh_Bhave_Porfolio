@@ -166,6 +166,8 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
                       {row.phone && <a href={`tel:${row.phone}`} style={{ color: 'var(--accent)' }}>{row.phone}</a>}
                       {row.email && <a href={`mailto:${row.email}`} style={{ color: 'var(--muted)' }}>{row.email}</a>}
                       {row.status && <span className="text-xs uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>{row.status}</span>}
+                      {row.approachType && <span className="text-xs uppercase tracking-[0.14em]" style={{ color: 'var(--accent)' }}>{row.approachType}</span>}
+                      {row.otherReason && <span className="w-full text-xs" style={{ color: 'var(--muted)' }}>Other: {row.otherReason}</span>}
                       {row.queries && <span className="w-full text-xs" style={{ color: 'var(--muted)' }}>{row.queries}</span>}
                     </li>
                   ))}
