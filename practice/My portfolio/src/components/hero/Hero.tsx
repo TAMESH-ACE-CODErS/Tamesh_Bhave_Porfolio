@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import NameMorpher from './NameMorpher';
 import MeaningBadge from './MeaningBadge';
 import PhotoStage from './PhotoStage';
+import PortraitTelemetry from './PortraitTelemetry';
 import HeroModelStage from './HeroModelStage';
 import MagneticCta from '../ui/MagneticCta';
 import ResumeViewer from '../../features/work/ResumeViewer';
@@ -36,6 +37,7 @@ export default function Hero({ onInquire }: { onInquire?: () => void }) {
               <span style={{ color: 'var(--accent)' }}>Tap to cycle 3D Face / Body</span>
             </p>
             <PhotoStage compact />
+            <PortraitTelemetry />
           </motion.div>
 
           {/* 02 — Name, Samadhnya and identity metrics */}

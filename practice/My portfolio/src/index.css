@@ -112,6 +112,30 @@
   pointer-events: none;
   animation: social-shine 5.8s ease-in-out infinite;
 }
+
+/* Spotlight CTA: continuous diagonal wave of light (GPU transform/opacity only). */
+@keyframes lightWaveSweep {
+  0% { transform: translate3d(-220%, 0, 0) skewX(-18deg); opacity: 0; }
+  12% { opacity: 1; }
+  58% { opacity: 0.85; }
+  72%, 100% { transform: translate3d(340%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+.cta-light-wave {
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.35) 38%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.35) 62%, transparent 100%);
+  mix-blend-mode: soft-light;
+  animation: lightWaveSweep 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Left-to-right laser stream under the hero portrait. */
+@keyframes laserStream {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0%, 0, 0); }
+}
+.laser-stream {
+  animation: laserStream 30s linear infinite;
+  will-change: transform;
+}
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
@@ -123,5 +147,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-marquee, .animate-reel-scan, .social-dock-shine { animation: none; }
+  .animate-marquee, .animate-reel-scan, .social-dock-shine, .cta-light-wave, .laser-stream { animation: none; }
 }

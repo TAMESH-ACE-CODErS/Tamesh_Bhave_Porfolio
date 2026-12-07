@@ -128,10 +128,8 @@ export default function PhotoStage({ className = '', compact = false }: { classN
   return (
     <div
       className={`group relative ${className}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
     >
       <div
         role="button"
@@ -203,7 +201,13 @@ export default function PhotoStage({ className = '', compact = false }: { classN
           })}
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-10 translate-y-2 p-6 pt-16 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" style={{ background: isDark ? 'linear-gradient(180deg, transparent, rgba(5,5,7,0.92) 42%)' : 'linear-gradient(180deg, transparent, rgba(230,250,245,0.94) 42%)' }}>
+        {/* Hover-only point-wise info card. Tap never pins it: visibility is
+            driven solely by pointer hover on fine pointers. */}
+        <div
+          aria-hidden={!hovered}
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 p-6 pt-16 transition-all duration-300 ${hovered ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+          style={{ background: isDark ? 'linear-gradient(180deg, transparent, rgba(5,5,7,0.92) 42%)' : 'linear-gradient(180deg, transparent, rgba(230,250,245,0.94) 42%)' }}
+        >
           <p className="font-display text-2xl leading-none" style={{ color: isDark ? '#eceae6' : '#0b2523' }}>Tamesh Bhave</p>
           <p className="mt-1 font-telemetry text-[10px] uppercase tracking-[0.28em]" style={{ color: 'var(--accent)' }}>
             Samadhnya · <span style={{ fontFamily: '"Noto Sans Devanagari", sans-serif' }}>{IDENTITY_NAME.petDevanagariShort}</span>
