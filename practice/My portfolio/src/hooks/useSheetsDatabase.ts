@@ -126,13 +126,38 @@ async function fetchApiAll(apiUrl: string): Promise<Record<string, unknown> | nu
   }
 }
 
+/** Guard for sheets whose generic `Quote` / `Author` columns were filled swapped. */
+function looksLikeSingleWordName(value: string): boolean {
+  const t = value.trim();
+  return t.length > 0 && t.length <= 20 && /^[A-Za-z][A-Za-z.'-]*$/.test(t);
+}
+
+function wordCount(value: string): number {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+
 function mapQuotes(rows: Row[]): QuoteRow[] {
   return rows.map((r, i) => {
     const n = normalizeRow(r);
+    // normalizeRow lowercases every header, so lookup is case-insensitive:
+    // Quote_Text -> quote_text, Author_Or_Visitor -> author_or_visitor.
+    const explicitQuote = n.quote_text;
+    const explicitAuthor = n.author_or_visitor;
+    let quote = asText(explicitQuote ?? n.quote ?? n.text ?? n.message ?? n.content);
+    let author = asText(explicitAuthor ?? n.author ?? n.visitor ?? n.name ?? n.by) || 'Anonymous';
+
+    // Only second-guess generic headers. If the sheet names the columns
+    // explicitly, trust them. Swapped rows look like quote="Pratham",
+    // author="WORLD IS FLAT" -> single-word name vs multi-word quote.
+    const hasExplicitHeaders = explicitQuote !== undefined || explicitAuthor !== undefined;
+    if (!hasExplicitHeaders && looksLikeSingleWordName(quote) && wordCount(author) >= 3 && !looksLikeSingleWordName(author)) {
+      [quote, author] = [author, quote];
+    }
+
     return {
       id: asText(n.id || n.quote_id || `q-${i}`),
-      author: asText(n.author_or_visitor || n.author || n.visitor || n.name || n.by || 'Anonymous'),
-      quote: asText(n.quote_text || n.quote || n.text || n.message || n.content),
+      author,
+      quote,
       // Only an explicit TRUE/yes/1 counts as approved.
       approved: asBool(n.approved ?? n.status),
       featured: asBool(n.featured),

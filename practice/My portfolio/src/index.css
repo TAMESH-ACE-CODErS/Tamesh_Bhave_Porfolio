@@ -137,9 +137,19 @@
   will-change: transform;
 }
 
-/* Luminous quote typography with a subtle hover glow. */
-.quote-hl { transition: text-shadow 300ms ease; }
-.quote-hl:hover { text-shadow: 0 0 18px rgba(212, 175, 55, 0.40); }
+/* Metallic silver sheen for quote author names. */
+.author-sheen {
+  background: linear-gradient(100deg, #94a3b8 0%, #f1f5f9 40%, #cbd5e1 55%, #e2e8f0 70%, #94a3b8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme='light'] .author-sheen {
+  background: linear-gradient(100deg, #334155 0%, #0f766e 40%, #475569 60%, #b45309 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

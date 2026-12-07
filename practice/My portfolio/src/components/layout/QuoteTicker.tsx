@@ -35,31 +35,19 @@ function useQuotes(): Quote[] {
   }, [rows]);
 }
 
-function DiamondSep() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0">
-      <rect x="2.2" y="2.2" width="5.6" height="5.6" rx="0.5" transform="rotate(45 5 5)" fill="var(--accent)" />
-      <rect x="3.6" y="3.6" width="2.8" height="2.8" rx="0.25" transform="rotate(45 5 5)" fill="var(--bg)" opacity="0.55" />
-    </svg>
-  );
-}
-
 function QuoteItem({ q }: { q: Quote }) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   return (
-    <span className="inline-flex items-center gap-3 text-[10px] sm:text-xs">
-      <DiamondSep />
-      <span className="quote-hl font-body font-medium italic" style={{ color: isDark ? '#F8FAFC' : 'var(--text)' }}>
+    <span className="inline-flex items-center gap-2.5 text-[10px] sm:text-xs">
+      <span
+        className="font-body font-bold"
+        style={{ color: isDark ? '#F5D076' : '#0F766E', textShadow: isDark ? '0 0 14px rgba(212,175,55,0.30)' : 'none' }}
+      >
         &ldquo;{q.quote}&rdquo;
       </span>
-      <span
-        className={`shrink-0 rounded-full border px-2.5 py-1 font-telemetry text-[8px] font-semibold uppercase tracking-[0.18em] sm:text-[9px] ${
-          isDark
-            ? 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#F5D076]'
-            : 'border-[#0F766E]/40 bg-[#0F766E]/10 text-[#0F766E]'
-        }`}
-      >
+      <span aria-hidden className="shrink-0 text-[8px]" style={{ color: isDark ? '#D4AF37' : '#B45309' }}>◆</span>
+      <span className="author-sheen shrink-0 font-body text-[9px] font-medium italic tracking-[0.06em] sm:text-[10px]">
         {q.author}
       </span>
     </span>
@@ -72,6 +60,16 @@ function QuoteItem({ q }: { q: Quote }) {
  */
 export default function QuoteTicker() {
   const quotes = useQuotes();
+
+  // One half-track holds at least 12 quote items (whole repeats of the array),
+  // so even 1-3 sheet quotes fill the bar. Two identical halves make the
+  // -50% wrap mathematically seamless at any width.
+  const halfQuotes = useMemo(() => {
+    if (quotes.length === 0) return [];
+    const repeats = Math.max(1, Math.ceil(12 / quotes.length));
+    return Array.from({ length: repeats }, () => quotes).flat();
+  }, [quotes]);
+
   const trackRef = useRef<HTMLDivElement | null>(null);
   const posRef = useRef(0);
   const draggingRef = useRef(false);
@@ -155,10 +153,10 @@ export default function QuoteTicker() {
             onPointerLeave={onPointerUp}
             style={{ willChange: 'transform' }}
           >
-            {[0, 1, 2].map((set) => (
-              <div key={set} className="flex items-center gap-8 pr-8" aria-hidden={set > 0}>
-                {quotes.map((q, i) => (
-                  <QuoteItem key={`${q.id}-${set}-${i}`} q={q} />
+            {[0, 1].map((half) => (
+              <div key={half} className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={half > 0}>
+                {halfQuotes.map((q, i) => (
+                  <QuoteItem key={`${half}-${q.id}-${i}`} q={q} />
                 ))}
               </div>
             ))}
