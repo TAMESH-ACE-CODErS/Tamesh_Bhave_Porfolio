@@ -153,6 +153,32 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* Architectural brick wall: hairline hover sweep + diagonal-hatched side rails. */
+.brick-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, rgba(212, 175, 55, 0.18) 48%, rgba(245, 208, 118, 0.10) 55%, transparent 68%);
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  transition: background-position 700ms ease;
+}
+.brick-sweep:hover::after,
+.brick-sweep:focus-within::after { background-position: -60% 0; }
+[data-theme='light'] .brick-sweep::after {
+  background: linear-gradient(105deg, transparent 32%, rgba(15, 118, 110, 0.16) 48%, rgba(180, 83, 9, 0.08) 55%, transparent 68%);
+  background-size: 250% 100%;
+}
+.brick-rail {
+  background-image: repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.20) 0 1px, transparent 1px 7px);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+[data-theme='light'] .brick-rail {
+  background-image: repeating-linear-gradient(-45deg, rgba(15, 118, 110, 0.18) 0 1px, transparent 1px 7px);
+}
+
 @layer utilities {
   /* Editorial primitives — hairlines instead of boxed cards. */
   .rule-t { border-top: 1px solid var(--border); }

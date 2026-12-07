@@ -104,7 +104,7 @@ export default function HeroModelStage() {
 
               <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
-                  {mode === 'face' ? 'Face model · hover for raw-white cursor lens · drag to orbit · scroll/pinch to zoom' : 'Body model · drag to orbit · scroll/pinch to zoom'}
+                  {mode === 'face' ? 'Face model · drag to orbit · scroll/pinch to zoom' : 'Body model · drag to orbit · scroll/pinch to zoom'}
                 </p>
                 <p className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>Tamesh Bhave · Samadhnya</p>
               </div>
