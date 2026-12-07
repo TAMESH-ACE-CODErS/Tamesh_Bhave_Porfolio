@@ -57,7 +57,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
               <path d="M32 24.5 39.5 39.5 h-15Z" fill="#050507" stroke="#c9c6bd" strokeOpacity="0.55" strokeWidth="0.9" strokeLinejoin="round" />
             </g>
           </svg>
-          <span className="font-display text-[11px] tracking-[0.3em]" style={{ color: 'var(--text)' }}>
+          <span className="font-display text-[10px] tracking-[0.24em] sm:text-[11px] sm:tracking-[0.3em]" style={{ color: 'var(--text)' }}>
             DARK APEX
           </span>
         </a>
@@ -71,7 +71,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
                 href={link.href}
                 onClick={goToSection(link.href)}
                 aria-current={isActive ? 'true' : undefined}
-                className="relative rounded-full px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors"
+                className="relative rounded-full px-2.5 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.16em] transition-colors lg:px-3 lg:text-[10px] lg:tracking-[0.18em]"
                 style={{ color: isActive ? 'var(--text)' : 'var(--muted)' }}
               >
                 {isActive && (
@@ -90,7 +90,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
           <button
             type="button"
             onClick={() => onNavigate?.('sanctuary')}
-            className="shrink-0 rounded-full border px-3 py-1.5 font-telemetry text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)]"
+            className="shrink-0 rounded-full border px-2.5 py-1.5 font-telemetry text-[9px] uppercase tracking-[0.16em] transition-colors hover:border-[var(--accent)] lg:px-3 lg:text-[10px] lg:tracking-[0.18em]"
             style={{ borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)', color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent' }}
           >
             Sanctuary
@@ -103,7 +103,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
               className="h-1.5 w-1.5 rounded-full"
               style={{ background: 'var(--accent)', boxShadow: '0 0 10px var(--accent)' }}
             />
-            <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+            <span className="font-telemetry text-[8px] uppercase tracking-[0.18em] lg:text-[9px] lg:tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
               {route === 'home' ? `${activeLink.code} - ${activeLink.label} · ${percent}%` : route === 'sanctuary' ? 'SANCTUARY · PRIVATE' : 'ADMIN · CONSOLE'}
             </span>
           </div>
@@ -135,7 +135,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
                   href={link.href}
                   onClick={goToSection(link.href)}
                   aria-current={isActive ? 'true' : undefined}
-                  className="flex items-center gap-2 rounded-full border px-3 py-2 font-telemetry text-[10px] uppercase tracking-[0.16em]"
+                  className="flex items-center gap-2 rounded-full border px-3 py-2 font-telemetry text-[9px] uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
                   style={{
                     color: isActive ? 'var(--text)' : 'var(--muted)',
                     background: isActive ? 'var(--accent-soft)' : 'transparent',
@@ -150,7 +150,7 @@ export default function TopNav({ onNavigate, route = 'home' }: { onNavigate?: (r
             <button
               type="button"
               onClick={() => { setMobileOpen(false); onNavigate?.('sanctuary'); }}
-              className="col-span-2 rounded-full border px-3 py-2 font-telemetry text-[10px] uppercase tracking-[0.16em]"
+              className="col-span-2 rounded-full border px-3 py-2 font-telemetry text-[9px] uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
               style={{ color: route === 'sanctuary' ? 'var(--text)' : 'var(--muted)', background: route === 'sanctuary' ? 'var(--accent-soft)' : 'transparent', borderColor: route === 'sanctuary' ? 'var(--accent)' : 'var(--border)' }}
             >
               Sanctuary

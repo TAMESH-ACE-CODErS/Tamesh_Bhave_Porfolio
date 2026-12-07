@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SHEETS_API_URL, SHEETS_SPREADSHEET_ID } from '../data/portfolioData';
+import { SHEETS_API_URL } from '../data/portfolioData';
 import type { AdminConfigRow, BookRow, ProjectRow, QuoteRow, SanctuaryLogRow, SheetTab } from '../lib/types';
 
 type Row = Record<string, unknown>;
@@ -79,32 +79,18 @@ function asBool(v: unknown) {
 
 function asText(v: unknown) { return String(v ?? '').trim(); }
 
-function parseGviz(text: string): Row[] {
-  const m = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-  if (!m) return [];
-  const json = JSON.parse(m[1]) as { table?: { cols?: Array<{ label?: string }>; rows?: Array<{ c?: Array<{ v?: unknown; f?: string } | null> }> } };
-  const cols = (json.table?.cols || []).map((c, i) => normKey(c.label || `col_${i}`));
-  const rows = json.table?.rows || [];
-  return rows.map((r) => {
-    const out: Row = {};
-    cols.forEach((col, i) => { const cell = r.c?.[i]; out[col] = cell?.v ?? cell?.f ?? ''; });
-    return out;
-  }).filter((r) => Object.values(r).some((v) => asText(v) !== ''));
-}
-
-async function fetchGvizTab(tab: SheetTab): Promise<Row[]> {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEETS_SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`;
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`gviz ${tab} ${res.status}`);
-  const text = await res.text();
-  return parseGviz(text);
-}
-
+/**
+ * Single preflight-free GET to the deployed Apps Script Web App.
+ * No custom headers on GET (that would trigger a CORS preflight), and the
+ * redirect is followed because Apps Script answers with a 302 to
+ * script.googleusercontent.com.
+ */
 async function fetchApiAll(apiUrl: string): Promise<Partial<SheetData> | null> {
   const clean = apiUrl.trim().replace(/\/+$/, '');
   if (!clean) return null;
   try {
-    const res = await fetch(`${clean}${clean.includes('?') ? '&' : '?'}action=readAll`, { method: 'GET' });
+    const url = `${clean}${clean.includes('?') ? '&' : '?'}tab=all`;
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
     if (!res.ok) return null;
     const json = await res.json() as any;
     // Accept either {ok,data:{...}} or direct tab map
@@ -112,7 +98,6 @@ async function fetchApiAll(apiUrl: string): Promise<Partial<SheetData> | null> {
     if (!data || typeof data !== 'object') return null;
     return data as Partial<SheetData>;
   } catch {
-    // Apps Script often needs no-cors from browser for simple GETs; gviz is our reliable public read fallback.
     return null;
   }
 }
@@ -198,19 +183,15 @@ function coerceData(input: Partial<Record<SheetTab, Row[]>>): SheetData {
 
 async function fetchAll(): Promise<SheetData> {
   const { apiUrl } = readLocalConfig();
-  const api = await fetchApiAll(apiUrl);
+  const clean = apiUrl.trim();
+  if (!clean) throw new Error('No Apps Script endpoint configured');
+  const api = await fetchApiAll(clean);
+  if (!api) throw new Error('Apps Script sync unavailable');
   const base: Partial<Record<SheetTab, Row[]>> = {};
-  if (api) {
-    for (const tab of TABS) {
-      const v = (api as any)[tab];
-      if (Array.isArray(v)) base[tab] = v as Row[];
-    }
+  for (const tab of TABS) {
+    const v = (api as any)[tab];
+    if (Array.isArray(v)) base[tab] = v as Row[];
   }
-  // Always try gviz for any missing/empty tab (public reliable read fallback)
-  await Promise.all(TABS.map(async (tab) => {
-    if (base[tab] && (base[tab] as Row[]).length > 0) return;
-    try { base[tab] = await fetchGvizTab(tab); } catch { base[tab] = base[tab] || []; }
-  }));
   return coerceData(base);
 }
 
@@ -242,8 +223,8 @@ function ensureBoot() {
     else memory = { at: 0, data: EMPTY, source: 'fallback' };
   }
   if (typeof window !== 'undefined' && poller === null) {
-    void refreshSheets(true);
-    poller = window.setInterval(() => { void refreshSheets(true); }, POLL_MS);
+    void refreshSheets(false);
+    poller = window.setInterval(() => { void refreshSheets(false); }, POLL_MS);
   }
 }
 

@@ -4,6 +4,7 @@ import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme, type Theme } from '../theme/ThemeContext';
 import { cloneScene } from './cloneScene';
+import { attachContextRecovery } from './contextRecovery';
 
 export type BodyAction = 'idle' | 'wave' | 'salute';
 
@@ -127,9 +128,10 @@ export function BodyCameraStage({
   return (
     <Canvas
       camera={{ position: [0, 0, 4.7], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      dpr={[1, 1.25]}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+      dpr={[1, 1.5]}
       frameloop={active ? 'always' : 'never'}
+      onCreated={({ gl }) => attachContextRecovery(gl)}
       style={{ touchAction: controls ? 'none' : 'pan-y', background: 'transparent' }}
     >
       <Suspense fallback={null}>

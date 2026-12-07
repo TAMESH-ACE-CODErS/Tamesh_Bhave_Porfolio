@@ -141,15 +141,15 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
               <h2 className="font-display text-2xl mb-3">Pending / Local Quotes</h2>
               <ul className="space-y-3">
                 {pendingSheetQuotes.map((q, i) => (
-                  <li key={q.id || i} className="flex items-center justify-between gap-4 border-t py-3" style={{ borderColor: 'var(--border)' }}>
-                    <span className="text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author}</span>
-                    <button onClick={() => approveQuote({ id: q.id || `q-${i}`, author: q.author, quote: q.quote, createdAt: q.createdAt || new Date().toISOString() })} className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Approve</button>
+                  <li key={q.id || i} className="flex flex-wrap items-center justify-between gap-3 border-t py-3" style={{ borderColor: 'var(--border)' }}>
+                    <span className="min-w-0 text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author}</span>
+                    <button onClick={() => approveQuote({ id: q.id || `q-${i}`, author: q.author, quote: q.quote, createdAt: q.createdAt || new Date().toISOString() })} className="shrink-0 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Approve</button>
                   </li>
                 ))}
                 {quotes.map((q) => (
-                  <li key={q.id} className="flex items-center justify-between gap-4 border-t py-3" style={{ borderColor: 'var(--border)' }}>
-                    <span className="text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author} <span style={{ color: 'var(--muted)' }}>(local)</span></span>
-                    <button onClick={() => pushLocalQuote(q)} className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Sync</button>
+                  <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3" style={{ borderColor: 'var(--border)' }}>
+                    <span className="min-w-0 text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author} <span style={{ color: 'var(--muted)' }}>(local)</span></span>
+                    <button onClick={() => pushLocalQuote(q)} className="shrink-0 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Sync</button>
                   </li>
                 ))}
                 {pendingSheetQuotes.length === 0 && quotes.length === 0 && <li className="text-sm" style={{ color: 'var(--muted)' }}>No pending quotes.</li>}

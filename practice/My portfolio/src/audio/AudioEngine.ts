@@ -21,7 +21,12 @@ class AudioEngine {
   private unlockBound = false;
   private introCancelled = false;
 
-  ensure(): AudioContext | null {
+  /**
+   * Create the AudioContext lazily. Only ever called from a real user
+   * gesture (pointerdown / keydown / click) so browsers never log the
+   * "AudioContext was not allowed to start" warning.
+   */
+  private createContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
       const AC =
@@ -38,25 +43,38 @@ class AudioEngine {
       for (let i = 0; i < length; i += 1) channel[i] = Math.random() * 2 - 1;
       this.noiseBuffer = buffer;
     }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume().catch(() => undefined);
-    }
     return this.ctx;
   }
 
+  /**
+   * Gesture-only entry point. Safe to call from pointerdown/keydown/click
+   * handlers; never call it on mount or from timers.
+   */
+  ensure(): AudioContext | null {
+    const ctx = this.createContext();
+    if (!ctx) return null;
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => undefined);
+    }
+    return ctx;
+  }
+
   private bindUnlock(): void {
-    if (this.unlockBound || typeof window === 'undefined' || this.introCancelled) return;
+    if (this.unlockBound || typeof window === 'undefined') return;
     this.unlockBound = true;
     const resume = () => {
-      if (this.introCancelled) return;
       const ctx = this.ensure();
       if (!ctx) return;
-      void ctx.resume().catch(() => undefined);
-      if (this.pendingTheme) {
-        const theme = this.pendingTheme;
-        this.pendingTheme = null;
-        this.playReel(theme);
-      }
+      const after = () => {
+        if (this.introCancelled) { this.pendingTheme = null; return; }
+        if (this.pendingTheme) {
+          const theme = this.pendingTheme;
+          this.pendingTheme = null;
+          this.playReel(theme);
+        }
+      };
+      if (ctx.state === 'running') after();
+      else void ctx.resume().then(after).catch(() => undefined);
     };
     window.addEventListener('pointerdown', resume, { once: true });
     window.addEventListener('keydown', resume, { once: true });
@@ -116,9 +134,10 @@ class AudioEngine {
 
   playReel(theme: ReelTheme): void {
     if (this.introCancelled) return;
-    const ctx = this.ensure();
-    if (!ctx || !this.master || !this.noiseBuffer) return;
-    if (ctx.state === 'suspended') {
+    // Never create/resume the context here: this runs on mount. If audio is
+    // not already unlocked and running, queue the reel for the first gesture.
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.noiseBuffer || ctx.state !== 'running') {
       this.pendingTheme = theme;
       this.bindUnlock();
       return;
@@ -337,10 +356,13 @@ class AudioEngine {
   }
 
   playThemeTransition(theme: ReelTheme): void {
+    // Called from the theme toggle click (a real user gesture).
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
-    if (ctx.state === 'suspended') {
-      void ctx.resume().then(() => { this.playThemeTransition(theme); }).catch(() => undefined);
+    if (ctx.state !== 'running') {
+      void ctx.resume().then(() => {
+        if (this.ctx?.state === 'running') this.playThemeTransition(theme);
+      }).catch(() => undefined);
       return;
     }
     this.stopPreviousAudio();
@@ -426,8 +448,9 @@ class AudioEngine {
   stopReel(): void { this.stopReelSources(); }
 
   playSkip(): void {
+    // Called from the skip control (a real user gesture).
     const ctx = this.ensure();
-    if (!ctx || !this.master) return;
+    if (!ctx || !this.master || ctx.state !== 'running') return;
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
     osc.type = 'sine';

@@ -44,12 +44,12 @@ function DiamondSep() {
 
 function QuoteItem({ q }: { q: Quote }) {
   return (
-    <span className="inline-flex items-center gap-3 text-[11px] sm:text-xs">
+    <span className="inline-flex items-center gap-3 text-[10px] sm:text-xs">
       <DiamondSep />
       <span className="font-body italic" style={{ color: 'var(--text)' }}>
         &ldquo;{q.quote}&rdquo;
       </span>
-      <span className="font-telemetry text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+      <span className="font-telemetry text-[8px] uppercase tracking-[0.18em] sm:text-[9px]" style={{ color: 'var(--muted)' }}>
         {q.author}
       </span>
     </span>
@@ -130,7 +130,7 @@ export default function QuoteTicker() {
       aria-label="Quote ticker"
     >
       <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <span className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.35em] sm:inline" style={{ color: 'var(--accent)' }}>
+        <span className="hidden shrink-0 font-telemetry text-[8px] uppercase tracking-[0.3em] sm:inline lg:text-[9px] lg:tracking-[0.35em]" style={{ color: 'var(--accent)' }}>
           SIGNAL FEED
         </span>
 
@@ -155,7 +155,7 @@ export default function QuoteTicker() {
           </div>
         </div>
 
-        <span className="hidden shrink-0 font-telemetry text-[9px] uppercase tracking-[0.3em] md:inline" style={{ color: 'var(--muted)' }}>
+        <span className="hidden shrink-0 font-telemetry text-[8px] uppercase tracking-[0.24em] md:inline lg:text-[9px] lg:tracking-[0.3em]" style={{ color: 'var(--muted)' }}>
           DRAG / LIVE
         </span>
       </div>

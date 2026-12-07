@@ -183,7 +183,9 @@ export const NAME_MEANING = {
 
 export const ADMIN_PIN = '200516';
 export const SHEETS_WEBHOOK_URL: string = (import.meta.env.VITE_SHEETS_WEBHOOK_URL as string) || '';
-export const SHEETS_API_URL: string = (import.meta.env.VITE_SHEETS_API_URL as string) || '';
-export const SHEETS_SPREADSHEET_ID = '1kwff8B9Lnk2afp0nwdSARz-jHfl658Vuq1vTOypI2KM';
+/** Deployed Apps Script Web App (overridable through VITE_SHEETS_API_URL). */
+export const SHEETS_API_URL: string =
+  (import.meta.env.VITE_SHEETS_API_URL as string) ||
+  'https://script.google.com/macros/s/AKfycbwIn5LhlB6QYAdKib8icLe8EAaJhuDjsUYDs1gvQdw7Beo4zboStPukKVwKgeP2LTm0eg/exec';
 export const RESUME_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.pdf';
 export const RESUME_IMAGE_PUBLIC_PATH = '/resumes/tamesh-bhave-resume.jpg';
