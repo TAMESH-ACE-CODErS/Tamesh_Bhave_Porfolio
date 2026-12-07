@@ -1,9 +1,8 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CONTACT, type Social } from '../../data/portfolioData';
+import { CONTACT } from '../../data/portfolioData';
 import { SOCIALS } from '../../data/readmeSocials';
-import { SocialMark } from '../../components/ui/SocialMark';
-import ArrowUpRight from '../../components/ui/ArrowUpRight';
+import ConnectionsFunnel from '../social/ConnectionsFunnel';
 import { postToSheets } from '../../hooks/useSheetsDatabase';
 import { readJSON, STORAGE_KEYS, writeJSON } from '../../lib/storage';
 
@@ -22,12 +21,6 @@ const APPROACH_OPTIONS = [
   'Other',
 ] as const;
 
-const GROUPS: Array<{ label: string; filter: Social['category'] }> = [
-  { label: 'Developer & Code', filter: 'Developer' },
-  { label: 'Social & Creative', filter: 'Social' },
-  { label: 'Learning & Practice', filter: 'Learning' },
-];
-
 function RequiredMark() {
   return <span className="text-red-500" aria-hidden>*</span>;
 }
@@ -40,49 +33,11 @@ function FieldLabel({ children, required }: { children: ReactNode; required?: bo
   );
 }
 
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-}
-
-function ConnectionRow({ social }: { social: Social }) {
-  return (
-    <a
-      href={social.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${social.name} - ${social.handle} - ${hostOf(social.url)}`}
-      className="group flex items-center gap-4 border-t py-3.5 transition-colors hover:bg-[var(--surface)] sm:px-2"
-      style={{ borderColor: 'var(--border)' }}
-    >
-      <span className="grid h-10 w-10 shrink-0 place-items-center border transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" style={{ borderColor: 'var(--border)', background: 'var(--badge-bg)' }}>
-        <SocialMark id={social.id} size={18} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="font-display text-lg leading-none transition-colors group-hover:text-[var(--accent)]" style={{ color: 'var(--text)' }}>{social.name}</span>
-          <span className="font-telemetry text-[8px] uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>{social.category}</span>
-        </span>
-        <span className="mt-1 block truncate text-xs" style={{ color: 'var(--muted)' }}>{social.handle} · {hostOf(social.url)}</span>
-      </span>
-      <span className="shrink-0" style={{ color: 'var(--accent)' }} aria-hidden><ArrowUpRight size={14} /></span>
-    </a>
-  );
-}
-
 export default function InquirePage({ onBack }: { onBack?: () => void }) {
   const [tab, setTab] = useState<Tab>('inquire');
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
-
-  const grouped = useMemo(
-    () => GROUPS.map((group) => ({ ...group, items: SOCIALS.filter((s) => s.category === group.filter) })).filter((g) => g.items.length > 0),
-    [],
-  );
 
   const update = (key: keyof typeof EMPTY_FORM) => (e: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [key]: e.target.value }));
@@ -277,16 +232,7 @@ export default function InquirePage({ onBack }: { onBack?: () => void }) {
               <p className="font-telemetry text-[10px] uppercase tracking-[0.24em]" style={{ color: 'var(--accent)' }}>Index of Platforms</p>
               <p className="font-telemetry text-[9px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>{SOCIALS.length} channels</p>
             </div>
-            <div className="space-y-8">
-              {grouped.map((group) => (
-                <div key={group.label}>
-                  <p className="mb-1 font-telemetry text-[9px] uppercase tracking-[0.3em]" style={{ color: 'var(--muted)' }}>{group.label} — {group.items.length}</p>
-                  <div>
-                    {group.items.map((social) => <ConnectionRow key={social.id} social={social} />)}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ConnectionsFunnel />
           </div>
 
           <aside className="border-t pt-6" style={{ borderColor: 'var(--border)' }}>
