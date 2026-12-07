@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { getSheetsConfig, postToSheets, setSheetsConfig, useSheetsDatabase } from '../../hooks/useSheetsDatabase';
+import { clearSheetsCache, getSheetsConfig, postToSheets, removeCachedQuote, setSheetsConfig, useSheetsDatabase } from '../../hooks/useSheetsDatabase';
 import type { Quote } from '../../lib/types';
 import { readJSON, STORAGE_KEYS, writeJSON } from '../../lib/storage';
 
@@ -27,6 +27,8 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const [token, setToken] = useState(cfg.token);
   const [status, setStatus] = useState<string>('');
   const [quotes, setQuotes] = useState<Quote[]>(() => readJSON<Quote[]>(STORAGE_KEYS.quotes, []));
+  // Optimistically hidden sheet rows while delete_quote is in flight.
+  const [dismissedSheetQuotes, setDismissedSheetQuotes] = useState<string[]>([]);
 
   const [newQuote, setNewQuote] = useState({ author: '', quote: '' });
   const [book, setBook] = useState({ title: '', author: '', category: 'self-development', status: 'Completed', takeaway: '', significance: '', coverUrl: '', readerUrl: '' });
@@ -72,6 +74,33 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
     setStatus(res.ok ? 'Quote synced to the Quotes tab.' : `Sync failed: ${res.error}`);
   };
 
+  /** Local cache quote: remove from React state + localStorage, no network. */
+  const deleteLocalQuote = (q: Quote) => {
+    const next = quotes.filter((x) => x.id !== q.id);
+    setQuotes(next);
+    writeJSON(STORAGE_KEYS.quotes, next);
+    setStatus('Local quote deleted from cache.');
+  };
+
+  /** Sheet quote: optimistic UI/cache removal, then POST delete_quote to the V3 backend. */
+  const deleteSheetQuote = async (q: { id?: string; author: string; quote: string }) => {
+    const key = q.id || q.quote;
+    setDismissedSheetQuotes((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    removeCachedQuote({ id: q.id, quote: q.quote });
+    const res = await postToSheets('delete_quote', { id: q.id, quote: q.quote });
+    setStatus(res.ok ? 'Quote deleted from the Quotes tab.' : `Delete failed: ${res.error}`);
+  };
+
+  /** One-tap purge of stale local entries, then re-hydrate from the V3 endpoint. */
+  const clearLocalCache = () => {
+    clearSheetsCache();
+    setQuotes([]);
+    writeJSON(STORAGE_KEYS.quotes, []);
+    setDismissedSheetQuotes([]);
+    setStatus('Local cache cleared. Re-hydrating from the Apps Script endpoint…');
+    void refresh(true);
+  };
+
   const addBook = async () => {
     if (!book.title.trim()) return;
     const res = await postToSheets('upsert_book', { ...book });
@@ -87,8 +116,8 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   };
 
   const pendingSheetQuotes = useMemo(
-    () => (data.Quotes || []).filter((q) => q.quote && q.approved !== true),
-    [data.Quotes],
+    () => (data.Quotes || []).filter((q) => q.quote && q.approved !== true && !dismissedSheetQuotes.includes(q.id || q.quote)),
+    [data.Quotes, dismissedSheetQuotes],
   );
 
   return (
@@ -126,28 +155,35 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
             <div className="flex flex-wrap gap-3">
               <button onClick={saveConfig} className="px-5 py-3 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Save / Connect</button>
               <button onClick={() => { void refresh(true); setStatus('Refreshing sheets...'); }} className="px-5 py-3 rounded-full text-xs uppercase tracking-[0.2em] border" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>Refresh now</button>
+              <button onClick={clearLocalCache} className="px-5 py-3 rounded-full text-xs uppercase tracking-[0.2em] border" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>Clear local cache</button>
               <span className="self-center font-telemetry text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>{source} {lastSyncAt ? `· ${new Date(lastSyncAt).toLocaleTimeString()}` : ''}</span>
             </div>
             {status && <p className="text-sm" style={{ color: 'var(--accent)' }}>{status}</p>}
 
             <div className="border-t pt-6" style={{ borderColor: 'var(--border)' }}>
               <h2 className="font-display text-2xl mb-3">Quote Moderation (Quotes)</h2>
-              <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,0.35fr)_minmax(0,1fr)_auto]">
-                <input placeholder="Author" value={newQuote.author} onChange={(e) => setNewQuote({ ...newQuote, author: e.target.value })} className="rounded-xl border px-4 py-3 text-sm" style={inputStyle} />
-                <input placeholder="Quote" value={newQuote.quote} onChange={(e) => setNewQuote({ ...newQuote, quote: e.target.value })} className="rounded-xl border px-4 py-3 text-sm" style={inputStyle} />
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+                <input placeholder="Quote" value={newQuote.quote} onChange={(e) => setNewQuote({ ...newQuote, quote: e.target.value })} className="flex-1 rounded-xl border px-4 py-3 text-sm" style={inputStyle} />
+                <input placeholder="Author" value={newQuote.author} onChange={(e) => setNewQuote({ ...newQuote, author: e.target.value })} className="rounded-xl border px-4 py-3 text-sm sm:w-56" style={inputStyle} />
                 <button onClick={addQuote} className="rounded-full px-5 py-3 text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Add quote</button>
               </div>
               <ul className="space-y-3">
                 {pendingSheetQuotes.map((q, i) => (
                   <li key={q.id || i} className="flex flex-wrap items-center justify-between gap-3 border-t py-3" style={{ borderColor: 'var(--border)' }}>
                     <span className="min-w-0 text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author}</span>
-                    <button onClick={() => approveQuote({ id: q.id || `q-${i}`, author: q.author, quote: q.quote })} className="shrink-0 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Approve</button>
+                    <span className="flex shrink-0 gap-2">
+                      <button onClick={() => approveQuote({ id: q.id || `q-${i}`, author: q.author, quote: q.quote })} className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Approve</button>
+                      <button onClick={() => { void deleteSheetQuote({ id: q.id || `q-${i}`, author: q.author, quote: q.quote }); }} className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>Delete</button>
+                    </span>
                   </li>
                 ))}
                 {quotes.map((q) => (
                   <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3" style={{ borderColor: 'var(--border)' }}>
                     <span className="min-w-0 text-sm" style={{ color: 'var(--text)' }}>“{q.quote}” — {q.author} <span style={{ color: 'var(--muted)' }}>(local)</span></span>
-                    <button onClick={() => pushLocalQuote(q)} className="shrink-0 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Sync</button>
+                    <span className="flex shrink-0 gap-2">
+                      <button onClick={() => pushLocalQuote(q)} className="shrink-0 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em]" style={{ background: 'var(--accent)', color: 'var(--bg)' }}>Sync</button>
+                      <button onClick={() => deleteLocalQuote(q)} className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>Delete</button>
+                    </span>
                   </li>
                 ))}
                 {pendingSheetQuotes.length === 0 && quotes.length === 0 && <li className="text-sm" style={{ color: 'var(--muted)' }}>No pending quotes.</li>}
@@ -212,7 +248,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
                 <span className="border px-3 py-2" style={{ borderColor: 'var(--border)' }}>Non-tech: {data.Non_Tech_Skills.length}</span>
               </div>
               <p className="mt-3 font-telemetry text-[9px] uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>
-                Expected Apps Script actions: inquire · submit_quote · approve_quote · upsert_quote · upsert_book · upsert_interest
+                Expected Apps Script actions (V3): inquire · submit_quote · approve_quote · delete_quote · append_row · delete_row · get_inquiries
               </p>
             </div>
           </div>

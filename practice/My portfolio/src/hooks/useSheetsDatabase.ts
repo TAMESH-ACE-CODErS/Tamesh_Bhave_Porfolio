@@ -373,6 +373,42 @@ export function useSheetTab<T extends SheetTab>(tab: T) {
   return { ...db, rows: db.data[tab] as SheetData[T] };
 }
 
+/**
+ * Optimistically drop a quote from the cached sheet snapshot (UI + localStorage)
+ * so a deleted/queued-delete row never flashes back from cache.
+ */
+export function removeCachedQuote(match: { id?: string; quote?: string }): void {
+  if (typeof window === 'undefined') return;
+  const id = (match.id || '').trim();
+  const quote = (match.quote || '').trim();
+  const drop = (q: QuoteRow) => (id !== '' && q.id === id) || (quote !== '' && q.quote.trim() === quote);
+
+  if (memory) {
+    memory = { ...memory, data: { ...memory.data, Quotes: memory.data.Quotes.filter((q) => !drop(q)) } };
+  }
+
+  const cached = readCache();
+  if (cached) {
+    try {
+      const data = { ...cached.data, Quotes: (cached.data.Quotes || []).filter((q) => !drop(q)) };
+      // Preserve the original timestamp so the TTL still drives the next fetch.
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: cached.at, data }));
+    } catch { /* storage unavailable */ }
+  }
+  notify();
+}
+
+/** Purge cached sheet data + session timestamp so the next refresh re-hydrates from the endpoint. */
+export function clearSheetsCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    [CACHE_KEY, ...LEGACY_CACHE_KEYS].forEach((key) => localStorage.removeItem(key));
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch { /* storage unavailable */ }
+  memory = null;
+  notify();
+}
+
 export function sheetsStatusLabel(source: 'cache' | 'sheets' | 'fallback') {
   if (source === 'sheets') return 'Live Google Sheets sync';
   if (source === 'cache') return 'Cached Sheets data';
