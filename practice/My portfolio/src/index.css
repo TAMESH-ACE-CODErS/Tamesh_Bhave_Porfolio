@@ -136,6 +136,10 @@
   animation: laserStream 30s linear infinite;
   will-change: transform;
 }
+
+/* Luminous quote typography with a subtle hover glow. */
+.quote-hl { transition: text-shadow 300ms ease; }
+.quote-hl:hover { text-shadow: 0 0 18px rgba(212, 175, 55, 0.40); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

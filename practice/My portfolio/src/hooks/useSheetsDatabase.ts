@@ -131,8 +131,8 @@ function mapQuotes(rows: Row[]): QuoteRow[] {
     const n = normalizeRow(r);
     return {
       id: asText(n.id || n.quote_id || `q-${i}`),
-      author: asText(n.author || n.name || n.by || 'Anonymous'),
-      quote: asText(n.quote || n.text || n.message || n.content),
+      author: asText(n.author_or_visitor || n.author || n.visitor || n.name || n.by || 'Anonymous'),
+      quote: asText(n.quote_text || n.quote || n.text || n.message || n.content),
       // Only an explicit TRUE/yes/1 counts as approved.
       approved: asBool(n.approved ?? n.status),
       featured: asBool(n.featured),

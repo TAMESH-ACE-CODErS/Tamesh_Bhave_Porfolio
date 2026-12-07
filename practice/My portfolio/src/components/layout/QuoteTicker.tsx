@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } fr
 import { readJSON, STORAGE_KEYS } from '../../lib/storage';
 import type { Quote } from '../../lib/types';
 import { useSheetTab } from '../../hooks/useSheetsDatabase';
+import { useTheme } from '../../theme/ThemeContext';
 import { cleanText } from '../../lib/cleanText';
 
 const SPEED_PX_PER_SEC = 42;
@@ -44,13 +45,21 @@ function DiamondSep() {
 }
 
 function QuoteItem({ q }: { q: Quote }) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   return (
     <span className="inline-flex items-center gap-3 text-[10px] sm:text-xs">
       <DiamondSep />
-      <span className="font-body italic" style={{ color: 'var(--text)' }}>
+      <span className="quote-hl font-body font-medium italic" style={{ color: isDark ? '#F8FAFC' : 'var(--text)' }}>
         &ldquo;{q.quote}&rdquo;
       </span>
-      <span className="font-telemetry text-[8px] uppercase tracking-[0.18em] sm:text-[9px]" style={{ color: 'var(--muted)' }}>
+      <span
+        className={`shrink-0 rounded-full border px-2.5 py-1 font-telemetry text-[8px] font-semibold uppercase tracking-[0.18em] sm:text-[9px] ${
+          isDark
+            ? 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#F5D076]'
+            : 'border-[#0F766E]/40 bg-[#0F766E]/10 text-[#0F766E]'
+        }`}
+      >
         {q.author}
       </span>
     </span>
@@ -130,12 +139,12 @@ export default function QuoteTicker() {
       }}
       aria-label="Quote ticker"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
+      <div className="flex w-full items-center gap-3 px-4 sm:px-6">
         <span className="hidden shrink-0 font-telemetry text-[8px] uppercase tracking-[0.3em] sm:inline lg:text-[9px] lg:tracking-[0.35em]" style={{ color: 'var(--accent)' }}>
           SIGNAL FEED
         </span>
 
-        <div className="min-w-0 flex-1 overflow-hidden py-2" style={{ touchAction: 'pan-y' }}>
+        <div className="min-w-0 w-full flex-1 overflow-hidden py-2" style={{ touchAction: 'pan-y' }}>
           <div
             ref={trackRef}
             className="flex w-max cursor-grab select-none items-center whitespace-nowrap active:cursor-grabbing"
